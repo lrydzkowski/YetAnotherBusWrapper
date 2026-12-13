@@ -854,8 +854,8 @@ endpoint per scenario. See [samples/README.md](samples/README.md).
 
 ## Releasing
 
-GitHub Actions builds and tests every push to `master` and every pull
-request. To publish both packages to nuget.org, publish a GitHub Release
-whose tag is the package version, such as `v1.2.3` or `v1.2.3-beta.1`. The
-leading `v` is optional. The `Publish` workflow builds, tests, and packs
-with that version, and then pushes the packages.
+GitHub Actions builds and tests every pull request. The `CI` workflow can
+also be started manually. To publish both packages to nuget.org, publish a
+GitHub Release whose tag is the package version, such as `v1.2.3` or
+`v1.2.3-beta.1`. The leading `v` is optional. The `Publish` workflow builds,
+tests, and packs with that version, and then pushes the packages.
