@@ -33,12 +33,18 @@ options in whatever way it wants.
 
 All packages target `net10.0`.
 
+| Package | NuGet |
+| --- | --- |
+| [YetAnotherBusWrapper.Abstractions][nuget-abstractions] | [![NuGet][badge-abstractions]][nuget-abstractions] |
+| [YetAnotherBusWrapper][nuget-main] | [![NuGet][badge-main]][nuget-main] |
+
 - `YetAnotherBusWrapper.Abstractions`: the types application core code depends
   on: `IMessageSender<TMessage>`, `IMessageConsumer<TMessage>`,
   `MessageContext`, `SendOptions`, `SendResult`, and `SendStatus`. It has no
   Azure SDK reference.
 - `YetAnotherBusWrapper`: registration, clients, senders, provisioning, hosted
-  consumers, serialization, entity names, and health checks.
+  consumers, serialization, entity names, and health checks. It references
+  `YetAnotherBusWrapper.Abstractions`.
 
 The packages are published on [nuget.org](https://www.nuget.org/). Add them
 with the .NET CLI:
@@ -47,6 +53,16 @@ with the .NET CLI:
 dotnet add package YetAnotherBusWrapper
 dotnet add package YetAnotherBusWrapper.Abstractions
 ```
+
+Installing `YetAnotherBusWrapper` also installs
+`YetAnotherBusWrapper.Abstractions`. Add only
+`YetAnotherBusWrapper.Abstractions` to projects that send or consume messages
+but don't register entities.
+
+[nuget-abstractions]: https://www.nuget.org/packages/YetAnotherBusWrapper.Abstractions/
+[nuget-main]: https://www.nuget.org/packages/YetAnotherBusWrapper/
+[badge-abstractions]: https://img.shields.io/nuget/v/YetAnotherBusWrapper.Abstractions.svg
+[badge-main]: https://img.shields.io/nuget/v/YetAnotherBusWrapper.svg
 
 ## Quick start
 
