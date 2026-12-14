@@ -12,6 +12,10 @@ variables. Options are validated with `ValidateOnStart`.
 
 - Shared values such as a connection string are set by binding two sections
   in the host, not by a library convention.
+- Entra ID authentication takes a `TokenCredential` instance that the host
+  creates and sets on the options. The library does not reference
+  `Azure.Identity` and does not build credentials from option values such
+  as a managed identity client ID.
 - The instance suffix still reads `WEBSITE_INSTANCE_ID` and the machine name
   through a replaceable `IInstanceNameProvider`. These are environment
   lookups, not configuration.

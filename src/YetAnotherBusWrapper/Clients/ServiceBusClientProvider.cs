@@ -3,6 +3,7 @@
 using System.Collections.Concurrent;
 using Azure.Messaging.ServiceBus;
 using Azure.Messaging.ServiceBus.Administration;
+using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Options;
 
 #endregion
@@ -11,11 +12,10 @@ namespace YetAnotherBusWrapper.Clients;
 
 internal sealed class ServiceBusClientProvider : IDisposable, IAsyncDisposable
 {
-    private readonly ConcurrentDictionary<string, Lazy<ServiceBusAdministrationClient>> _administrationClients =
-        new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<ServiceBusConnection, Lazy<ServiceBusAdministrationClient>>
+        _administrationClients = new();
 
-    private readonly ConcurrentDictionary<string, Lazy<ServiceBusClient>> _clients =
-        new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<ServiceBusConnection, Lazy<ServiceBusClient>> _clients = new();
 
     private readonly ClientRetryOptionsValidator _retryOptionsValidator;
 
@@ -39,29 +39,28 @@ internal sealed class ServiceBusClientProvider : IDisposable, IAsyncDisposable
         DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 
-    public ServiceBusClient GetClient(string connectionString, ClientRetryOptions retryOptions)
+    public ServiceBusClient GetClient(ServiceBusConnection connection, ClientRetryOptions retryOptions)
     {
         return _clients.GetOrAdd(
-                connectionString,
+                connection,
                 key => new Lazy<ServiceBusClient>(() => CreateClient(key, retryOptions))
             )
             .Value;
     }
 
     public ServiceBusAdministrationClient GetAdministrationClient(
-        string connectionString,
-        string? administrationConnectionString,
+        ServiceBusConnection connection,
         ClientRetryOptions retryOptions
     )
     {
         return _administrationClients.GetOrAdd(
-                AdministrationConnectionStringResolver.Resolve(connectionString, administrationConnectionString),
+                connection,
                 key => new Lazy<ServiceBusAdministrationClient>(() => CreateAdministrationClient(key, retryOptions))
             )
             .Value;
     }
 
-    private ServiceBusClient CreateClient(string connectionString, ClientRetryOptions retryOptions)
+    private ServiceBusClient CreateClient(ServiceBusConnection connection, ClientRetryOptions retryOptions)
     {
         _retryOptionsValidator.EnsureConsistentRetryOptions();
         ServiceBusClientOptions options = new()
@@ -74,11 +73,11 @@ internal sealed class ServiceBusClientProvider : IDisposable, IAsyncDisposable
             }
         };
 
-        return new ServiceBusClient(connectionString, options);
+        return connection.CreateClient(options);
     }
 
     private ServiceBusAdministrationClient CreateAdministrationClient(
-        string connectionString,
+        ServiceBusConnection connection,
         ClientRetryOptions retryOptions
     )
     {
@@ -93,6 +92,6 @@ internal sealed class ServiceBusClientProvider : IDisposable, IAsyncDisposable
             }
         };
 
-        return new ServiceBusAdministrationClient(connectionString, options);
+        return connection.CreateAdministrationClient(options);
     }
 }

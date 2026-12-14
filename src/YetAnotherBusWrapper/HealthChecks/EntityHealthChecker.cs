@@ -2,6 +2,7 @@ using Azure.Messaging.ServiceBus;
 using Azure.Messaging.ServiceBus.Administration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using YetAnotherBusWrapper.Clients;
+using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Registration;
@@ -94,15 +95,17 @@ internal sealed class EntityHealthChecker
         string queueName = _entityNameResolver.ResolveQueueName(options);
         if (options.HealthCheck == HealthCheckKind.Peek)
         {
-            ServiceBusClient client = _clientProvider.GetClient(options.ConnectionString!, options.ClientRetry);
+            ServiceBusClient client = _clientProvider.GetClient(
+                EntityConnectionResolver.Resolve(options).Main,
+                options.ClientRetry
+            );
             await PeekAsync(client.CreateReceiver(queueName), cancellationToken);
 
             return EntityState.Found(queueName, true);
         }
 
         ServiceBusAdministrationClient administrationClient = _clientProvider.GetAdministrationClient(
-            options.ConnectionString!,
-            options.AdministrationConnectionString,
+            EntityConnectionResolver.Resolve(options).Administration,
             options.ClientRetry
         );
 
@@ -119,8 +122,7 @@ internal sealed class EntityHealthChecker
 
         string topicName = _entityNameResolver.ResolveTopicName(options);
         ServiceBusAdministrationClient administrationClient = _clientProvider.GetAdministrationClient(
-            options.ConnectionString!,
-            options.AdministrationConnectionString,
+            EntityConnectionResolver.Resolve(options).Administration,
             options.ClientRetry
         );
 
@@ -145,7 +147,7 @@ internal sealed class EntityHealthChecker
         if (options.HealthCheck == HealthCheckKind.Peek)
         {
             ServiceBusClient client = _clientProvider.GetClient(
-                topicOptions.ConnectionString!,
+                EntityConnectionResolver.Resolve(topicOptions).Main,
                 topicOptions.ClientRetry
             );
             await PeekAsync(client.CreateReceiver(topicName, subscriptionName), cancellationToken);
@@ -154,8 +156,7 @@ internal sealed class EntityHealthChecker
         }
 
         ServiceBusAdministrationClient administrationClient = _clientProvider.GetAdministrationClient(
-            topicOptions.ConnectionString!,
-            topicOptions.AdministrationConnectionString,
+            EntityConnectionResolver.Resolve(topicOptions).Administration,
             topicOptions.ClientRetry
         );
         bool exists = await administrationClient.SubscriptionExistsAsync(

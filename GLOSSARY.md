@@ -8,6 +8,11 @@ through.
 
 ### Entities
 
+**Namespace**:
+The Service Bus container that holds entities and is the unit an
+application connects to.
+_Avoid_: server, instance, endpoint
+
 **Entity**:
 A queue, topic, or subscription in a Service Bus namespace.
 _Avoid_: resource, channel, endpoint

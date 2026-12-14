@@ -7,6 +7,8 @@ public interface IClientSharingTestCase
     int TestCaseId { get; }
     int SubscriptionCount { get; }
 
+    bool SendsMessages => true;
+
     void Configure(YetAnotherBusWrapperBuilder builder)
     {
     }

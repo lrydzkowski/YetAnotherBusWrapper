@@ -11,18 +11,29 @@ internal sealed class QueueOptionsValidator : IValidateOptions<QueueOptions>
             return ValidateOptionsResult.Skip;
         }
 
+        string entity = $"Queue '{name}'";
         List<string> failures = [];
-        if (string.IsNullOrWhiteSpace(options.ConnectionString))
-        {
-            failures.Add($"Queue '{name}' requires {nameof(QueueOptions.ConnectionString)}.");
-        }
-
+        failures.AddRange(
+            OptionValueRules.GetAuthenticationFailures(
+                entity,
+                options.ConnectionString,
+                options.FullyQualifiedNamespace,
+                options.Credential
+            )
+        );
+        failures.AddRange(
+            OptionValueRules.GetAdministrationAuthenticationFailures(
+                entity,
+                options.FullyQualifiedNamespace,
+                options.AdministrationConnectionString,
+                options.AdministrationCredential
+            )
+        );
         if (string.IsNullOrWhiteSpace(options.QueueName))
         {
             failures.Add($"Queue '{name}' requires {nameof(QueueOptions.QueueName)}.");
         }
 
-        string entity = $"Queue '{name}'";
         failures.AddRange(OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount));
         failures.AddRange(
             OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)

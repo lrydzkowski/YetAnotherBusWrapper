@@ -66,21 +66,17 @@ public class ClientSharingTests
             retryOptions = GetRetryOptions(host);
             await host.StartAsync(cancellationToken);
             started = true;
-            queueSend = await SendOutcomeDto.CaptureAsync(
-                () => host.Services.GetRequiredService<IMessageSender<ReportGenerated>>()
-                    .SendAsync(new ReportGenerated(1, "report-1"), cancellationToken: cancellationToken)
-            );
-            topicSend = await SendOutcomeDto.CaptureAsync(
-                () => host.Services.GetRequiredService<IMessageSender<OrderPlaced>>()
-                    .SendAsync(new OrderPlaced("order-001", 2, OrderStatus.New), cancellationToken: cancellationToken)
-            );
-            await WaitForDeliveriesAsync(queueSend, queueRecorder, 1, cancellationToken);
-            await WaitForDeliveriesAsync(
-                topicSend,
-                subscriptionRecorder,
-                testCase.SubscriptionCount,
-                cancellationToken
-            );
+            if (testCase.SendsMessages)
+            {
+                (queueSend, topicSend) = await SendAndWaitForDeliveriesAsync(
+                    host,
+                    testCase,
+                    queueRecorder,
+                    subscriptionRecorder,
+                    cancellationToken
+                );
+            }
+
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -99,6 +95,28 @@ public class ClientSharingTests
             scope.Logs.GetLogs(),
             thrownException
         );
+    }
+
+    private static async Task<(SendOutcomeDto QueueSend, SendOutcomeDto TopicSend)> SendAndWaitForDeliveriesAsync(
+        IHost host,
+        IClientSharingTestCase testCase,
+        DeliveryRecorder<ReportGenerated> queueRecorder,
+        DeliveryRecorder<OrderPlaced> subscriptionRecorder,
+        CancellationToken cancellationToken
+    )
+    {
+        SendOutcomeDto queueSend = await SendOutcomeDto.CaptureAsync(
+            () => host.Services.GetRequiredService<IMessageSender<ReportGenerated>>()
+                .SendAsync(new ReportGenerated(1, "report-1"), cancellationToken: cancellationToken)
+        );
+        SendOutcomeDto topicSend = await SendOutcomeDto.CaptureAsync(
+            () => host.Services.GetRequiredService<IMessageSender<OrderPlaced>>()
+                .SendAsync(new OrderPlaced("order-001", 2, OrderStatus.New), cancellationToken: cancellationToken)
+        );
+        await WaitForDeliveriesAsync(queueSend, queueRecorder, 1, cancellationToken);
+        await WaitForDeliveriesAsync(topicSend, subscriptionRecorder, testCase.SubscriptionCount, cancellationToken);
+
+        return (queueSend, topicSend);
     }
 
     private static async Task WaitForDeliveriesAsync<TMessage>(
@@ -144,7 +162,11 @@ public class ClientSharingTests
                     {
                         builder.AddQueue<ReportGenerated>(QueueLogicalEntityName)
                             .Configure(options => ConfigureQueue(testCase, scope, options));
-                        builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
+                        if (testCase.SendsMessages)
+                        {
+                            builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
+                        }
+
                         builder.AddTopic<OrderPlaced>(TopicLogicalEntityName)
                             .Configure(options => ConfigureTopic(testCase, scope, options));
                         AddSubscriptions(builder, testCase.SubscriptionCount);

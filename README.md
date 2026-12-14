@@ -15,6 +15,7 @@ options in whatever way it wants.
 - [Packages](#packages)
 - [Quick start](#quick-start)
 - [Registration](#registration)
+- [Authentication](#authentication)
 - [Sending](#sending)
 - [Consuming](#consuming)
 - [Retries and the dead-letter queue](#retries-and-the-dead-letter-queue)
@@ -237,9 +238,10 @@ bus.AddQueue<OrderPlaced>("orders")
 A scoped service cannot be used as `TDep` directly.
 
 Queue, queue consumer, topic, and subscription options are validated when
-the host starts. An enabled queue needs `ConnectionString` and `QueueName`,
-an enabled topic needs `ConnectionString` and `TopicName`, and an enabled
-subscription needs `SubscriptionName`. A missing value fails startup with a
+the host starts. An enabled queue needs `QueueName`, an enabled topic needs
+`TopicName`, and both need authentication settings as described in
+[Authentication](#authentication). An enabled subscription needs
+`SubscriptionName`. A missing value fails startup with a
 message that names the logical entity name and the missing option. Disabled
 entities skip validation, and so do the consumers of a disabled queue and
 the subscriptions of a disabled topic.
@@ -267,9 +269,20 @@ of them.
 `QueueOptions`:
 
 - `Enabled` (default `true`).
-- `ConnectionString`.
-- `AdministrationConnectionString`: optional. When set, provisioning and
-  existence health checks use it instead of `ConnectionString`.
+- `ConnectionString`: the connection string of the namespace. Set this or
+  `FullyQualifiedNamespace`.
+- `AdministrationConnectionString`: optional. When set, provisioning,
+  deletion on shutdown, and existence health checks use it instead of
+  `ConnectionString` or `Credential`. It can't be set together with `AdministrationCredential`.
+- `FullyQualifiedNamespace`: the host name of the namespace, for example
+  `example.servicebus.windows.net`. Set this or `ConnectionString`.
+- `Credential`: the `TokenCredential` used with `FullyQualifiedNamespace`.
+  It can't be bound from configuration. Set it in code.
+- `AdministrationCredential`: optional. A `TokenCredential` that
+  provisioning, deletion on shutdown, and existence health checks use with
+  `FullyQualifiedNamespace` instead of `Credential`.
+  It requires `FullyQualifiedNamespace`. It can't be bound from
+  configuration. Set it in code.
 - `QueueName`.
 - `UseInstanceSuffix` (default `false`).
 - `CreateOnStartup` (default `false`).
@@ -337,6 +350,114 @@ builder.Services.AddYetAnotherBusWrapper(bus =>
 To use another format, implement `IMessageSerializer` and register it with
 `bus.UseMessageSerializer<TSerializer>()`. The serializer is
 registered as a singleton.
+
+## Authentication
+
+Each queue and topic connects to its namespace in one of two ways:
+
+- With a connection string, set in `ConnectionString`.
+- With Entra ID, by setting `FullyQualifiedNamespace` to the host name of
+  the namespace and `Credential` to a `TokenCredential`, for example a
+  managed identity.
+
+Each entity chooses its own mode, so an application can move one entity at
+a time from connection strings to a credential. A subscription uses the
+settings of its topic.
+
+The host creates the credential. The library depends only on the
+`TokenCredential` type from `Azure.Core` and doesn't reference
+`Azure.Identity`, so add that package to the host and pick the credential
+type there, for example `ManagedIdentityCredential` in Azure,
+`DefaultAzureCredential`, or `AzureCliCredential` on a development machine.
+
+`Credential` can't be bound from configuration. Register one credential
+instance in DI and forward it to the options with `Configure<TDep>`:
+
+```csharp
+builder.Services.AddSingleton<TokenCredential>(new DefaultAzureCredential());
+builder.Services.AddYetAnotherBusWrapper(bus =>
+{
+    bus.AddQueue<OrderPlaced>("orders")
+        .Configure<TokenCredential>((options, credential) =>
+        {
+            options.FullyQualifiedNamespace = "example.servicebus.windows.net";
+            options.Credential = credential;
+            options.QueueName = "orders";
+        });
+});
+```
+
+`FullyQualifiedNamespace` is a plain string, so it can also come from
+`Bind`.
+
+Startup fails with a message that names the logical entity name and the
+option when an enabled queue or topic:
+
+- sets neither `ConnectionString` nor `FullyQualifiedNamespace`, or sets
+  both;
+- sets `FullyQualifiedNamespace` without `Credential`;
+- sets `Credential` together with `ConnectionString`;
+- sets a `FullyQualifiedNamespace` that contains `://` or `;`. The value
+  must be a host name, not a URI or a connection string. The DNS suffix
+  isn't checked, so sovereign clouds and custom domains work;
+- sets `AdministrationCredential` without `FullyQualifiedNamespace`;
+- sets both `AdministrationConnectionString` and
+  `AdministrationCredential`.
+
+Disabled entities skip these rules.
+
+Entities that use the same `FullyQualifiedNamespace` and the same
+credential instance share one client. Two credential instances get two
+clients, even if they represent the same identity, so register one
+credential and reuse it. See [Clients and lifecycle](#clients-and-lifecycle).
+
+The administration client, used for provisioning, deletion on shutdown,
+and `Existence` health checks, connects with the first of these settings
+that is set:
+
+1. `AdministrationConnectionString`.
+2. `FullyQualifiedNamespace` with `AdministrationCredential`.
+3. The main settings of the entity: `ConnectionString`, or
+   `FullyQualifiedNamespace` with `Credential`.
+
+`AdministrationCredential` lets provisioning use a different identity from
+the runtime one. The runtime identity in `Credential` then needs only Data
+Sender and Data Receiver, and only the administration identity needs Data
+Owner. The host creates both credentials, for example two
+`ManagedIdentityCredential` instances for two user-assigned identities, and
+reuses each instance for all entities. In this example
+`runtimeCredential` and `administrationCredential` hold those instances:
+
+```csharp
+builder.Services.AddYetAnotherBusWrapper(bus =>
+{
+    bus.AddQueue<OrderPlaced>("orders")
+        .Configure(options =>
+        {
+            options.FullyQualifiedNamespace = "example.servicebus.windows.net";
+            options.Credential = runtimeCredential;
+            options.AdministrationCredential = administrationCredential;
+            options.QueueName = "orders";
+            options.CreateOnStartup = true;
+        });
+});
+```
+
+Assign these built-in roles on the namespace, or on the entities, to the
+identity behind each credential. Each role name starts with
+`Azure Service Bus`, for example `Azure Service Bus Data Sender`.
+
+| Role | Needed for |
+| --- | --- |
+| Data Sender | Sending |
+| Data Receiver | Consuming and `Peek` health checks |
+| Data Owner | Provisioning, deletion on shutdown, `Existence` health checks |
+
+The identity in `Credential` needs Data Sender and Data Receiver. It also
+needs Data Owner when it is used for administration, that is when neither
+`AdministrationConnectionString` nor `AdministrationCredential` is set and
+provisioning, `DeleteOnShutdown`, or `Existence` health checks are in use.
+The identity in `AdministrationCredential` needs Data Owner.
 
 ## Sending
 
@@ -669,15 +790,18 @@ if (result.Status != SendStatus.Sent)
 
 All registrations that use the same connection string share one
 `ServiceBusClient`, so an application opens one connection per namespace.
-The same applies to the administration client, which is shared per
-`AdministrationConnectionString`, or per `ConnectionString` when
-`AdministrationConnectionString` is not set.
+Registrations that use a credential share a client when they use the same
+`FullyQualifiedNamespace` and the same `Credential` instance. The same
+applies to the administration client, which is shared per
+`AdministrationConnectionString`, per `FullyQualifiedNamespace` and
+`AdministrationCredential` instance, or per main connection when neither
+administration option is set.
 
 Both clients use the `ClientRetry` options of the registrations. The
 administration client applies `MaxRetries`, `MaxDelay`, and `TryTimeout` to
 each HTTP request it sends for provisioning and existence health checks. If
-two enabled queues or topics use the same connection string or the same
-administration connection string with different `ClientRetry` options,
+two enabled queues or topics share a client or an administration client
+and have different `ClientRetry` options,
 startup fails with a message that names both logical entity names. With
 hosted services turned off, the same error is thrown when the first client
 is created.

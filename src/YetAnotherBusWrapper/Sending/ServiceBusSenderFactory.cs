@@ -1,5 +1,6 @@
 using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Clients;
+using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
 
@@ -39,7 +40,10 @@ internal sealed class ServiceBusSenderFactory
     public ServiceBusSender CreateQueueSender(string logicalEntityName)
     {
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
-        ServiceBusClient client = _clientProvider.GetClient(options.ConnectionString!, options.ClientRetry);
+        ServiceBusClient client = _clientProvider.GetClient(
+            EntityConnectionResolver.Resolve(options).Main,
+            options.ClientRetry
+        );
 
         return client.CreateSender(_entityNameResolver.ResolveQueueName(options));
     }
@@ -47,7 +51,10 @@ internal sealed class ServiceBusSenderFactory
     public ServiceBusSender CreateTopicSender(string logicalEntityName)
     {
         TopicOptions options = _optionsStore.GetTopic(logicalEntityName);
-        ServiceBusClient client = _clientProvider.GetClient(options.ConnectionString!, options.ClientRetry);
+        ServiceBusClient client = _clientProvider.GetClient(
+            EntityConnectionResolver.Resolve(options).Main,
+            options.ClientRetry
+        );
 
         return client.CreateSender(_entityNameResolver.ResolveTopicName(options));
     }

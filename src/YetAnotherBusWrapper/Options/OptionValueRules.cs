@@ -1,3 +1,5 @@
+using Azure.Core;
+
 namespace YetAnotherBusWrapper.Options;
 
 internal static class OptionValueRules
@@ -7,6 +9,69 @@ internal static class OptionValueRules
     private static readonly TimeSpan MaxDuplicateDetectionWindow = TimeSpan.FromDays(7);
     private static readonly TimeSpan MaxTryTimeout = TimeSpan.FromHours(1);
     private static readonly TimeSpan MinDuplicateDetectionWindow = TimeSpan.FromSeconds(20);
+
+    public static IEnumerable<string> GetAuthenticationFailures(
+        string entity,
+        string? connectionString,
+        string? fullyQualifiedNamespace,
+        TokenCredential? credential
+    )
+    {
+        bool hasConnectionString = !string.IsNullOrWhiteSpace(connectionString);
+        bool hasNamespace = !string.IsNullOrWhiteSpace(fullyQualifiedNamespace);
+        if (!hasConnectionString && !hasNamespace)
+        {
+            yield return credential is null
+                ? $"{entity} requires ConnectionString."
+                : $"{entity} requires FullyQualifiedNamespace when Credential is set.";
+        }
+
+        if (hasConnectionString && hasNamespace)
+        {
+            yield return $"{entity} sets both ConnectionString and FullyQualifiedNamespace, but only one of them can "
+                + "be set.";
+        }
+
+        if (hasConnectionString && credential is not null)
+        {
+            yield return $"{entity} sets Credential, which can't be used with ConnectionString.";
+        }
+
+        if (hasNamespace && credential is null)
+        {
+            yield return $"{entity} requires Credential when FullyQualifiedNamespace is set.";
+        }
+
+        if (hasNamespace && (fullyQualifiedNamespace!.Contains("://") || fullyQualifiedNamespace.Contains(';')))
+        {
+            yield return $"{entity} has a FullyQualifiedNamespace that isn't a host name. A host name such as "
+                + "example.servicebus.windows.net is expected, not a URI or a connection string.";
+        }
+    }
+
+    public static IEnumerable<string> GetAdministrationAuthenticationFailures(
+        string entity,
+        string? fullyQualifiedNamespace,
+        string? administrationConnectionString,
+        TokenCredential? administrationCredential
+    )
+    {
+        if (administrationCredential is null)
+        {
+            yield break;
+        }
+
+        if (string.IsNullOrWhiteSpace(fullyQualifiedNamespace))
+        {
+            yield return $"{entity} requires FullyQualifiedNamespace when AdministrationCredential is set.";
+        }
+
+        if (!string.IsNullOrWhiteSpace(administrationConnectionString))
+        {
+            yield return $"{entity} sets both AdministrationConnectionString and AdministrationCredential, but only "
+                + "one of them can be set.";
+        }
+    }
 
     public static IEnumerable<string> GetMaxDeliveryCountFailures(string entity, int maxDeliveryCount)
     {

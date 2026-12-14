@@ -9,5 +9,8 @@ internal static class TestCasesGenerator
         yield return new T03DifferentRetryOptions();
         yield return new T04DifferentRetryOptionsWithHostedServicesDisabled();
         yield return new T05DifferentRetryOptionsWithSharedAdministrationConnectionString();
+        yield return new T06DifferentRetryOptionsWithSharedCredential();
+        yield return new T07DifferentRetryOptionsWithSeparateCredentials();
+        yield return new T08DifferentRetryOptionsWithSharedAdministrationCredential();
     }
 }

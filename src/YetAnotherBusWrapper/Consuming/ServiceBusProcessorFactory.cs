@@ -1,5 +1,6 @@
 using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Clients;
+using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
 
@@ -37,7 +38,10 @@ internal sealed class ServiceBusProcessorFactory
     {
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
         QueueConsumerOptions consumerOptions = _optionsStore.GetQueueConsumer(logicalEntityName);
-        ServiceBusClient client = _clientProvider.GetClient(options.ConnectionString!, options.ClientRetry);
+        ServiceBusClient client = _clientProvider.GetClient(
+            EntityConnectionResolver.Resolve(options).Main,
+            options.ClientRetry
+        );
         string queueName = _entityNameResolver.ResolveQueueName(options);
 
         if (consumerOptions.SessionsEnabled)
@@ -62,7 +66,10 @@ internal sealed class ServiceBusProcessorFactory
     {
         TopicOptions topicOptions = _optionsStore.GetTopic(topicLogicalEntityName);
         SubscriptionOptions subscriptionOptions = _optionsStore.GetSubscription(subscriptionLogicalEntityName);
-        ServiceBusClient client = _clientProvider.GetClient(topicOptions.ConnectionString!, topicOptions.ClientRetry);
+        ServiceBusClient client = _clientProvider.GetClient(
+            EntityConnectionResolver.Resolve(topicOptions).Main,
+            topicOptions.ClientRetry
+        );
         string topicName = _entityNameResolver.ResolveTopicName(topicOptions);
         string subscriptionName = _entityNameResolver.ResolveSubscriptionName(subscriptionOptions);
 

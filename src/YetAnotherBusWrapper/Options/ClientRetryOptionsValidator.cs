@@ -1,3 +1,4 @@
+using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Registration;
 
@@ -5,13 +6,6 @@ namespace YetAnotherBusWrapper.Options;
 
 internal sealed class ClientRetryOptionsValidator
 {
-    private const string SharedClientRule =
-        "which use the same connection string. Registrations that share a connection string share one client";
-
-    private const string SharedAdministrationClientRule =
-        "which use the same administration connection string. Registrations that share an administration "
-        + "connection string share one administration client";
-
     private readonly EntityOptionsStore _optionsStore;
     private readonly YetAnotherBusWrapperRegistry _registry;
 
@@ -26,21 +20,25 @@ internal sealed class ClientRetryOptionsValidator
 
     public void EnsureConsistentRetryOptions()
     {
-        Dictionary<string, ClientUsage> firstUsages = new(StringComparer.Ordinal);
-        Dictionary<string, ClientUsage> firstAdministrationUsages = new(StringComparer.Ordinal);
+        Dictionary<ServiceBusConnection, ClientUsage> firstUsages = [];
+        Dictionary<ServiceBusConnection, ClientUsage> firstAdministrationUsages = [];
         foreach (ClientUsage usage in GetEnabledClientUsages())
         {
-            if (!firstUsages.TryAdd(usage.ConnectionString, usage))
-            {
-                EnsureSameRetryOptions(firstUsages[usage.ConnectionString], usage, SharedClientRule);
-            }
-
-            if (!firstAdministrationUsages.TryAdd(usage.AdministrationConnectionString, usage))
+            if (!firstUsages.TryAdd(usage.Connections.Main, usage))
             {
                 EnsureSameRetryOptions(
-                    firstAdministrationUsages[usage.AdministrationConnectionString],
+                    firstUsages[usage.Connections.Main],
                     usage,
-                    SharedAdministrationClientRule
+                    DescribeSharedClientRule(usage.Connections.Main)
+                );
+            }
+
+            if (!firstAdministrationUsages.TryAdd(usage.Connections.Administration, usage))
+            {
+                EnsureSameRetryOptions(
+                    firstAdministrationUsages[usage.Connections.Administration],
+                    usage,
+                    DescribeSharedAdministrationClientRule(usage.Connections.Administration)
                 );
             }
         }
@@ -59,8 +57,7 @@ internal sealed class ClientRetryOptionsValidator
             yield return ClientUsage.From(
                 EntityKind.Queue,
                 registration.LogicalEntityName,
-                options.ConnectionString!,
-                options.AdministrationConnectionString,
+                EntityConnectionResolver.Resolve(options),
                 options.ClientRetry
             );
         }
@@ -76,11 +73,22 @@ internal sealed class ClientRetryOptionsValidator
             yield return ClientUsage.From(
                 EntityKind.Topic,
                 registration.LogicalEntityName,
-                options.ConnectionString!,
-                options.AdministrationConnectionString,
+                EntityConnectionResolver.Resolve(options),
                 options.ClientRetry
             );
         }
+    }
+
+    private static string DescribeSharedClientRule(ServiceBusConnection connection)
+    {
+        return $"which use the same {connection.Description}. Registrations that share a "
+            + $"{connection.Description} share one client";
+    }
+
+    private static string DescribeSharedAdministrationClientRule(ServiceBusConnection connection)
+    {
+        return $"which use the same administration {connection.Description}. Registrations that share an "
+            + $"administration {connection.Description} share one administration client";
     }
 
     private static void EnsureSameRetryOptions(ClientUsage first, ClientUsage other, string sharedClientRule)
@@ -96,25 +104,18 @@ internal sealed class ClientRetryOptionsValidator
         );
     }
 
-    private sealed record ClientUsage(
-        string Entity,
-        string ConnectionString,
-        string AdministrationConnectionString,
-        RetrySettings RetrySettings
-    )
+    private sealed record ClientUsage(string Entity, EntityConnections Connections, RetrySettings RetrySettings)
     {
         public static ClientUsage From(
             EntityKind kind,
             string logicalEntityName,
-            string connectionString,
-            string? administrationConnectionString,
+            EntityConnections connections,
             ClientRetryOptions retryOptions
         )
         {
             return new ClientUsage(
                 $"{kind.ToLogName()} '{logicalEntityName}'",
-                connectionString,
-                AdministrationConnectionStringResolver.Resolve(connectionString, administrationConnectionString),
+                connections,
                 new RetrySettings(retryOptions.MaxRetries, retryOptions.TryTimeout, retryOptions.MaxDelay)
             );
         }

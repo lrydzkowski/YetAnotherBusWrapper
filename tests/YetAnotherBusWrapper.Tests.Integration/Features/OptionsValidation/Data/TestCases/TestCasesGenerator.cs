@@ -15,5 +15,18 @@ internal static class TestCasesGenerator
         yield return new T09DisabledQueueWithInvalidValues();
         yield return new T10InvalidQueueAndQueueConsumer();
         yield return new T11BoundaryValues();
+        yield return new T12TopicWithoutConnectionStringOrNamespace();
+        yield return new T13QueueWithConnectionStringAndNamespace();
+        yield return new T14QueueWithNamespaceWithoutCredential();
+        yield return new T15TopicWithCredentialAndConnectionString();
+        yield return new T16QueueWithNamespaceAsUri();
+        yield return new T17TopicWithNamespaceContainingSemicolon();
+        yield return new T18CredentialFromRegisteredService();
+        yield return new T19DisabledQueueWithInvalidAuthenticationSettings();
+        yield return new T20QueueWithCredentialWithoutNamespace();
+        yield return new T21QueueWithAdministrationCredentialWithoutNamespace();
+        yield return new T22TopicWithAdministrationConnectionStringAndCredential();
+        yield return new T23DisabledTopicWithInvalidAdministrationSettings();
+        yield return new T24QueueWithAdministrationCredential();
     }
 }

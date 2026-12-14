@@ -1,3 +1,4 @@
+using Azure.Core;
 using YetAnotherBusWrapper.HealthChecks;
 
 namespace YetAnotherBusWrapper.Options;
@@ -9,6 +10,12 @@ public sealed class QueueOptions
     public string? ConnectionString { get; set; }
 
     public string? AdministrationConnectionString { get; set; }
+
+    public string? FullyQualifiedNamespace { get; set; }
+
+    public TokenCredential? Credential { get; set; }
+
+    public TokenCredential? AdministrationCredential { get; set; }
 
     public string? QueueName { get; set; }
 

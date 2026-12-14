@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 13,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Queue 'orders' sets both ConnectionString and FullyQualifiedNamespace, but only one of them can be set.; Queue 'orders' requires Credential when FullyQualifiedNamespace is set.,
+    TypeName: OptionsValidationException
+  }
+}

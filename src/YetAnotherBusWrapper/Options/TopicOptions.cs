@@ -1,3 +1,5 @@
+using Azure.Core;
+
 namespace YetAnotherBusWrapper.Options;
 
 public sealed class TopicOptions
@@ -7,6 +9,12 @@ public sealed class TopicOptions
     public string? ConnectionString { get; set; }
 
     public string? AdministrationConnectionString { get; set; }
+
+    public string? FullyQualifiedNamespace { get; set; }
+
+    public TokenCredential? Credential { get; set; }
+
+    public TokenCredential? AdministrationCredential { get; set; }
 
     public string? TopicName { get; set; }
 

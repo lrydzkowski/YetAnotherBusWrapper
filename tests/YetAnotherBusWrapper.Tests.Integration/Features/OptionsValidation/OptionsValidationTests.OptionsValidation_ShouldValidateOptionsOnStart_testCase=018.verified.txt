@@ -1,0 +1,6 @@
+﻿{
+  TestCaseId: 18,
+  Started: true,
+  Logs: [],
+  ThrownException: null
+}

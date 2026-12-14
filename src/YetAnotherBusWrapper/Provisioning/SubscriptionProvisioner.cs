@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using YetAnotherBusWrapper.Clients;
+using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Registration;
@@ -70,8 +71,7 @@ internal sealed class SubscriptionProvisioner
             topicOptions,
             options,
             _clientProvider.GetAdministrationClient(
-                topicOptions.ConnectionString!,
-                topicOptions.AdministrationConnectionString,
+                EntityConnectionResolver.Resolve(topicOptions).Administration,
                 topicOptions.ClientRetry
             ),
             _entityNameResolver
