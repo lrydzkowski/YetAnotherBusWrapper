@@ -4,8 +4,11 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.HealthChecks.Data.TestCases;
 
-// Enables UseInstanceSuffix on the queue, the topic and the billing subscription with instance name instance-01, and runs the health checks when no entity exists.
-// Expect: The overall status is Unhealthy and each entry reports that its entity doesn't exist, with the queue, topic and billing subscription names ending in -instance-01 and the shipping subscription name unchanged under the suffixed topic.
+// Enables UseInstanceSuffix on the queue, the topic and the billing subscription with instance name instance-01, and
+// runs the health checks when no entity exists.
+// Expect: The overall status is Unhealthy and each entry reports that its entity doesn't exist, with the queue, topic
+// and billing subscription names ending in -instance-01 and the shipping subscription name unchanged under the suffixed
+// topic.
 internal class T09InstanceSuffix : IHealthChecksTestCase
 {
     private const string InstanceName = "instance-01";

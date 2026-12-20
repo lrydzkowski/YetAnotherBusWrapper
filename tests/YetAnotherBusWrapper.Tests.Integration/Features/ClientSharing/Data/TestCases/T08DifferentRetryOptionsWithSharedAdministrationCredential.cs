@@ -4,8 +4,10 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ClientSharing.Data.TestCases;
 
-// Registers a queue and a topic with separate credentials but the same namespace and administration credential instance, where only the topic sets MaxRetries to 5.
-// Expect: host start throws InvalidOperationException saying client retry options differ between queue 'reports' and topic 'orders', which use the same administration namespace and credential instance.
+// Registers a queue and a topic with separate credentials but the same namespace and administration credential
+// instance, where only the topic sets MaxRetries to 5.
+// Expect: host start throws InvalidOperationException saying client retry options differ between queue 'reports' and
+// topic 'orders', which use the same administration namespace and credential instance.
 internal class T08DifferentRetryOptionsWithSharedAdministrationCredential : IClientSharingTestCase
 {
     private const string FullyQualifiedNamespace = "client-sharing.invalid";

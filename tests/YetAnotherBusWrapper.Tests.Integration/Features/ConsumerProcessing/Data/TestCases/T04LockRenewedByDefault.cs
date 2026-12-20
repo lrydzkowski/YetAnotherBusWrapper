@@ -4,8 +4,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerProcessing.Data.TestCases;
 
-// Sends one order to a queue with a 5 second lock duration whose consumer holds the message for 8 seconds with default lock renewal.
-// Expect: the order is handled once with delivery count 1, completion succeeds, the queue is empty, and no processor errors are logged.
+// Sends one order to a queue with a 5 second lock duration whose consumer holds the message for 8 seconds with default
+// lock renewal.
+// Expect: the order is handled once with delivery count 1, completion succeeds, the queue is empty, and no processor
+// errors are logged.
 internal class T04LockRenewedByDefault : IConsumerProcessingTestCase
 {
     public int TestCaseId => 4;

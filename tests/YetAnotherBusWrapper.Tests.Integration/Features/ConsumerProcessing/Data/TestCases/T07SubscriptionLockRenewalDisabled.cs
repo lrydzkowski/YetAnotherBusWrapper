@@ -4,8 +4,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerProcessing.Data.TestCases;
 
-// Sends one order to a topic whose subscription has a 5 second lock duration and whose consumer holds the message for 8 seconds with MaxAutoLockRenewalDuration set to zero.
-// Expect: the lock expires, so the order is handled twice (delivery counts 1 and 2), two processor errors with source Complete are logged, and the message remains in the subscription.
+// Sends one order to a topic whose subscription has a 5 second lock duration and whose consumer holds the message for 8
+// seconds with MaxAutoLockRenewalDuration set to zero.
+// Expect: the lock expires, so the order is handled twice (delivery counts 1 and 2), two processor errors with source
+// Complete are logged, and the message remains in the subscription.
 internal class T07SubscriptionLockRenewalDisabled : IConsumerProcessingTestCase
 {
     public int TestCaseId => 7;

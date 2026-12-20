@@ -3,8 +3,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLettering.Data.TestCases;
 
-// Sends order-001 and order-002 in session 'order' to a session queue with MaxDeliveryCount 3 whose consumer throws only on the first delivery of order-001.
-// Expect: Deliveries arrive in the order order-001 (1), order-001 (2), order-002 (1), only the first failure is logged as an error, and the queue and dead-letter queue are both empty.
+// Sends order-001 and order-002 in session 'order' to a session queue with MaxDeliveryCount 3 whose consumer throws
+// only on the first delivery of order-001.
+// Expect: Deliveries arrive in the order order-001 (1), order-001 (2), order-002 (1), only the first failure is logged
+// as an error, and the queue and dead-letter queue are both empty.
 internal class T06SessionConsumerThrowsOnceKeepsOrder : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 6;

@@ -3,7 +3,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Context;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsReload.Data.TestCases;
 
 // Starts a disabled queue, then reloads configuration with Enabled set to true before sending one report.
-// Expect: The queue stays disabled as read at startup, so no queue is created, the consumer is not started, and SendAsync throws InvalidOperationException because the queue is disabled.
+// Expect: The queue stays disabled as read at startup, so no queue is created, the consumer is not started, and
+// SendAsync throws InvalidOperationException because the queue is disabled.
 internal class T03QueueEnabledAfterStart : IOptionsReloadTestCase
 {
     public int TestCaseId => 3;

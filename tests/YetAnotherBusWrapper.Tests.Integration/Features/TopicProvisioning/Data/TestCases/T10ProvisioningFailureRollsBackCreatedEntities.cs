@@ -3,8 +3,10 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning.Data.TestCases;
 
-// Creates the topic on startup with DeleteOnShutdown while the subscription create options callback throws and FailStartupOnProvisioningError is enabled.
-// Expect: StartAsync throws InvalidOperationException 'Create options rejected.', the subscription failure is logged as an error, and the created topic is deleted so no topics remain.
+// Creates the topic on startup with DeleteOnShutdown while the subscription create options callback throws and
+// FailStartupOnProvisioningError is enabled.
+// Expect: StartAsync throws InvalidOperationException 'Create options rejected.', the subscription failure is logged as
+// an error, and the created topic is deleted so no topics remain.
 internal class T10ProvisioningFailureRollsBackCreatedEntities : ITopicProvisioningTestCase
 {
     public int TestCaseId => 10;

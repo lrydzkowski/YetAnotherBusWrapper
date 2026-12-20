@@ -3,8 +3,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection.Data.TestCases;
 
-// Sends two orders with the same order ID in two separate SendAsync calls to a topic created with a zero duplicate detection window and one subscription.
-// Expect: The topic is created without duplicate detection, both sends return Sent with message ID "order001", and both orders reach the subscription.
+// Sends two orders with the same order ID in two separate SendAsync calls to a topic created with a zero duplicate
+// detection window and one subscription.
+// Expect: The topic is created without duplicate detection, both sends return Sent with message ID "order001", and both
+// orders reach the subscription.
 internal class T06TopicDuplicateDetectionOff : IDuplicateDetectionTestCase
 {
     public int TestCaseId => 6;

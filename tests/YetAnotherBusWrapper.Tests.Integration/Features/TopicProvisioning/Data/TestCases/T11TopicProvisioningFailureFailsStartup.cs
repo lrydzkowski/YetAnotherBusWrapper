@@ -3,8 +3,10 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning.Data.TestCases;
 
-// Creates the topic and subscriptions on startup while the topic create options callback throws and FailStartupOnProvisioningError is enabled on the topic.
-// Expect: StartAsync throws InvalidOperationException 'Create options rejected.', the failure to create topic 'orders' is logged as an error, and no topic or subscriptions exist.
+// Creates the topic and subscriptions on startup while the topic create options callback throws and
+// FailStartupOnProvisioningError is enabled on the topic.
+// Expect: StartAsync throws InvalidOperationException 'Create options rejected.', the failure to create topic 'orders'
+// is logged as an error, and no topic or subscriptions exist.
 internal class T11TopicProvisioningFailureFailsStartup : ITopicProvisioningTestCase
 {
     public int TestCaseId => 11;

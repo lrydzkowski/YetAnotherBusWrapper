@@ -4,8 +4,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Sending.Data.TestCases;
 
-// Sends one order whose configureMessage action sets the message id from the sanitized order id, the session id from the raw order id, and status and quantity application properties.
-// Expect: SendAsync returns message id orderabc004eu, and the queued message has that id, session id Order_ABC-004/eu, and application properties status Paid and quantity 2.
+// Sends one order whose configureMessage action sets the message id from the sanitized order id, the session id from
+// the raw order id, and status and quantity application properties.
+// Expect: SendAsync returns message id orderabc004eu, and the queued message has that id, session id Order_ABC-004/eu,
+// and application properties status Paid and quantity 2.
 internal class T04MessagePropertiesFromContent : ISendingTestCase
 {
     public int TestCaseId => 4;

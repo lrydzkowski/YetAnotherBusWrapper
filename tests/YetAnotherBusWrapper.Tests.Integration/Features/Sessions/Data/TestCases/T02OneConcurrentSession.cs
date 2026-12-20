@@ -4,7 +4,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Sessions.Data.TestCases;
 
-// Sends two orders each for sessions customer-a and customer-b, interleaved, to a pre-created session queue consumed with MaxConcurrentSessions 1.
+// Sends two orders each for sessions customer-a and customer-b, interleaved, to a pre-created session queue consumed
+// with MaxConcurrentSessions 1.
 // Expect: each session receives its orders in send order, and at most one delivery runs at a time.
 internal class T02OneConcurrentSession : ISessionsTestCase
 {

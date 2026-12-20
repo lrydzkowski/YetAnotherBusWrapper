@@ -3,8 +3,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ServiceRegistration.Data.TestCases;
 
-// Registers queue 'orders' with a queue consumer in the first AddYetAnotherBusWrapper call and topic 'reports' with an 'audit' subscription consumer in the second call, all with CreateOnStartup, then sends one order and one report.
-// Expect: one hosted service registration, the queue, topic and subscription are created, both messages are delivered and nothing remains in the queue or subscription.
+// Registers queue 'orders' with a queue consumer in the first AddYetAnotherBusWrapper call and topic 'reports' with an
+// 'audit' subscription consumer in the second call, all with CreateOnStartup, then sends one order and one report.
+// Expect: one hosted service registration, the queue, topic and subscription are created, both messages are delivered
+// and nothing remains in the queue or subscription.
 internal class T01RegistrationsSplitAcrossCalls : IServiceRegistrationTestCase
 {
     public int TestCaseId => 1;

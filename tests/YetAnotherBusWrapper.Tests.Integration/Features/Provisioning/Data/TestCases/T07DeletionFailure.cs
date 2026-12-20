@@ -3,7 +3,8 @@ using YetAnotherBusWrapper.Options;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCases;
 
 // Starts and stops the host with DeleteOnShutdown enabled but CreateOnStartup unset, so the queue never exists.
-// Expect: The host starts and stops without throwing, no queue exists, and a 'Failed to delete queue' error log is written.
+// Expect: The host starts and stops without throwing, no queue exists, and a 'Failed to delete queue' error log is
+// written.
 internal class T07DeletionFailure : IProvisioningTestCase
 {
     public int TestCaseId => 7;

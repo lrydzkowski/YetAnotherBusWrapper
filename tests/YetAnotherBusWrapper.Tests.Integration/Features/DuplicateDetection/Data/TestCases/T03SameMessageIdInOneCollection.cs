@@ -2,8 +2,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection.Data.TestCases;
 
-// Sends "order-001", "order-002" and "ORDER-001" in one SendAsync call to a queue with a 1 minute duplicate detection window.
-// Expect: One batch of 3 messages is sent with message IDs "order001", "order002", "order001", and the queue keeps only the first two orders because the sanitized ID of "ORDER-001" repeats "order001".
+// Sends "order-001", "order-002" and "ORDER-001" in one SendAsync call to a queue with a 1 minute duplicate detection
+// window.
+// Expect: One batch of 3 messages is sent with message IDs "order001", "order002", "order001", and the queue keeps only
+// the first two orders because the sanitized ID of "ORDER-001" repeats "order001".
 internal class T03SameMessageIdInOneCollection : IDuplicateDetectionTestCase
 {
     public int TestCaseId => 3;

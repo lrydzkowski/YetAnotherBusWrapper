@@ -3,8 +3,10 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCases;
 
-// Starts the host with CreateOnStartup and FailStartupOnProvisioningError enabled and a create options callback that throws.
-// Expect: StartAsync throws InvalidOperationException 'Create options rejected.', the host never starts or stops, no queue is created, and a 'Failed to create queue' error log is written.
+// Starts the host with CreateOnStartup and FailStartupOnProvisioningError enabled and a create options callback that
+// throws.
+// Expect: StartAsync throws InvalidOperationException 'Create options rejected.', the host never starts or stops, no
+// queue is created, and a 'Failed to create queue' error log is written.
 internal class T09ProvisioningFailureFailsStartup : IProvisioningTestCase
 {
     public int TestCaseId => 9;

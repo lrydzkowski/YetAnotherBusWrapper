@@ -6,7 +6,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Serialization.Data.TestCases;
 
 // Sends a camelCase JSON order directly to the queue while the consumer uses the snake_case_lower naming policy.
-// Expect: the order is delivered once without a deserialization error; orderId does not match order_id, so OrderId is null, while the single-word quantity and status keep their values.
+// Expect: the order is delivered once without a deserialization error; orderId does not match order_id, so OrderId is
+// null, while the single-word quantity and status keep their values.
 internal class T03JsonSerializerOptionsMismatch : ISerializationTestCase
 {
     private static readonly JsonSerializerOptions CamelCaseJsonSerializerOptions = new()

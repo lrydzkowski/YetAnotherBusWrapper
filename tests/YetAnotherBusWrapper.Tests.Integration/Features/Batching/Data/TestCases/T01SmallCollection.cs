@@ -3,7 +3,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Batching.Data.TestCases;
 
 // Sends three small reports to a queue in one SendAsync call.
-// Expect: SendAsync returns Sent with three message IDs, all three reports reach the queue, and one sent batch of 3 messages is logged.
+// Expect: SendAsync returns Sent with three message IDs, all three reports reach the queue, and one sent batch of 3
+// messages is logged.
 internal class T01SmallCollection : IBatchingTestCase
 {
     public int TestCaseId => 1;

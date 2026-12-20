@@ -4,7 +4,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
-// Registers a valid queue and a queue consumer with invalid MaxConcurrentCalls, PrefetchCount, MaxAutoLockRenewalDuration, MaxConcurrentSessions, and SessionIdleTimeout.
+// Registers a valid queue and a queue consumer with invalid MaxConcurrentCalls, PrefetchCount,
+// MaxAutoLockRenewalDuration, MaxConcurrentSessions, and SessionIdleTimeout.
 // Expect: Host start fails with one OptionsValidationException that lists all five invalid queue consumer values.
 internal class T06QueueConsumerWithInvalidValues : IOptionsValidationTestCase
 {

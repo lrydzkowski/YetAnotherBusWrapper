@@ -3,7 +3,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.RegistrationRules.Data.TestCases;
 
-// Registers queue 'reports' with one queue consumer and topic 'order-events' with BillingConsumer and ShippingConsumer on separate subscriptions 'billing' and 'shipping'.
+// Registers queue 'reports' with one queue consumer and topic 'order-events' with BillingConsumer and ShippingConsumer
+// on separate subscriptions 'billing' and 'shipping'.
 // Expect: Registration succeeds and the host is built without an exception.
 internal class T10ValidRegistrations : IRegistrationRulesTestCase
 {

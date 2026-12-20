@@ -5,7 +5,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
-// Registers a queue and a queue consumer with every option set to its minimum or maximum allowed value, with CreateOnStartup enabled.
+// Registers a queue and a queue consumer with every option set to its minimum or maximum allowed value, with
+// CreateOnStartup enabled.
 // Expect: Host starts without errors and the queue is created on startup.
 internal class T11BoundaryValues : IOptionsValidationTestCase
 {

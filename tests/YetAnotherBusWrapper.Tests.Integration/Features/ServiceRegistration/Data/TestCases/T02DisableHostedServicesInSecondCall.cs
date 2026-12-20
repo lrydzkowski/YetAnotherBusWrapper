@@ -3,8 +3,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ServiceRegistration.Data.TestCases;
 
-// Registers pre-created queue 'orders' with CreateOnStartup and a queue consumer in the first AddYetAnotherBusWrapper call and calls DisableHostedServices in the second call, then sends one order.
-// Expect: no hosted service registration, no provisioning logs, only the pre-created queue exists, the send returns Sent and the order stays in the queue.
+// Registers pre-created queue 'orders' with CreateOnStartup and a queue consumer in the first AddYetAnotherBusWrapper
+// call and calls DisableHostedServices in the second call, then sends one order.
+// Expect: no hosted service registration, no provisioning logs, only the pre-created queue exists, the send returns
+// Sent and the order stays in the queue.
 internal class T02DisableHostedServicesInSecondCall : IServiceRegistrationTestCase
 {
     public int TestCaseId => 2;

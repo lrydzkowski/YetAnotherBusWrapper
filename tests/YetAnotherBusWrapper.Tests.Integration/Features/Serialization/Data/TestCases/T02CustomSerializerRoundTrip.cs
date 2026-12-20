@@ -3,7 +3,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Serialization.Data.TestCases;
 
 // Sends and consumes one order after UseMessageSerializer replaces the JSON serializer with EnvelopeMessageSerializer.
-// Expect: the queued message has content type application/vnd.envelope+json and a payload envelope body, and the delivered order equals the sent one.
+// Expect: the queued message has content type application/vnd.envelope+json and a payload envelope body, and the
+// delivered order equals the sent one.
 internal class T02CustomSerializerRoundTrip : ISerializationTestCase
 {
     public int TestCaseId => 2;

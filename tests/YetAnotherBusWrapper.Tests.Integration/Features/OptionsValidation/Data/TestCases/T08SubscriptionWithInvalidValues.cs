@@ -4,8 +4,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
-// Registers a valid topic and a subscription consumer with invalid MaxDeliveryCount, MaxConcurrentCalls, PrefetchCount, MaxAutoLockRenewalDuration, MaxConcurrentSessions, and SessionIdleTimeout.
-// Expect: Host start fails with one OptionsValidationException that lists all six invalid values for subscription 'orders/billing'.
+// Registers a valid topic and a subscription consumer with invalid MaxDeliveryCount, MaxConcurrentCalls, PrefetchCount,
+// MaxAutoLockRenewalDuration, MaxConcurrentSessions, and SessionIdleTimeout.
+// Expect: Host start fails with one OptionsValidationException that lists all six invalid values for subscription
+// 'orders/billing'.
 internal class T08SubscriptionWithInvalidValues : IOptionsValidationTestCase
 {
     public int TestCaseId => 8;

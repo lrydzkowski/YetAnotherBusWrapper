@@ -4,7 +4,8 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ClientSharing.Data.TestCases;
 
-// Registers a queue and a topic with the same namespace but separate credential instances, where only the topic sets MaxRetries to 5, and does not send messages.
+// Registers a queue and a topic with the same namespace but separate credential instances, where only the topic sets
+// MaxRetries to 5, and does not send messages.
 // Expect: the host starts and stops without an exception because the registrations do not share a client.
 internal class T07DifferentRetryOptionsWithSeparateCredentials : IClientSharingTestCase
 {

@@ -3,8 +3,10 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning.Data.TestCases;
 
-// Creates the topic and subscriptions on startup while the topic create options callback throws and FailStartupOnProvisioningError is disabled.
-// Expect: the host starts and stops without throwing, the failure to create topic 'orders' is logged as an error, both subscriptions fail to be created without the topic, and no topic exists.
+// Creates the topic and subscriptions on startup while the topic create options callback throws and
+// FailStartupOnProvisioningError is disabled.
+// Expect: the host starts and stops without throwing, the failure to create topic 'orders' is logged as an error, both
+// subscriptions fail to be created without the topic, and no topic exists.
 internal class T12TopicProvisioningFailureContinuesStartup : ITopicProvisioningTestCase
 {
     public int TestCaseId => 12;
