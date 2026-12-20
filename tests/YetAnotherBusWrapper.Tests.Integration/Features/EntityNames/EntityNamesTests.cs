@@ -22,12 +22,12 @@ public class EntityNamesTests
 {
     private const string Feature = "entity-names";
     private const string LogicalEntityName = "orders";
+    private const string WebsiteInstanceIdVariable = "WEBSITE_INSTANCE_ID";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
     private static readonly OrderPlaced Message = new("order-001", 1, OrderStatus.New);
 
     private readonly ServiceBusEmulatorFixture _emulator;
-    private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
 
     public EntityNamesTests(ServiceBusEmulatorFixture emulator)
     {
@@ -43,10 +43,57 @@ public class EntityNamesTests
     {
         EntityNamesTestResult result = await RunAsync(testCase, TestContext.Current.CancellationToken);
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, BuildVerifySettings(testCase)).UseParameters(testCase.TestCaseId.ToString("D3"));
+    }
+
+    private static VerifySettings BuildVerifySettings(IEntityNamesTestCase testCase)
+    {
+        VerifySettings settings = VerifySettingsBuilder.Build();
+        if (testCase.InstanceNameProviderSource != InstanceNameProviderSource.Default)
+        {
+            return settings;
+        }
+
+        string machineNameSuffix = SanitizeInstanceName(Environment.MachineName);
+        settings.ScrubLinesWithReplace(line => line.Replace($"-{machineNameSuffix}", "-{MachineName}"));
+
+        return settings;
+    }
+
+    private static string SanitizeInstanceName(string instanceName)
+    {
+        string withoutInvalidCharacters = new(
+            instanceName.Where(character => char.IsAsciiLetterOrDigit(character) || character == '-').ToArray()
+        );
+
+        return withoutInvalidCharacters.Trim('-').ToLowerInvariant();
     }
 
     private async Task<EntityNamesTestResult> RunAsync(
+        IEntityNamesTestCase testCase,
+        CancellationToken cancellationToken
+    )
+    {
+        if (testCase.InstanceNameProviderSource != InstanceNameProviderSource.Default)
+        {
+            return await RunScenarioAsync(testCase, cancellationToken);
+        }
+
+        string? previousWebsiteInstanceId = Environment.GetEnvironmentVariable(WebsiteInstanceIdVariable);
+        try
+        {
+            string? websiteInstanceId = string.IsNullOrEmpty(testCase.InstanceName) ? null : testCase.InstanceName;
+            Environment.SetEnvironmentVariable(WebsiteInstanceIdVariable, websiteInstanceId);
+
+            return await RunScenarioAsync(testCase, cancellationToken);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(WebsiteInstanceIdVariable, previousWebsiteInstanceId);
+        }
+    }
+
+    private async Task<EntityNamesTestResult> RunScenarioAsync(
         IEntityNamesTestCase testCase,
         CancellationToken cancellationToken
     )
@@ -94,9 +141,6 @@ public class EntityNamesTests
         DeliveryRecorder<OrderPlaced> recorder
     )
     {
-        IInstanceNameProvider instanceNameProvider = Substitute.For<IInstanceNameProvider>();
-        instanceNameProvider.GetInstanceName().Returns(testCase.InstanceName);
-
         return TestHostBuilder.Build(
             scope.Logs,
             services =>
@@ -105,7 +149,7 @@ public class EntityNamesTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.UseInstanceNameProvider(instanceNameProvider);
+                        ConfigureInstanceNameProvider(builder, testCase);
                         builder.AddQueue<OrderPlaced>(LogicalEntityName)
                             .Configure(
                                 options =>
@@ -123,6 +167,32 @@ public class EntityNamesTests
                 );
             }
         );
+    }
+
+    private static void ConfigureInstanceNameProvider(
+        YetAnotherBusWrapperBuilder builder,
+        IEntityNamesTestCase testCase
+    )
+    {
+        switch (testCase.InstanceNameProviderSource)
+        {
+            case InstanceNameProviderSource.Instance:
+                IInstanceNameProvider instanceNameProvider = Substitute.For<IInstanceNameProvider>();
+                instanceNameProvider.GetInstanceName().Returns(testCase.InstanceName);
+                builder.UseInstanceNameProvider(instanceNameProvider);
+                break;
+            case InstanceNameProviderSource.Generic:
+                builder.UseInstanceNameProvider<FixedInstanceNameProvider>();
+                break;
+            case InstanceNameProviderSource.Default:
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(
+                    nameof(testCase),
+                    testCase.InstanceNameProviderSource,
+                    $"Unknown instance name provider source in test case {testCase.TestCaseId}."
+                );
+        }
     }
 }
 

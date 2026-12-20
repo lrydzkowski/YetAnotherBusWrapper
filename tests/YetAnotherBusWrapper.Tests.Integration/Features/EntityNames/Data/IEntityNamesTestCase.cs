@@ -6,4 +6,5 @@ public interface IEntityNamesTestCase
     string QueueName { get; }
     string InstanceName { get; }
     bool UseInstanceSuffix { get; }
+    InstanceNameProviderSource InstanceNameProviderSource => InstanceNameProviderSource.Instance;
 }
