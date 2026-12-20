@@ -27,7 +27,7 @@ public sealed partial class FailingConsumer : IMessageConsumer<OrderPlaced>
     {
         _recorder.Record(new RecordedDelivery<OrderPlaced>(_consumerInstance, message, context));
         LogConsuming(message.OrderId, context.DeliveryCount);
-        if (_failurePlan.ShouldFail(context.DeliveryCount))
+        if (_failurePlan.ShouldFail(message.OrderId, context.DeliveryCount))
         {
             throw new InvalidOperationException(
                 $"Consumer failed for order '{message.OrderId}' on delivery {context.DeliveryCount}."

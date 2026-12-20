@@ -111,7 +111,10 @@ public class RetriesAndDeadLetteringTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<OrderPlaced>(LogicalEntityName)
+                        builder.AddQueue<OrderPlaced>(
+                                LogicalEntityName,
+                                configureMessage: testCase.SessionsEnabled ? SetSessionId : null
+                            )
                             .Configure(
                                 options =>
                                 {
@@ -123,11 +126,17 @@ public class RetriesAndDeadLetteringTests
                                     options.MaxDeliveryCount = testCase.MaxDeliveryCount;
                                 }
                             );
-                        builder.AddQueueConsumer<FailingConsumer, OrderPlaced>();
+                        builder.AddQueueConsumer<FailingConsumer, OrderPlaced>()
+                            .Configure(options => options.SessionsEnabled = testCase.SessionsEnabled);
                     }
                 );
             }
         );
+    }
+
+    private static void SetSessionId(ServiceBusMessage serviceBusMessage, OrderPlaced message)
+    {
+        serviceBusMessage.SessionId = message.OrderId[..message.OrderId.LastIndexOf('-')];
     }
 
     private static async Task SendMessagesAsync(

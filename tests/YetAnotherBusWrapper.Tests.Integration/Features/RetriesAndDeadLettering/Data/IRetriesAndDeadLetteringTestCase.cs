@@ -12,4 +12,6 @@ public interface IRetriesAndDeadLetteringTestCase
     IReadOnlyList<RawMessageDto> RawMessages { get; }
     int DeliveriesToWaitFor { get; }
     int DeadLetteredMessagesToWaitFor { get; }
+
+    bool SessionsEnabled => false;
 }

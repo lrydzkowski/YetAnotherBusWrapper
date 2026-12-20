@@ -8,5 +8,7 @@ internal static class TestCasesGenerator
         yield return new T02ConsumerThrowsOnce();
         yield return new T03BodyIsNotValidJson();
         yield return new T04BodyDeserializesToNull();
+        yield return new T05SessionConsumerAlwaysThrows();
+        yield return new T06SessionConsumerThrowsOnceKeepsOrder();
     }
 }
