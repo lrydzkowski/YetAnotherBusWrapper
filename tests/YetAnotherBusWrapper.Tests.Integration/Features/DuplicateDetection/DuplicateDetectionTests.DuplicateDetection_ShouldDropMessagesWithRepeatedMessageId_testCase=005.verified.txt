@@ -1,0 +1,67 @@
+﻿{
+  TestCaseId: 5,
+  EntityKind: Subscription,
+  SendCalls: [
+    [
+      {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: New
+      }
+    ],
+    [
+      {
+        OrderId: order-001,
+        Quantity: 2,
+        Status: Paid
+      }
+    ]
+  ],
+  SendResults: [
+    {
+      Status: Sent,
+      MessageIds: [
+        order001
+      ]
+    },
+    {
+      Status: Sent,
+      MessageIds: [
+        order001
+      ]
+    }
+  ],
+  Topic: {
+    Name: duplicate-detection-t005-orders,
+    RequiresDuplicateDetection: true,
+    DuplicateDetectionHistoryTimeWindow: 00:01:00
+  },
+  SubscriptionMessages: [
+    {
+      MessageId: order001,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":"order-001","quantity":1,"status":"New"},
+      ApplicationProperties: {}
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'orders' (entity name 'duplicate-detection-t005-orders')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ],
+  ThrownException: null
+}

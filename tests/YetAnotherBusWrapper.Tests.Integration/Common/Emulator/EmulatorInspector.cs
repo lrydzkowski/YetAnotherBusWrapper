@@ -104,6 +104,12 @@ public sealed class EmulatorInspector
         await sender.SendMessageAsync(message, cancellationToken);
     }
 
+    public async Task SendToTopicAsync(string topicName, ServiceBusMessage message, CancellationToken cancellationToken)
+    {
+        await using ServiceBusSender sender = _client.CreateSender(topicName);
+        await sender.SendMessageAsync(message, cancellationToken);
+    }
+
     public async Task CreateTopicAsync(string topicName, CancellationToken cancellationToken)
     {
         await _administrationClient.CreateTopicAsync(topicName, cancellationToken);
