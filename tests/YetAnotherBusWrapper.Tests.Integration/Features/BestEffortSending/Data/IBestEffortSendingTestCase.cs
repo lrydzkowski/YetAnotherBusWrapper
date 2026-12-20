@@ -7,6 +7,7 @@ public interface IBestEffortSendingTestCase
 {
     int TestCaseId { get; }
     bool QueueExists => true;
+    bool CancelSend => false;
     IReadOnlyList<ReportGenerated> QueueMessages => [];
     IReadOnlyList<OrderPlaced> TopicMessages => [];
 

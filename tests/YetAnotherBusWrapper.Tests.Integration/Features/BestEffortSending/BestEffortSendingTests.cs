@@ -58,7 +58,7 @@ public class BestEffortSendingTests
         {
             using IHost host = BuildHost(testCase, scope, queueName);
             await host.StartAsync(cancellationToken);
-            queueSend = await SendAsync(host, testCase.QueueMessages, cancellationToken);
+            queueSend = await SendAsync(host, testCase.QueueMessages, GetQueueSendToken(testCase, cancellationToken));
             topicSend = await SendAsync(host, testCase.TopicMessages, cancellationToken);
             await host.StopAsync(cancellationToken);
         }
@@ -93,6 +93,14 @@ public class BestEffortSendingTests
         }
 
         return await scope.CreateQueueAsync(QueueLogicalEntityName, cancellationToken);
+    }
+
+    private static CancellationToken GetQueueSendToken(
+        IBestEffortSendingTestCase testCase,
+        CancellationToken cancellationToken
+    )
+    {
+        return testCase.CancelSend ? new CancellationToken(canceled: true) : cancellationToken;
     }
 
     private static async Task<SendOutcomeDto?> SendAsync<TMessage>(
