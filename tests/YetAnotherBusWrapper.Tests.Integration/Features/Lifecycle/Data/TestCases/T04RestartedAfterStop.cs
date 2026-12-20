@@ -2,6 +2,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.TestCases;
 
+// Starts and stops the host, starts the hosted services again, then sends one order through the sender.
+// Expect: The queue is provisioned on each start, the restarted consumer receives the order, and the queue is empty afterwards.
 internal class T04RestartedAfterStop : ILifecycleTestCase
 {
     public int TestCaseId => 4;

@@ -3,6 +3,8 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCases;
 
+// Starts and stops the host with CreateOnStartup enabled and a create options callback that sets AutoDeleteOnIdle to 10 minutes and LockDuration to 45 seconds.
+// Expect: The create options include the callback values, the queue is created with a 45 second LockDuration, still exists after stop, and a 'Created queue' information log is written.
 internal class T05CreateOptionsCallback : IProvisioningTestCase
 {
     public int TestCaseId => 5;

@@ -2,6 +2,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending.Data.TestCases;
 
+// Sends three reports to a best-effort queue where the second report is larger than the 256 KB batch limit.
+// Expect: SendAsync returns Failed with the first message ID instead of throwing, only the first report reaches the queue, and an Error log says 1 of 3 messages were sent.
 internal class T05OversizedMessageAfterFirstBatch : IBestEffortSendingTestCase
 {
     public int TestCaseId => 5;

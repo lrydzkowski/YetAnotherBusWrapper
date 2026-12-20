@@ -2,6 +2,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.TestCases;
 
+// Starts and stops the host once, then sends one order through the sender.
+// Expect: The send returns Sent, the order isn't consumed and stays in the queue, and the queue is provisioned once.
 internal class T01StartedAndStoppedOnce : ILifecycleTestCase
 {
     public int TestCaseId => 1;

@@ -6,6 +6,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
+// Registers a queue and a topic that read their Credential from a TokenCredential registered in the service collection, with a FullyQualifiedNamespace.
+// Expect: Host starts without errors because the credential resolved from the registered service passes validation.
 internal class T18CredentialFromRegisteredService : IOptionsValidationTestCase
 {
     private const string FullyQualifiedNamespace = "options-validation.invalid";

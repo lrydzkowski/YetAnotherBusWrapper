@@ -5,6 +5,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
+// Registers a queue with FullyQualifiedNamespace, Credential, and AdministrationCredential.
+// Expect: Host starts without errors because AdministrationCredential is valid together with FullyQualifiedNamespace.
 internal class T24QueueWithAdministrationCredential : IOptionsValidationTestCase
 {
     public int TestCaseId => 24;

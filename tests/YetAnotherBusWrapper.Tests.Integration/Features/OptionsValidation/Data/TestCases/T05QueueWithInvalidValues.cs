@@ -4,6 +4,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
+// Registers a queue with MaxDeliveryCount 0, a 19 second DuplicateDetectionWindow, and out-of-range ClientRetry values.
+// Expect: Host start fails with one OptionsValidationException that lists all five invalid queue values.
 internal class T05QueueWithInvalidValues : IOptionsValidationTestCase
 {
     public int TestCaseId => 5;

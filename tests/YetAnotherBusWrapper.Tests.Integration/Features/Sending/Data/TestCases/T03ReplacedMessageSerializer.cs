@@ -3,6 +3,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Sending.Data.TestCases;
 
+// Sends one order after UseMessageSerializer replaces the JSON serializer with PlainTextMessageSerializer.
+// Expect: the queued message has content type text/plain and the record's ToString output as its body.
 internal class T03ReplacedMessageSerializer : ISendingTestCase
 {
     public int TestCaseId => 3;

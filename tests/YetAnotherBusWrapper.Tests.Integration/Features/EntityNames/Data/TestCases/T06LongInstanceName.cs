@@ -1,5 +1,7 @@
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.TestCases;
 
+// Configures a 250 character queue name with UseInstanceSuffix on and a 64 character instance name, then sends and consumes one order.
+// Expect: The instance suffix is replaced by a 16 character hash ("f5cde3a810be9604") and the base name is cut so the name fits in 260 characters, a warning is logged, the order is delivered, and the queue is deleted on shutdown.
 internal class T06LongInstanceName : IEntityNamesTestCase
 {
     public int TestCaseId => 6;

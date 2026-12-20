@@ -3,6 +3,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.RegistrationRules.Data.TestCases;
 
+// Registers topic 'order-events' and two different topic consumers (BillingConsumer and ShippingConsumer) for the same subscription 'billing'.
+// Expect: Registration fails with InvalidOperationException saying subscription 'billing' is already registered for topic 'order-events'.
 internal class T09SameSubscriptionTwice : IRegistrationRulesTestCase
 {
     public int TestCaseId => 9;

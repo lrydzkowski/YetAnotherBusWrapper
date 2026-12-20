@@ -4,6 +4,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Sending.Data.TestCases;
 
+// Sends one order after ConfigureJsonSerializerOptions sets the snake_case_lower naming policy.
+// Expect: the queued application/json message body uses snake_case property names such as order_id.
 internal class T02ConfiguredJsonSerializerOptions : ISendingTestCase
 {
     public int TestCaseId => 2;

@@ -4,6 +4,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerProcessing.Data.TestCases;
 
+// Sends three orders to a queue whose consumer sets MaxConcurrentCalls to 3 and holds each message until 3 deliveries run concurrently.
+// Expect: all three orders are handled once, 3 deliveries run at the same time, and the queue is empty afterwards.
 internal class T02QueueMaxConcurrentCalls : IConsumerProcessingTestCase
 {
     public int TestCaseId => 2;

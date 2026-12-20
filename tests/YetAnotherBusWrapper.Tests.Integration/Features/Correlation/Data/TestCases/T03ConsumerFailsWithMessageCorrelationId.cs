@@ -4,6 +4,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Correlation.Data.TestCases;
 
+// Sends one order with correlation ID 'correlation-order-001' to a queue whose consumer fails on the first delivery.
+// Expect: the order is delivered twice, the consumer failure log (InvalidOperationException) and both consumer logs carry the same correlation ID scope with the matching delivery count, and the queue is empty afterwards.
 internal class T03ConsumerFailsWithMessageCorrelationId : ICorrelationTestCase
 {
     public int TestCaseId => 3;

@@ -2,6 +2,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.TestCases;
 
+// Starts the host, disposes it without stopping it, then sends one order directly to the queue.
+// Expect: Disposing stops the consumer without an exception, the order isn't consumed and stays in the queue.
 internal class T05DisposedWithoutStop : ILifecycleTestCase
 {
     public int TestCaseId => 5;

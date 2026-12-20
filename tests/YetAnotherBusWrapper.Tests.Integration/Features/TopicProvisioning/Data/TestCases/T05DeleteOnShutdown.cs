@@ -2,6 +2,8 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning.Data.TestCases;
 
+// Creates the topic and both subscriptions on startup with DeleteOnShutdown enabled for all of them.
+// Expect: on stop both subscriptions and then the topic are deleted and logged as deleted, and no topics remain.
 internal class T05DeleteOnShutdown : ITopicProvisioningTestCase
 {
     public int TestCaseId => 5;

@@ -4,6 +4,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicConsuming.Data.TestCases;
 
+// Sends one order to a topic whose configureMessage action sets the message id from the sanitized order id and adds a status application property.
+// Expect: both subscriptions deliver a copy with message id order003 and application property status Paid, and no messages remain.
 internal class T03MessagePropertiesFromContent : ITopicConsumingTestCase
 {
     public int TestCaseId => 3;
