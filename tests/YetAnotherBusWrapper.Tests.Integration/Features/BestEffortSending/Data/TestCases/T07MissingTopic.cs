@@ -1,0 +1,12 @@
+using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
+
+namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending.Data.TestCases;
+
+// Sends one order to an enabled best-effort topic that does not exist in the emulator.
+// Expect: SendAsync returns Failed with no message IDs instead of throwing, and an Error log says 0 of 1 messages were sent to topic 'orders'.
+internal class T07MissingTopic : IBestEffortSendingTestCase
+{
+    public int TestCaseId => 7;
+
+    public IReadOnlyList<OrderPlaced> TopicMessages => [new("order-001", 2, OrderStatus.New)];
+}

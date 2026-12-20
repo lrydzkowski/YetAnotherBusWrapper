@@ -1,0 +1,42 @@
+﻿{
+  TestCaseId: 12,
+  Started: true,
+  Stopped: true,
+  TopicCreateOptions: null,
+  SubscriptionCreateOptions: [
+    {
+      TopicName: topic-provisioning-t012-orders,
+      SubscriptionName: billing,
+      MaxDeliveryCount: 10,
+      LockDuration: 00:01:00,
+      AutoDeleteOnIdle: 10675199.02:48:05.4775807
+    },
+    {
+      TopicName: topic-provisioning-t012-orders,
+      SubscriptionName: shipping,
+      MaxDeliveryCount: 10,
+      LockDuration: 00:01:00,
+      AutoDeleteOnIdle: 10675199.02:48:05.4775807
+    }
+  ],
+  TopicsAfterStart: [],
+  TopicsAfterStop: [],
+  Logs: [
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'orders' (entity name 'topic-provisioning-t012-orders')
+    },
+    {
+      Level: Error,
+      Logger: SubscriptionProvisioner,
+      Message: Failed to create subscription 'orders/billing' (entity name 'topic-provisioning-t012-orders/billing')
+    },
+    {
+      Level: Error,
+      Logger: SubscriptionProvisioner,
+      Message: Failed to create subscription 'orders/shipping' (entity name 'topic-provisioning-t012-orders/shipping')
+    }
+  ],
+  ThrownException: null
+}

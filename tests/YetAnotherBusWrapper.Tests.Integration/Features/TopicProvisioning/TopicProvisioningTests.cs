@@ -27,6 +27,7 @@ public class TopicProvisioningTests
     private const string ShippingSubscriptionLogicalName = "shipping";
     private const string InstanceName = "instance-01";
     private const int ExistingSubscriptionMaxDeliveryCount = 3;
+    private const string ConsumerProcessorLogger = "ConsumerProcessor";
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -88,7 +89,7 @@ public class TopicProvisioningTests
             createOptionsRecorder.SubscriptionCreateOptions,
             topicsAfterStart,
             topicsAfterStop,
-            scope.Logs.GetLogs(),
+            scope.Logs.GetLogs().Where(log => log.Logger != ConsumerProcessorLogger).ToList(),
             thrownException
         );
     }

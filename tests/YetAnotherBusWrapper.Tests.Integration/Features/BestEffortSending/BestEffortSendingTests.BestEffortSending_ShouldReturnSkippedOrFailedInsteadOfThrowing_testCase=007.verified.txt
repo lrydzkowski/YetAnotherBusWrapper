@@ -1,0 +1,20 @@
+﻿{
+  TestCaseId: 7,
+  QueueSend: null,
+  TopicSend: {
+    Result: {
+      Status: Failed,
+      MessageIds: []
+    },
+    ThrownException: null
+  },
+  QueuedMessageIds: [],
+  Logs: [
+    {
+      Level: Error,
+      Logger: MessageSender,
+      Message: Failed to send messages to topic 'orders'; 0 of 1 messages were sent
+    }
+  ],
+  ThrownException: null
+}

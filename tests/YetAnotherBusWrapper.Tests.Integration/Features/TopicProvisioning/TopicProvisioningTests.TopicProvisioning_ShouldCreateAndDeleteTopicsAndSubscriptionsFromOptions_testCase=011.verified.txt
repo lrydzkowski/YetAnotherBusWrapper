@@ -1,0 +1,20 @@
+﻿{
+  TestCaseId: 11,
+  Started: false,
+  Stopped: false,
+  TopicCreateOptions: null,
+  SubscriptionCreateOptions: [],
+  TopicsAfterStart: [],
+  TopicsAfterStop: [],
+  Logs: [
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'orders' (entity name 'topic-provisioning-t011-orders')
+    }
+  ],
+  ThrownException: {
+    Message: Create options rejected.,
+    TypeName: InvalidOperationException
+  }
+}

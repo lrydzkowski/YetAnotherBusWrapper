@@ -9,5 +9,7 @@ internal static class TestCasesGenerator
         yield return new T03SubscriptionMaxConcurrentCalls();
         yield return new T04LockRenewedByDefault();
         yield return new T05LockRenewalDisabled();
+        yield return new T06SubscriptionLockRenewedByDefault();
+        yield return new T07SubscriptionLockRenewalDisabled();
     }
 }
