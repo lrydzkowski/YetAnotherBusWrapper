@@ -8,6 +8,10 @@ internal class T03MessageSentAfterHostStops : IConsumingTestCase
 {
     public int TestCaseId => 3;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public IReadOnlyList<OrderPlaced> Messages => [new("order-001", 1, OrderStatus.New)];
 
     public IReadOnlyList<OrderPlaced> MessagesSentAfterStop => [new("order-002", 2, OrderStatus.Paid)];

@@ -11,6 +11,10 @@ internal class T08SanitizedMessageIdWithNonAsciiLetters : ISendingTestCase
 {
     public int TestCaseId => 8;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("Zamówienie-ŁÓDŹ/008", 1, OrderStatus.New);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

@@ -1,3 +1,6 @@
+using YetAnotherBusWrapper.Options;
+using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
+
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.TestCases;
 
 // Registers FixedInstanceNameProvider with UseInstanceNameProvider<TProvider>() and configures the queue name "orders"
@@ -8,6 +11,8 @@ internal class T09GenericProviderRegistration : IEntityNamesTestCase
 {
     public int TestCaseId => 9;
 
+    public string QueueLogicalName => "orders";
+
     public string QueueName => "orders";
 
     public string InstanceName => FixedInstanceNameProvider.InstanceName;
@@ -15,4 +20,12 @@ internal class T09GenericProviderRegistration : IEntityNamesTestCase
     public bool UseInstanceSuffix => true;
 
     public InstanceNameProviderSource InstanceNameProviderSource => InstanceNameProviderSource.Generic;
+
+    public OrderPlaced Message => new("order-001", 1, OrderStatus.New);
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.CreateOnStartup = true;
+        options.DeleteOnShutdown = true;
+    }
 }

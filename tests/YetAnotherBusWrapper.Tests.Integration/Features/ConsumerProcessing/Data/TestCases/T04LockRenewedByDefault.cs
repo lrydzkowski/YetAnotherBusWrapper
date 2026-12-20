@@ -14,6 +14,12 @@ internal class T04LockRenewedByDefault : IConsumerProcessingTestCase
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
 
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
+
+    public bool EntityExistsBeforeStart => true;
+
     public TimeSpan? LockDuration => TimeSpan.FromSeconds(5);
 
     public int? MaxConcurrentCalls => null;

@@ -1,3 +1,5 @@
+using Azure.Messaging.ServiceBus;
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
@@ -12,6 +14,8 @@ internal class T05SessionConsumerAlwaysThrows : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 5;
 
+    public string QueueLogicalName => "orders";
+
     public int MaxDeliveryCount => 3;
 
     public ConsumerFailurePlan FailurePlan => ConsumerFailurePlan.Always;
@@ -25,4 +29,17 @@ internal class T05SessionConsumerAlwaysThrows : IRetriesAndDeadLetteringTestCase
     public int DeadLetteredMessagesToWaitFor => 1;
 
     public bool SessionsEnabled => true;
+
+    public Action<ServiceBusMessage, OrderPlaced>? ConfigureMessage => SetSessionId;
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.CreateOnStartup = true;
+        options.FailStartupOnProvisioningError = true;
+    }
+
+    private static void SetSessionId(ServiceBusMessage serviceBusMessage, OrderPlaced message)
+    {
+        serviceBusMessage.SessionId = message.OrderId[..message.OrderId.LastIndexOf('-')];
+    }
 }

@@ -10,14 +10,36 @@ internal class T04MissingEntitiesWithPeekCheck : IHealthChecksTestCase
 {
     public int TestCaseId => 4;
 
-    public bool EntitiesExist => false;
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [];
+
+    public IReadOnlyList<string> ExistingTopics => [];
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [];
+
+    public bool RegistersBus => true;
+
+    public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {
         options.HealthCheck = HealthCheckKind.Peek;
     }
 
-    public void ConfigureSubscription(string subscriptionLogicalName, SubscriptionOptions options)
+    public void ConfigureTopic(TopicOptions options)
+    {
+    }
+
+    public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
     {
         options.HealthCheck = HealthCheckKind.Peek;
     }

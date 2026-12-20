@@ -1,3 +1,4 @@
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending.Data.TestCases;
@@ -9,7 +10,27 @@ internal class T06CancelledSendToBestEffortQueue : IBestEffortSendingTestCase
 {
     public int TestCaseId => 6;
 
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
+    public bool TopicExistsBeforeStart => false;
+
     public bool CancelSend => true;
 
     public IReadOnlyList<ReportGenerated> QueueMessages => [new(1, "report-1")];
+
+    public IReadOnlyList<OrderPlaced> TopicMessages => [];
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.BestEffort = true;
+    }
+
+    public void ConfigureTopic(TopicOptions options)
+    {
+        options.BestEffort = true;
+    }
 }

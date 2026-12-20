@@ -19,9 +19,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicConsuming;
 public class TopicConsumingTests
 {
     private const string Feature = "topic-consuming";
-    private const string TopicLogicalEntityName = "orders";
-    private const string BillingSubscriptionName = "billing";
-    private const string ShippingSubscriptionName = "shipping";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -52,7 +49,7 @@ public class TopicConsumingTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string topicName = await CreateTopicWithSubscriptionsAsync(scope, cancellationToken);
+        string topicName = await PrepareTopicAsync(testCase, scope, cancellationToken);
         DeliveryRecorder<OrderPlaced> billingRecorder = new();
         DeliveryRecorder<OrderPlaced> shippingRecorder = new();
         List<SendResult> sendResults = [];
@@ -78,21 +75,37 @@ public class TopicConsumingTests
             sendResults,
             billingRecorder.GetDeliveries(),
             shippingRecorder.GetDeliveries(),
-            await scope.Inspector.PeekSubscriptionAsync(topicName, BillingSubscriptionName, cancellationToken),
-            await scope.Inspector.PeekSubscriptionAsync(topicName, ShippingSubscriptionName, cancellationToken),
+            await scope.Inspector.PeekSubscriptionAsync(
+                topicName,
+                testCase.BillingSubscriptionName,
+                cancellationToken
+            ),
+            await scope.Inspector.PeekSubscriptionAsync(
+                topicName,
+                testCase.ShippingSubscriptionName,
+                cancellationToken
+            ),
             scope.Logs.GetLogs(),
             thrownException
         );
     }
 
-    private static async Task<string> CreateTopicWithSubscriptionsAsync(
+    private static async Task<string> PrepareTopicAsync(
+        ITopicConsumingTestCase testCase,
         TestCaseScope scope,
         CancellationToken cancellationToken
     )
     {
-        string topicName = await scope.CreateTopicAsync(TopicLogicalEntityName, cancellationToken);
-        await scope.Inspector.CreateSubscriptionAsync(topicName, BillingSubscriptionName, cancellationToken);
-        await scope.Inspector.CreateSubscriptionAsync(topicName, ShippingSubscriptionName, cancellationToken);
+        string topicName = scope.GetTopicName(testCase.TopicLogicalName);
+        if (testCase.TopicExistsBeforeStart)
+        {
+            await scope.Inspector.CreateTopicAsync(topicName, cancellationToken);
+        }
+
+        foreach (string subscriptionName in testCase.ExistingSubscriptionNames)
+        {
+            await scope.Inspector.CreateSubscriptionAsync(topicName, subscriptionName, cancellationToken);
+        }
 
         return topicName;
     }
@@ -115,7 +128,7 @@ public class TopicConsumingTests
                     builder =>
                     {
                         builder.AddTopic<OrderPlaced>(
-                                TopicLogicalEntityName,
+                                testCase.TopicLogicalName,
                                 configureMessage: testCase.ConfigureMessage
                             )
                             .Configure(
@@ -125,10 +138,10 @@ public class TopicConsumingTests
                                     options.TopicName = topicName;
                                 }
                             );
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(BillingSubscriptionName)
-                            .Configure(options => options.SubscriptionName = BillingSubscriptionName);
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(ShippingSubscriptionName)
-                            .Configure(options => options.SubscriptionName = ShippingSubscriptionName);
+                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(testCase.BillingSubscriptionName)
+                            .Configure(options => options.SubscriptionName = testCase.BillingSubscriptionName);
+                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(testCase.ShippingSubscriptionName)
+                            .Configure(options => options.SubscriptionName = testCase.ShippingSubscriptionName);
                     }
                 );
             }

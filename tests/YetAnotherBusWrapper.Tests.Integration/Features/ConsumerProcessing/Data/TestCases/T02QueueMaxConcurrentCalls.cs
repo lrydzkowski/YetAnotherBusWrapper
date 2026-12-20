@@ -13,6 +13,12 @@ internal class T02QueueMaxConcurrentCalls : IConsumerProcessingTestCase
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
 
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
+
+    public bool EntityExistsBeforeStart => true;
+
     public TimeSpan? LockDuration => null;
 
     public int? MaxConcurrentCalls => 3;

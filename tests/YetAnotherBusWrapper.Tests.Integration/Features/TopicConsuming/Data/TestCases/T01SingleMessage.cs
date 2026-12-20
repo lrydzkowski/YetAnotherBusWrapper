@@ -10,6 +10,16 @@ internal class T01SingleMessage : ITopicConsumingTestCase
 {
     public int TestCaseId => 1;
 
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public bool TopicExistsBeforeStart => true;
+
+    public IReadOnlyList<string> ExistingSubscriptionNames => ["billing", "shipping"];
+
     public IReadOnlyList<OrderPlaced> Messages => [new("order-001", 2, OrderStatus.New)];
 
     public void ConfigureMessage(ServiceBusMessage serviceBusMessage, OrderPlaced message)

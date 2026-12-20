@@ -1,3 +1,5 @@
+using YetAnotherBusWrapper.Options;
+
 namespace YetAnotherBusWrapper.Tests.Integration.Features.HealthChecks.Data.TestCases;
 
 // Registers only AddHealthChecks().AddYetAnotherBusWrapper() without calling AddYetAnotherBusWrapper on the service
@@ -8,7 +10,35 @@ internal class T08HealthChecksWithoutBusRegistration : IHealthChecksTestCase
 {
     public int TestCaseId => 8;
 
-    public bool EntitiesExist => false;
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [];
+
+    public IReadOnlyList<string> ExistingTopics => [];
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [];
 
     public bool RegistersBus => false;
+
+    public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
+    {
+    }
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+    }
+
+    public void ConfigureTopic(TopicOptions options)
+    {
+    }
+
+    public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
+    {
+    }
 }

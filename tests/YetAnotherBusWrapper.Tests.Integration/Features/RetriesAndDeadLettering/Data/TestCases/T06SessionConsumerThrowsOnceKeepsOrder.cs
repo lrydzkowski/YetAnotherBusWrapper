@@ -1,3 +1,5 @@
+using Azure.Messaging.ServiceBus;
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
@@ -10,6 +12,8 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLetterin
 internal class T06SessionConsumerThrowsOnceKeepsOrder : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 6;
+
+    public string QueueLogicalName => "orders";
 
     public int MaxDeliveryCount => 3;
 
@@ -28,4 +32,17 @@ internal class T06SessionConsumerThrowsOnceKeepsOrder : IRetriesAndDeadLettering
     public int DeadLetteredMessagesToWaitFor => 0;
 
     public bool SessionsEnabled => true;
+
+    public Action<ServiceBusMessage, OrderPlaced>? ConfigureMessage => SetSessionId;
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.CreateOnStartup = true;
+        options.FailStartupOnProvisioningError = true;
+    }
+
+    private static void SetSessionId(ServiceBusMessage serviceBusMessage, OrderPlaced message)
+    {
+        serviceBusMessage.SessionId = message.OrderId[..message.OrderId.LastIndexOf('-')];
+    }
 }

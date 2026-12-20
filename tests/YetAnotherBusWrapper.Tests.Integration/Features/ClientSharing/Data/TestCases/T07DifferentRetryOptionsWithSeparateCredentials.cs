@@ -1,6 +1,7 @@
 using Azure.Core;
 using NSubstitute;
 using YetAnotherBusWrapper.Options;
+using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ClientSharing.Data.TestCases;
 
@@ -13,9 +14,19 @@ internal class T07DifferentRetryOptionsWithSeparateCredentials : IClientSharingT
 
     public int TestCaseId => 7;
 
-    public int SubscriptionCount => 0;
+    public string QueueLogicalName => "reports";
 
-    public bool SendsMessages => false;
+    public string TopicLogicalName => "orders";
+
+    public IReadOnlyList<string> SubscriptionNames => [];
+
+    public ReportGenerated? QueueMessage => null;
+
+    public OrderPlaced? TopicMessage => null;
+
+    public void Configure(YetAnotherBusWrapperBuilder builder)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {
@@ -34,5 +45,9 @@ internal class T07DifferentRetryOptionsWithSeparateCredentials : IClientSharingT
         options.Credential = Substitute.For<TokenCredential>();
         options.CreateOnStartup = false;
         options.ClientRetry.MaxRetries = 5;
+    }
+
+    public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
+    {
     }
 }

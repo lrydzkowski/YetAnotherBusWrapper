@@ -11,6 +11,10 @@ internal class T03ConsumerFailsWithMessageCorrelationId : ICorrelationTestCase
 {
     public int TestCaseId => 3;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public ConsumerFailurePlan FailurePlan => new(1);
 
     public IReadOnlyList<OrderPlaced> Messages => [new("order-001", 3, OrderStatus.Paid)];

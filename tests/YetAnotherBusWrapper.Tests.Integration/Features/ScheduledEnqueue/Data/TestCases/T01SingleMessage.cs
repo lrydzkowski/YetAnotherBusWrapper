@@ -9,5 +9,11 @@ internal class T01SingleMessage : IScheduledEnqueueTestCase
 {
     public int TestCaseId => 1;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
+    public TimeSpan ScheduleDelay => TimeSpan.FromSeconds(5);
+
     public IReadOnlyList<OrderPlaced> Messages => [new("order-001", 1, OrderStatus.New)];
 }

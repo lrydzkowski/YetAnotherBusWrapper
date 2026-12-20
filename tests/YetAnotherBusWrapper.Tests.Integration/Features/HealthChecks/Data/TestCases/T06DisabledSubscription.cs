@@ -9,9 +9,41 @@ internal class T06DisabledSubscription : IHealthChecksTestCase
 {
     public int TestCaseId => 6;
 
-    public void ConfigureSubscription(string subscriptionLogicalName, SubscriptionOptions options)
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [new ExistingQueue("reports", RequiresSession: false)];
+
+    public IReadOnlyList<string> ExistingTopics => ["orders"];
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions =>
+    [
+        new ExistingSubscription("orders", "billing", RequiresSession: false),
+        new ExistingSubscription("orders", "shipping", RequiresSession: false)
+    ];
+
+    public bool RegistersBus => true;
+
+    public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
     {
-        if (subscriptionLogicalName != HealthChecksTests.BillingSubscriptionLogicalName)
+    }
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+    }
+
+    public void ConfigureTopic(TopicOptions options)
+    {
+    }
+
+    public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
+    {
+        if (subscriptionName != BillingSubscriptionName)
         {
             return;
         }

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using YetAnotherBusWrapper.Consuming;
+using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.TestCases;
 
@@ -10,6 +11,15 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.TestCas
 internal class T08StartupRollbackFails : ILifecycleTestCase
 {
     public int TestCaseId => 8;
+
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.CreateOnStartup = true;
+    }
 
     public void Configure(YetAnotherBusWrapperBuilder builder)
     {

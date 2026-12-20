@@ -9,6 +9,10 @@ internal class T03ReplacedMessageSerializer : ISendingTestCase
 {
     public int TestCaseId => 3;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("order-003", 7, OrderStatus.Paid);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

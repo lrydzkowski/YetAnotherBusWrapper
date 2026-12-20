@@ -21,8 +21,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.ClientSharing;
 public class ClientSharingTests
 {
     private const string Feature = "client-sharing";
-    private const string QueueLogicalEntityName = "reports";
-    private const string TopicLogicalEntityName = "orders";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -63,20 +61,18 @@ public class ClientSharingTests
         try
         {
             using IHost host = BuildHost(testCase, scope, queueRecorder, subscriptionRecorder);
-            retryOptions = GetRetryOptions(host);
+            retryOptions = GetRetryOptions(host, testCase);
             await host.StartAsync(cancellationToken);
             started = true;
-            if (testCase.SendsMessages)
-            {
-                (queueSend, topicSend) = await SendAndWaitForDeliveriesAsync(
-                    host,
-                    testCase,
-                    queueRecorder,
-                    subscriptionRecorder,
-                    cancellationToken
-                );
-            }
-
+            queueSend = await SendAsync(host, testCase.QueueMessage, cancellationToken);
+            topicSend = await SendAsync(host, testCase.TopicMessage, cancellationToken);
+            await WaitForDeliveriesAsync(queueSend, queueRecorder, 1, cancellationToken);
+            await WaitForDeliveriesAsync(
+                topicSend,
+                subscriptionRecorder,
+                testCase.SubscriptionNames.Count,
+                cancellationToken
+            );
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -97,36 +93,31 @@ public class ClientSharingTests
         );
     }
 
-    private static async Task<(SendOutcomeDto QueueSend, SendOutcomeDto TopicSend)> SendAndWaitForDeliveriesAsync(
+    private static async Task<SendOutcomeDto?> SendAsync<TMessage>(
         IHost host,
-        IClientSharingTestCase testCase,
-        DeliveryRecorder<ReportGenerated> queueRecorder,
-        DeliveryRecorder<OrderPlaced> subscriptionRecorder,
+        TMessage? message,
         CancellationToken cancellationToken
     )
+        where TMessage : class
     {
-        SendOutcomeDto queueSend = await SendOutcomeDto.CaptureAsync(
-            () => host.Services.GetRequiredService<IMessageSender<ReportGenerated>>()
-                .SendAsync(new ReportGenerated(1, "report-1"), cancellationToken: cancellationToken)
-        );
-        SendOutcomeDto topicSend = await SendOutcomeDto.CaptureAsync(
-            () => host.Services.GetRequiredService<IMessageSender<OrderPlaced>>()
-                .SendAsync(new OrderPlaced("order-001", 2, OrderStatus.New), cancellationToken: cancellationToken)
-        );
-        await WaitForDeliveriesAsync(queueSend, queueRecorder, 1, cancellationToken);
-        await WaitForDeliveriesAsync(topicSend, subscriptionRecorder, testCase.SubscriptionCount, cancellationToken);
+        if (message is null)
+        {
+            return null;
+        }
 
-        return (queueSend, topicSend);
+        IMessageSender<TMessage> sender = host.Services.GetRequiredService<IMessageSender<TMessage>>();
+
+        return await SendOutcomeDto.CaptureAsync(() => sender.SendAsync(message, cancellationToken: cancellationToken));
     }
 
     private static async Task WaitForDeliveriesAsync<TMessage>(
-        SendOutcomeDto send,
+        SendOutcomeDto? send,
         DeliveryRecorder<TMessage> recorder,
         int expectedCount,
         CancellationToken cancellationToken
     )
     {
-        if (send.Result?.Status != SendStatus.Sent)
+        if (send?.Result?.Status != SendStatus.Sent)
         {
             return;
         }
@@ -134,12 +125,12 @@ public class ClientSharingTests
         await recorder.WaitForDeliveriesAsync(expectedCount, DeliveryTimeout, cancellationToken);
     }
 
-    private static RetryOptionsDto GetRetryOptions(IHost host)
+    private static RetryOptionsDto GetRetryOptions(IHost host, IClientSharingTestCase testCase)
     {
         QueueOptions queueOptions = host.Services.GetRequiredService<IOptionsMonitor<QueueOptions>>()
-            .Get(QueueLogicalEntityName);
+            .Get(testCase.QueueLogicalName);
         TopicOptions topicOptions = host.Services.GetRequiredService<IOptionsMonitor<TopicOptions>>()
-            .Get(TopicLogicalEntityName);
+            .Get(testCase.TopicLogicalName);
 
         return new RetryOptionsDto(queueOptions.ClientRetry, topicOptions.ClientRetry);
     }
@@ -160,16 +151,16 @@ public class ClientSharingTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<ReportGenerated>(QueueLogicalEntityName)
+                        builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
                             .Configure(options => ConfigureQueue(testCase, scope, options));
-                        if (testCase.SendsMessages)
+                        if (testCase.QueueMessage is not null)
                         {
                             builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
                         }
 
-                        builder.AddTopic<OrderPlaced>(TopicLogicalEntityName)
+                        builder.AddTopic<OrderPlaced>(testCase.TopicLogicalName)
                             .Configure(options => ConfigureTopic(testCase, scope, options));
-                        AddSubscriptions(builder, testCase.SubscriptionCount);
+                        AddSubscriptions(builder, testCase);
                         testCase.Configure(builder);
                     }
                 );
@@ -177,17 +168,16 @@ public class ClientSharingTests
         );
     }
 
-    private static void AddSubscriptions(YetAnotherBusWrapperBuilder builder, int subscriptionCount)
+    private static void AddSubscriptions(YetAnotherBusWrapperBuilder builder, IClientSharingTestCase testCase)
     {
-        for (int number = 1; number <= subscriptionCount; number++)
+        foreach (string subscriptionName in testCase.SubscriptionNames)
         {
-            string subscriptionLogicalName = $"subscription-{number:D2}";
-            builder.AddTopicConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>(subscriptionLogicalName)
+            builder.AddTopicConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>(subscriptionName)
                 .Configure(
                     options =>
                     {
-                        options.SubscriptionName = subscriptionLogicalName;
-                        options.CreateOnStartup = true;
+                        options.SubscriptionName = subscriptionName;
+                        testCase.ConfigureSubscription(subscriptionName, options);
                     }
                 );
         }
@@ -197,8 +187,7 @@ public class ClientSharingTests
     {
         options.ConnectionString = scope.ConnectionString;
         options.AdministrationConnectionString = scope.AdministrationConnectionString;
-        options.QueueName = scope.GetQueueName(QueueLogicalEntityName);
-        options.CreateOnStartup = true;
+        options.QueueName = scope.GetQueueName(testCase.QueueLogicalName);
         testCase.ConfigureQueue(options);
     }
 
@@ -206,8 +195,7 @@ public class ClientSharingTests
     {
         options.ConnectionString = scope.ConnectionString;
         options.AdministrationConnectionString = scope.AdministrationConnectionString;
-        options.TopicName = scope.GetTopicName(TopicLogicalEntityName);
-        options.CreateOnStartup = true;
+        options.TopicName = scope.GetTopicName(testCase.TopicLogicalName);
         testCase.ConfigureTopic(options);
     }
 }

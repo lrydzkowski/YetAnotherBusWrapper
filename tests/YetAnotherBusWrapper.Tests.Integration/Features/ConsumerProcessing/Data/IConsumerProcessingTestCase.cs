@@ -8,6 +8,9 @@ public interface IConsumerProcessingTestCase
 {
     int TestCaseId { get; }
     ConsumerEntityKind EntityKind { get; }
+    string EntityLogicalName { get; }
+    string? SubscriptionName { get; }
+    bool EntityExistsBeforeStart { get; }
     TimeSpan? LockDuration { get; }
     int? MaxConcurrentCalls { get; }
     TimeSpan? MaxAutoLockRenewalDuration { get; }

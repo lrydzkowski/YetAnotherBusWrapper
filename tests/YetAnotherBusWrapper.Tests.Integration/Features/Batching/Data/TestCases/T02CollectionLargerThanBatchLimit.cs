@@ -11,6 +11,10 @@ internal class T02CollectionLargerThanBatchLimit : IBatchingTestCase
 
     public int TestCaseId => 2;
 
+    public string QueueLogicalName => "reports";
+
+    public bool QueueExistsBeforeStart => true;
+
     public IReadOnlyList<ReportGenerated> Messages =>
         Enumerable.Range(1, 5).Select(number => new ReportGenerated(number, new string('x', ContentLength))).ToList();
 }

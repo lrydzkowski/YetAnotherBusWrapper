@@ -19,7 +19,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Consuming;
 public class ConsumingTests
 {
     private const string Feature = "consuming";
-    private const string LogicalEntityName = "orders";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan AfterStopObservationPeriod = TimeSpan.FromSeconds(5);
@@ -47,14 +46,14 @@ public class ConsumingTests
     private async Task<ConsumingTestResult> RunAsync(IConsumingTestCase testCase, CancellationToken cancellationToken)
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
         DeliveryRecorder<OrderPlaced> recorder = new();
         List<SendResult> sendResults = [];
 
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(scope, queueName, recorder);
+            using IHost host = BuildHost(testCase, scope, queueName, recorder);
             await host.StartAsync(cancellationToken);
             sendResults.AddRange(await SendAsync(host, testCase.Messages, cancellationToken));
             await recorder.WaitForDeliveriesAsync(testCase.Messages.Count, DeliveryTimeout, cancellationToken);
@@ -81,7 +80,26 @@ public class ConsumingTests
         );
     }
 
-    private static IHost BuildHost(TestCaseScope scope, string queueName, DeliveryRecorder<OrderPlaced> recorder)
+    private static async Task<string> PrepareQueueAsync(
+        IConsumingTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
+    private static IHost BuildHost(
+        IConsumingTestCase testCase,
+        TestCaseScope scope,
+        string queueName,
+        DeliveryRecorder<OrderPlaced> recorder
+    )
     {
         return TestHostBuilder.Build(
             scope.Logs,
@@ -91,7 +109,7 @@ public class ConsumingTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<OrderPlaced>(LogicalEntityName)
+                        builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName)
                             .Configure(
                                 options =>
                                 {

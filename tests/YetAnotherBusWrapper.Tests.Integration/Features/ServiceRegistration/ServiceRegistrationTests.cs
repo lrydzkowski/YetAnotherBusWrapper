@@ -20,8 +20,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.ServiceRegistration;
 public class ServiceRegistrationTests
 {
     private const string Feature = "service-registration";
-    private const string QueueLogicalEntityName = "orders";
-    private const string TopicLogicalEntityName = "reports";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -52,7 +50,7 @@ public class ServiceRegistrationTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        ServiceRegistrationEntities entities = CreateEntities(scope);
+        ServiceRegistrationEntities entities = CreateEntities(testCase, scope);
         await PrepareExistingQueueAsync(testCase, scope, entities.QueueName, cancellationToken);
         DeliveryRecorder<OrderPlaced> orderRecorder = new();
         DeliveryRecorder<ReportGenerated> reportRecorder = new();
@@ -86,13 +84,16 @@ public class ServiceRegistrationTests
         );
     }
 
-    private static ServiceRegistrationEntities CreateEntities(TestCaseScope scope)
+    private static ServiceRegistrationEntities CreateEntities(
+        IServiceRegistrationTestCase testCase,
+        TestCaseScope scope
+    )
     {
         return new ServiceRegistrationEntities(
             scope.ConnectionString,
             scope.AdministrationConnectionString,
-            scope.GetQueueName(QueueLogicalEntityName),
-            scope.GetTopicName(TopicLogicalEntityName)
+            scope.GetQueueName(testCase.QueueLogicalName),
+            scope.GetTopicName(testCase.TopicLogicalName)
         );
     }
 

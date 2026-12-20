@@ -10,6 +10,16 @@ internal class T02SeveralMessages : ITopicConsumingTestCase
 {
     public int TestCaseId => 2;
 
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public bool TopicExistsBeforeStart => true;
+
+    public IReadOnlyList<string> ExistingSubscriptionNames => ["billing", "shipping"];
+
     public IReadOnlyList<OrderPlaced> Messages =>
     [
         new("order-001", 1, OrderStatus.New),

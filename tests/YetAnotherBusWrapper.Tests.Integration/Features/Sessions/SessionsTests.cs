@@ -1,4 +1,3 @@
-using Azure.Messaging.ServiceBus;
 using Azure.Messaging.ServiceBus.Administration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -21,8 +20,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Sessions;
 public class SessionsTests
 {
     private const string Feature = "sessions";
-    private const string LogicalEntityName = "orders";
-    private const string SubscriptionName = "billing";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(60);
 
@@ -88,43 +85,48 @@ public class SessionsTests
         CancellationToken cancellationToken
     )
     {
-        if (!testCase.CreateOnStartup)
-        {
-            return await CreateSessionEntityAsync(testCase, scope, cancellationToken);
-        }
+        await CreateExistingEntitiesAsync(testCase, scope, cancellationToken);
 
         if (testCase.EntityKind == ConsumerEntityKind.Queue)
         {
-            return scope.GetQueueName(LogicalEntityName);
+            return scope.GetQueueName(testCase.EntityLogicalName);
         }
 
-        return await scope.CreateTopicAsync(LogicalEntityName, cancellationToken);
+        return scope.GetTopicName(testCase.EntityLogicalName);
     }
 
-    private static async Task<string> CreateSessionEntityAsync(
+    private static async Task CreateExistingEntitiesAsync(
         ISessionsTestCase testCase,
         TestCaseScope scope,
         CancellationToken cancellationToken
     )
     {
-        if (testCase.EntityKind == ConsumerEntityKind.Queue)
+        foreach (ExistingQueue queue in testCase.ExistingQueues)
         {
-            string queueName = scope.GetQueueName(LogicalEntityName);
             await scope.Inspector.CreateQueueAsync(
-                new CreateQueueOptions(queueName) { RequiresSession = true },
+                new CreateQueueOptions(scope.GetQueueName(queue.LogicalName))
+                {
+                    RequiresSession = queue.RequiresSession
+                },
                 cancellationToken
             );
-
-            return queueName;
         }
 
-        string topicName = await scope.CreateTopicAsync(LogicalEntityName, cancellationToken);
-        await scope.Inspector.CreateSubscriptionAsync(
-            new CreateSubscriptionOptions(topicName, SubscriptionName) { RequiresSession = true },
-            cancellationToken
-        );
+        if (testCase.TopicExistsBeforeStart)
+        {
+            await scope.CreateTopicAsync(testCase.EntityLogicalName, cancellationToken);
+        }
 
-        return topicName;
+        foreach (ExistingSubscription subscription in testCase.ExistingSubscriptions)
+        {
+            await scope.Inspector.CreateSubscriptionAsync(
+                new CreateSubscriptionOptions(scope.GetTopicName(testCase.EntityLogicalName), subscription.Name)
+                {
+                    RequiresSession = subscription.RequiresSession
+                },
+                cancellationToken
+            );
+        }
     }
 
     private static IHost BuildHost(
@@ -156,7 +158,7 @@ public class SessionsTests
     {
         if (testCase.EntityKind == ConsumerEntityKind.Queue)
         {
-            builder.AddQueue<OrderPlaced>(LogicalEntityName, configureMessage: SetSessionId)
+            builder.AddQueue<OrderPlaced>(testCase.EntityLogicalName, configureMessage: testCase.ConfigureMessage)
                 .Configure(
                     options =>
                     {
@@ -164,14 +166,14 @@ public class SessionsTests
                         options.AdministrationConnectionString = scope.AdministrationConnectionString;
                         options.QueueName = entityName;
                         options.CreateOnStartup = testCase.CreateOnStartup;
-                        options.FailStartupOnProvisioningError = true;
+                        options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
                     }
                 );
             builder.AddQueueConsumer<HoldingConsumer, OrderPlaced>()
                 .Configure(
                     options =>
                     {
-                        options.SessionsEnabled = true;
+                        options.SessionsEnabled = testCase.SessionsEnabled;
                         options.MaxConcurrentSessions = testCase.MaxConcurrentSessions;
                         options.SessionIdleTimeout = testCase.SessionIdleTimeout;
                     }
@@ -180,7 +182,11 @@ public class SessionsTests
             return;
         }
 
-        builder.AddTopic<OrderPlaced>(LogicalEntityName, configureMessage: SetSessionId)
+        string subscriptionName = testCase.SubscriptionName
+            ?? throw new InvalidOperationException(
+                $"Test case {testCase.TestCaseId} consumes a subscription but has no subscription name."
+            );
+        builder.AddTopic<OrderPlaced>(testCase.EntityLogicalName, configureMessage: testCase.ConfigureMessage)
             .Configure(
                 options =>
                 {
@@ -189,23 +195,18 @@ public class SessionsTests
                     options.TopicName = entityName;
                 }
             );
-        builder.AddTopicConsumer<HoldingConsumer, OrderPlaced>(SubscriptionName)
+        builder.AddTopicConsumer<HoldingConsumer, OrderPlaced>(subscriptionName)
             .Configure(
                 options =>
                 {
-                    options.SubscriptionName = SubscriptionName;
+                    options.SubscriptionName = subscriptionName;
                     options.CreateOnStartup = testCase.CreateOnStartup;
-                    options.FailStartupOnProvisioningError = true;
-                    options.SessionsEnabled = true;
+                    options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
+                    options.SessionsEnabled = testCase.SessionsEnabled;
                     options.MaxConcurrentSessions = testCase.MaxConcurrentSessions;
                     options.SessionIdleTimeout = testCase.SessionIdleTimeout;
                 }
             );
-    }
-
-    private static void SetSessionId(ServiceBusMessage serviceBusMessage, OrderPlaced message)
-    {
-        serviceBusMessage.SessionId = message.OrderId[..message.OrderId.LastIndexOf('-')];
     }
 
     private static async Task<List<SendResult>> SendAsync(

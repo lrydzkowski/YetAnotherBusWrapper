@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus.Administration;
 using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCases;
@@ -9,7 +10,17 @@ internal class T01CreateOnStartupNotSet : IProvisioningTestCase
 {
     public int TestCaseId => 1;
 
+    public string QueueLogicalName => "orders";
+
+    public int? ExistingQueueMaxDeliveryCount => null;
+
+    public bool QueueCreatedDuringProvisioning => false;
+
     public void ConfigureQueue(QueueOptions options)
+    {
+    }
+
+    public void ConfigureCreateOptions(CreateQueueOptions options)
     {
     }
 }

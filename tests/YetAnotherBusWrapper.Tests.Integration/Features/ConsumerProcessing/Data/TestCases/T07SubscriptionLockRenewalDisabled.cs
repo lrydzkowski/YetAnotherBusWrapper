@@ -14,6 +14,12 @@ internal class T07SubscriptionLockRenewalDisabled : IConsumerProcessingTestCase
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Subscription;
 
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => "billing";
+
+    public bool EntityExistsBeforeStart => true;
+
     public TimeSpan? LockDuration => TimeSpan.FromSeconds(5);
 
     public int? MaxConcurrentCalls => null;

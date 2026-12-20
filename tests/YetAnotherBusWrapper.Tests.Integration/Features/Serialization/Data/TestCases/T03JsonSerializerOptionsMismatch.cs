@@ -18,6 +18,10 @@ internal class T03JsonSerializerOptionsMismatch : ISerializationTestCase
 
     public int TestCaseId => 3;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("order-003", 8, OrderStatus.Paid);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

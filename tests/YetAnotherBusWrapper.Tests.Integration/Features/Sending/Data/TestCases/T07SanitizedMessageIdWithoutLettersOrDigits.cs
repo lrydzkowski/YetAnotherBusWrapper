@@ -11,6 +11,10 @@ internal class T07SanitizedMessageIdWithoutLettersOrDigits : ISendingTestCase
 {
     public int TestCaseId => 7;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("--/_ !", 1, OrderStatus.New);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

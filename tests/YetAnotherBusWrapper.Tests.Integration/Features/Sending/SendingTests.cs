@@ -18,7 +18,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Sending;
 public class SendingTests
 {
     private const string Feature = "sending";
-    private const string LogicalEntityName = "orders";
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -43,7 +42,7 @@ public class SendingTests
     private async Task<SendingTestResult> RunAsync(ISendingTestCase testCase, CancellationToken cancellationToken)
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
 
         SendResult? sendResult = null;
         ThrownException? thrownException = null;
@@ -72,6 +71,20 @@ public class SendingTests
         );
     }
 
+    private static async Task<string> PrepareQueueAsync(
+        ISendingTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
     private static IHost BuildHost(ISendingTestCase testCase, TestCaseScope scope, string queueName)
     {
         return TestHostBuilder.Build(
@@ -79,7 +92,10 @@ public class SendingTests
             services => services.AddYetAnotherBusWrapper(
                 builder =>
                 {
-                    builder.AddQueue<OrderPlaced>(LogicalEntityName, configureMessage: testCase.ConfigureMessage)
+                    builder.AddQueue<OrderPlaced>(
+                            testCase.QueueLogicalName,
+                            configureMessage: testCase.ConfigureMessage
+                        )
                         .Configure(
                             options =>
                             {

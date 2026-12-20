@@ -6,16 +6,13 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending.Data
 public interface IBestEffortSendingTestCase
 {
     int TestCaseId { get; }
-    bool QueueExists => true;
-    bool CancelSend => false;
-    IReadOnlyList<ReportGenerated> QueueMessages => [];
-    IReadOnlyList<OrderPlaced> TopicMessages => [];
-
-    void ConfigureQueue(QueueOptions options)
-    {
-    }
-
-    void ConfigureTopic(TopicOptions options)
-    {
-    }
+    string QueueLogicalName { get; }
+    string TopicLogicalName { get; }
+    bool QueueExistsBeforeStart { get; }
+    bool TopicExistsBeforeStart { get; }
+    bool CancelSend { get; }
+    IReadOnlyList<ReportGenerated> QueueMessages { get; }
+    IReadOnlyList<OrderPlaced> TopicMessages { get; }
+    void ConfigureQueue(QueueOptions options);
+    void ConfigureTopic(TopicOptions options);
 }

@@ -11,6 +11,18 @@ internal class T12TopicProvisioningFailureContinuesStartup : ITopicProvisioningT
 {
     public int TestCaseId => 12;
 
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionLogicalName => "billing";
+
+    public string ShippingSubscriptionLogicalName => "shipping";
+
+    public string InstanceName => "instance-01";
+
+    public bool TopicExistsBeforeStart => false;
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [];
+
     public void ConfigureTopic(TopicOptions options)
     {
         options.CreateOnStartup = true;
@@ -26,5 +38,9 @@ internal class T12TopicProvisioningFailureContinuesStartup : ITopicProvisioningT
     public void ConfigureTopicCreateOptions(CreateTopicOptions options)
     {
         throw new InvalidOperationException("Create options rejected.");
+    }
+
+    public void ConfigureSubscriptionCreateOptions(CreateSubscriptionOptions options)
+    {
     }
 }

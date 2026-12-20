@@ -14,6 +14,12 @@ internal class T03SubscriptionMaxConcurrentCalls : IConsumerProcessingTestCase
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Subscription;
 
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => "billing";
+
+    public bool EntityExistsBeforeStart => true;
+
     public TimeSpan? LockDuration => null;
 
     public int? MaxConcurrentCalls => 3;

@@ -1,4 +1,5 @@
 using YetAnotherBusWrapper.Options;
+using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ClientSharing.Data.TestCases;
 
@@ -10,12 +11,35 @@ internal class T05DifferentRetryOptionsWithSharedAdministrationConnectionString 
 {
     public int TestCaseId => 5;
 
-    public int SubscriptionCount => 1;
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public IReadOnlyList<string> SubscriptionNames => ["subscription-01"];
+
+    public ReportGenerated? QueueMessage => new(1, "report-1");
+
+    public OrderPlaced? TopicMessage => new("order-001", 2, OrderStatus.New);
+
+    public void Configure(YetAnotherBusWrapperBuilder builder)
+    {
+    }
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.CreateOnStartup = true;
+    }
 
     public void ConfigureTopic(TopicOptions options)
     {
+        options.CreateOnStartup = true;
         options.ConnectionString =
             "Endpoint=sb://other-namespace.servicebus.windows.net/;SharedAccessKeyName=name;SharedAccessKey=key";
         options.ClientRetry.MaxRetries = 5;
+    }
+
+    public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
+    {
+        options.CreateOnStartup = true;
     }
 }

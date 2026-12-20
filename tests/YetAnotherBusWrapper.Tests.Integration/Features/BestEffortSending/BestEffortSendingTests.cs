@@ -18,8 +18,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending;
 public class BestEffortSendingTests
 {
     private const string Feature = "best-effort-sending";
-    private const string QueueLogicalEntityName = "reports";
-    private const string TopicLogicalEntityName = "orders";
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -50,13 +48,14 @@ public class BestEffortSendingTests
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
         string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
+        string topicName = await PrepareTopicAsync(testCase, scope, cancellationToken);
 
         SendOutcomeDto? queueSend = null;
         SendOutcomeDto? topicSend = null;
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(testCase, scope, queueName);
+            using IHost host = BuildHost(testCase, scope, queueName, topicName);
             await host.StartAsync(cancellationToken);
             queueSend = await SendAsync(host, testCase.QueueMessages, GetQueueSendToken(testCase, cancellationToken));
             topicSend = await SendAsync(host, testCase.TopicMessages, cancellationToken);
@@ -67,7 +66,7 @@ public class BestEffortSendingTests
             thrownException = ThrownException.From(exception);
         }
 
-        List<PeekedMessageDto> queuedMessages = testCase.QueueExists
+        List<PeekedMessageDto> queuedMessages = testCase.QueueExistsBeforeStart
             ? await scope.Inspector.PeekQueueAsync(queueName, cancellationToken)
             : [];
 
@@ -87,12 +86,26 @@ public class BestEffortSendingTests
         CancellationToken cancellationToken
     )
     {
-        if (!testCase.QueueExists)
+        if (!testCase.QueueExistsBeforeStart)
         {
-            return scope.GetQueueName(QueueLogicalEntityName);
+            return scope.GetQueueName(testCase.QueueLogicalName);
         }
 
-        return await scope.CreateQueueAsync(QueueLogicalEntityName, cancellationToken);
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
+    private static async Task<string> PrepareTopicAsync(
+        IBestEffortSendingTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.TopicExistsBeforeStart)
+        {
+            return scope.GetTopicName(testCase.TopicLogicalName);
+        }
+
+        return await scope.CreateTopicAsync(testCase.TopicLogicalName, cancellationToken);
     }
 
     private static CancellationToken GetQueueSendToken(
@@ -121,30 +134,33 @@ public class BestEffortSendingTests
         );
     }
 
-    private static IHost BuildHost(IBestEffortSendingTestCase testCase, TestCaseScope scope, string queueName)
+    private static IHost BuildHost(
+        IBestEffortSendingTestCase testCase,
+        TestCaseScope scope,
+        string queueName,
+        string topicName
+    )
     {
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
                 builder =>
                 {
-                    builder.AddQueue<ReportGenerated>(QueueLogicalEntityName)
+                    builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
                         .Configure(
                             options =>
                             {
                                 options.ConnectionString = scope.ConnectionString;
                                 options.QueueName = queueName;
-                                options.BestEffort = true;
                                 testCase.ConfigureQueue(options);
                             }
                         );
-                    builder.AddTopic<OrderPlaced>(TopicLogicalEntityName)
+                    builder.AddTopic<OrderPlaced>(testCase.TopicLogicalName)
                         .Configure(
                             options =>
                             {
                                 options.ConnectionString = scope.ConnectionString;
-                                options.TopicName = scope.GetTopicName(TopicLogicalEntityName);
-                                options.BestEffort = true;
+                                options.TopicName = topicName;
                                 testCase.ConfigureTopic(options);
                             }
                         );

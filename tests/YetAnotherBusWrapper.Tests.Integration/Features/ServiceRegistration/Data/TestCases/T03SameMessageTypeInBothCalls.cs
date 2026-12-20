@@ -10,9 +10,19 @@ internal class T03SameMessageTypeInBothCalls : IServiceRegistrationTestCase
 {
     public int TestCaseId => 3;
 
+    public string QueueLogicalName => "orders";
+
+    public string TopicLogicalName => "reports";
+
+    public bool QueueExistsBeforeStart => false;
+
+    public IReadOnlyList<OrderPlaced> Orders => [];
+
+    public IReadOnlyList<ReportGenerated> Reports => [];
+
     public void ConfigureFirstCall(YetAnotherBusWrapperBuilder builder, ServiceRegistrationEntities entities)
     {
-        builder.AddQueue<OrderPlaced>("orders");
+        builder.AddQueue<OrderPlaced>(QueueLogicalName);
     }
 
     public void ConfigureSecondCall(YetAnotherBusWrapperBuilder builder, ServiceRegistrationEntities entities)

@@ -1,3 +1,4 @@
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending.Data.TestCases;
@@ -9,10 +10,32 @@ internal class T05OversizedMessageAfterFirstBatch : IBestEffortSendingTestCase
 {
     public int TestCaseId => 5;
 
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
+    public bool TopicExistsBeforeStart => false;
+
+    public bool CancelSend => false;
+
     public IReadOnlyList<ReportGenerated> QueueMessages =>
     [
         new(1, "report-1"),
         new(2, new string('x', 300 * 1024)),
         new(3, "report-3")
     ];
+
+    public IReadOnlyList<OrderPlaced> TopicMessages => [];
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.BestEffort = true;
+    }
+
+    public void ConfigureTopic(TopicOptions options)
+    {
+        options.BestEffort = true;
+    }
 }

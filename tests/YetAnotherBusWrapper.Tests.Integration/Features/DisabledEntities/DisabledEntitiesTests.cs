@@ -19,12 +19,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.DisabledEntities;
 [Collection(EmulatorTestCollection4.CollectionName)]
 public class DisabledEntitiesTests
 {
-    public const string BillingSubscriptionLogicalName = "billing";
-    public const string ShippingSubscriptionLogicalName = "shipping";
-
     private const string Feature = "disabled-entities";
-    private const string QueueLogicalEntityName = "reports";
-    private const string TopicLogicalEntityName = "orders";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -72,11 +67,11 @@ public class DisabledEntitiesTests
             entitiesAfterStart = await GetEntitiesAsync(scope, cancellationToken);
             queueSend = await SendOutcomeDto.CaptureAsync(
                 () => host.Services.GetRequiredService<IMessageSender<ReportGenerated>>()
-                    .SendAsync(new ReportGenerated(1, "report-1"), cancellationToken: cancellationToken)
+                    .SendAsync(testCase.QueueMessage, cancellationToken: cancellationToken)
             );
             topicSend = await SendOutcomeDto.CaptureAsync(
                 () => host.Services.GetRequiredService<IMessageSender<OrderPlaced>>()
-                    .SendAsync(new OrderPlaced("order-001", 2, OrderStatus.New), cancellationToken: cancellationToken)
+                    .SendAsync(testCase.TopicMessage, cancellationToken: cancellationToken)
             );
             await queueRecorder.WaitForDeliveriesAsync(
                 testCase.ExpectedQueueDeliveries,
@@ -150,18 +145,18 @@ public class DisabledEntitiesTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<ReportGenerated>(QueueLogicalEntityName)
+                        builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
                             .Configure(options => ConfigureQueue(testCase, scope, options));
                         builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
-                        builder.AddTopic<OrderPlaced>(TopicLogicalEntityName)
+                        builder.AddTopic<OrderPlaced>(testCase.TopicLogicalName)
                             .Configure(options => ConfigureTopic(testCase, scope, options));
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(BillingSubscriptionLogicalName)
+                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(testCase.BillingSubscriptionName)
                             .Configure(
-                                options => ConfigureSubscription(testCase, BillingSubscriptionLogicalName, options)
+                                options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
                             );
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(ShippingSubscriptionLogicalName)
+                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(testCase.ShippingSubscriptionName)
                             .Configure(
-                                options => ConfigureSubscription(testCase, ShippingSubscriptionLogicalName, options)
+                                options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
                             );
                     }
                 );
@@ -173,8 +168,7 @@ public class DisabledEntitiesTests
     {
         options.ConnectionString = scope.ConnectionString;
         options.AdministrationConnectionString = scope.AdministrationConnectionString;
-        options.QueueName = scope.GetQueueName(QueueLogicalEntityName);
-        options.CreateOnStartup = true;
+        options.QueueName = scope.GetQueueName(testCase.QueueLogicalName);
         testCase.ConfigureQueue(options);
     }
 
@@ -182,20 +176,18 @@ public class DisabledEntitiesTests
     {
         options.ConnectionString = scope.ConnectionString;
         options.AdministrationConnectionString = scope.AdministrationConnectionString;
-        options.TopicName = scope.GetTopicName(TopicLogicalEntityName);
-        options.CreateOnStartup = true;
+        options.TopicName = scope.GetTopicName(testCase.TopicLogicalName);
         testCase.ConfigureTopic(options);
     }
 
     private static void ConfigureSubscription(
         IDisabledEntitiesTestCase testCase,
-        string subscriptionLogicalName,
+        string subscriptionName,
         SubscriptionOptions options
     )
     {
-        options.SubscriptionName = subscriptionLogicalName;
-        options.CreateOnStartup = true;
-        testCase.ConfigureSubscription(subscriptionLogicalName, options);
+        options.SubscriptionName = subscriptionName;
+        testCase.ConfigureSubscription(subscriptionName, options);
     }
 }
 

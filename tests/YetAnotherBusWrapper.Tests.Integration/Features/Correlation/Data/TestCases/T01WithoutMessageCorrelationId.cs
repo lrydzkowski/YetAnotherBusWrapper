@@ -11,6 +11,10 @@ internal class T01WithoutMessageCorrelationId : ICorrelationTestCase
 {
     public int TestCaseId => 1;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public ConsumerFailurePlan FailurePlan => ConsumerFailurePlan.Never;
 
     public IReadOnlyList<OrderPlaced> Messages =>

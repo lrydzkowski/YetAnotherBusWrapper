@@ -8,5 +8,9 @@ internal class T05EmptyCollection : IBatchingTestCase
 {
     public int TestCaseId => 5;
 
+    public string QueueLogicalName => "reports";
+
+    public bool QueueExistsBeforeStart => true;
+
     public IReadOnlyList<ReportGenerated> Messages => [];
 }

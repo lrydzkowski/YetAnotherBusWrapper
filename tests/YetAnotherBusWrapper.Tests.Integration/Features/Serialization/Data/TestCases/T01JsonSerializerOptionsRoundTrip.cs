@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Serialization.Data.TestCases;
@@ -12,6 +13,10 @@ internal class T01JsonSerializerOptionsRoundTrip : ISerializationTestCase
 {
     public int TestCaseId => 1;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("order-001", 4, OrderStatus.Paid);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
@@ -23,5 +28,10 @@ internal class T01JsonSerializerOptionsRoundTrip : ISerializationTestCase
                 options.Converters.Add(new JsonStringEnumConverter());
             }
         );
+    }
+
+    public ServiceBusMessage? CreateRawMessage()
+    {
+        return null;
     }
 }

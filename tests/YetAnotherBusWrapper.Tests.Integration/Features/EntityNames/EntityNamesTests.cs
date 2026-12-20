@@ -21,11 +21,9 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames;
 public class EntityNamesTests
 {
     private const string Feature = "entity-names";
-    private const string LogicalEntityName = "orders";
     private const string WebsiteInstanceIdVariable = "WEBSITE_INSTANCE_ID";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
-    private static readonly OrderPlaced Message = new("order-001", 1, OrderStatus.New);
 
     private readonly ServiceBusEmulatorFixture _emulator;
 
@@ -110,7 +108,7 @@ public class EntityNamesTests
             await host.StartAsync(cancellationToken);
             queueNamesAfterStart = await scope.GetQueueNamesAsync(cancellationToken);
             IMessageSender<OrderPlaced> sender = host.Services.GetRequiredService<IMessageSender<OrderPlaced>>();
-            await sender.SendAsync(Message, cancellationToken: cancellationToken);
+            await sender.SendAsync(testCase.Message, cancellationToken: cancellationToken);
             await recorder.WaitForDeliveriesAsync(1, DeliveryTimeout, cancellationToken);
             await host.StopAsync(cancellationToken);
         }
@@ -150,7 +148,7 @@ public class EntityNamesTests
                     builder =>
                     {
                         ConfigureInstanceNameProvider(builder, testCase);
-                        builder.AddQueue<OrderPlaced>(LogicalEntityName)
+                        builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName)
                             .Configure(
                                 options =>
                                 {
@@ -158,8 +156,7 @@ public class EntityNamesTests
                                     options.AdministrationConnectionString = scope.AdministrationConnectionString;
                                     options.QueueName = configuredQueueName;
                                     options.UseInstanceSuffix = testCase.UseInstanceSuffix;
-                                    options.CreateOnStartup = true;
-                                    options.DeleteOnShutdown = true;
+                                    testCase.ConfigureQueue(options);
                                 }
                             );
                         builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>();

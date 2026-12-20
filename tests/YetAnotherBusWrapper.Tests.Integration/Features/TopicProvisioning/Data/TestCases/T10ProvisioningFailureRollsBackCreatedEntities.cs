@@ -11,6 +11,18 @@ internal class T10ProvisioningFailureRollsBackCreatedEntities : ITopicProvisioni
 {
     public int TestCaseId => 10;
 
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionLogicalName => "billing";
+
+    public string ShippingSubscriptionLogicalName => "shipping";
+
+    public string InstanceName => "instance-01";
+
+    public bool TopicExistsBeforeStart => false;
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [];
+
     public void ConfigureTopic(TopicOptions options)
     {
         options.CreateOnStartup = true;
@@ -21,6 +33,10 @@ internal class T10ProvisioningFailureRollsBackCreatedEntities : ITopicProvisioni
     {
         options.CreateOnStartup = true;
         options.FailStartupOnProvisioningError = true;
+    }
+
+    public void ConfigureTopicCreateOptions(CreateTopicOptions options)
+    {
     }
 
     public void ConfigureSubscriptionCreateOptions(CreateSubscriptionOptions options)

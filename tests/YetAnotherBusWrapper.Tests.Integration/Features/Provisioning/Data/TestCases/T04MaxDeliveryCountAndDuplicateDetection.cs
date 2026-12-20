@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus.Administration;
 using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCases;
@@ -9,10 +10,20 @@ internal class T04MaxDeliveryCountAndDuplicateDetection : IProvisioningTestCase
 {
     public int TestCaseId => 4;
 
+    public string QueueLogicalName => "orders";
+
+    public int? ExistingQueueMaxDeliveryCount => null;
+
+    public bool QueueCreatedDuringProvisioning => false;
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.CreateOnStartup = true;
         options.MaxDeliveryCount = 4;
         options.DuplicateDetectionWindow = TimeSpan.FromMinutes(2);
+    }
+
+    public void ConfigureCreateOptions(CreateQueueOptions options)
+    {
     }
 }

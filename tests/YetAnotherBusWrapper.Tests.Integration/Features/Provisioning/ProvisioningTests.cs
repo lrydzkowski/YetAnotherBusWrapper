@@ -17,8 +17,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning;
 public class ProvisioningTests
 {
     private const string Feature = "provisioning";
-    private const string LogicalEntityName = "orders";
-    private const int ExistingQueueMaxDeliveryCount = 3;
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -46,7 +44,7 @@ public class ProvisioningTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = scope.GetQueueName(LogicalEntityName);
+        string queueName = scope.GetQueueName(testCase.QueueLogicalName);
         await PrepareExistingQueueAsync(testCase, scope, queueName, cancellationToken);
         CreateOptionsRecorder createOptionsRecorder = new(testCase, scope.Inspector);
 
@@ -89,13 +87,13 @@ public class ProvisioningTests
         CancellationToken cancellationToken
     )
     {
-        if (!testCase.QueueExistsBeforeStart)
+        if (testCase.ExistingQueueMaxDeliveryCount is not { } maxDeliveryCount)
         {
             return;
         }
 
         await scope.Inspector.CreateQueueAsync(
-            new CreateQueueOptions(queueName) { MaxDeliveryCount = ExistingQueueMaxDeliveryCount },
+            new CreateQueueOptions(queueName) { MaxDeliveryCount = maxDeliveryCount },
             cancellationToken
         );
     }
@@ -110,7 +108,7 @@ public class ProvisioningTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddQueue<OrderPlaced>(LogicalEntityName, createOptionsRecorder.Configure)
+                builder => builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName, createOptionsRecorder.Configure)
                     .Configure(
                         options =>
                         {

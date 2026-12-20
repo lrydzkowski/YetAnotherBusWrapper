@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus.Administration;
 using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning.Data.TestCases;
@@ -10,6 +11,18 @@ internal class T04InstanceSuffix : ITopicProvisioningTestCase
 {
     public int TestCaseId => 4;
 
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionLogicalName => "billing";
+
+    public string ShippingSubscriptionLogicalName => "shipping";
+
+    public string InstanceName => "instance-01";
+
+    public bool TopicExistsBeforeStart => false;
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [];
+
     public void ConfigureTopic(TopicOptions options)
     {
         options.CreateOnStartup = true;
@@ -19,6 +32,14 @@ internal class T04InstanceSuffix : ITopicProvisioningTestCase
     public void ConfigureSubscription(string subscriptionLogicalName, SubscriptionOptions options)
     {
         options.CreateOnStartup = true;
-        options.UseInstanceSuffix = subscriptionLogicalName == "billing";
+        options.UseInstanceSuffix = subscriptionLogicalName == BillingSubscriptionLogicalName;
+    }
+
+    public void ConfigureTopicCreateOptions(CreateTopicOptions options)
+    {
+    }
+
+    public void ConfigureSubscriptionCreateOptions(CreateSubscriptionOptions options)
+    {
     }
 }

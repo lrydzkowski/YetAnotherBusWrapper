@@ -10,6 +10,10 @@ internal class T02ConfiguredJsonSerializerOptions : ISendingTestCase
 {
     public int TestCaseId => 2;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("order-002", 5, OrderStatus.New);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

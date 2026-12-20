@@ -19,7 +19,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle;
 public class LifecycleTests
 {
     private const string Feature = "lifecycle";
-    private const string LogicalEntityName = "orders";
 
     private static readonly TimeSpan DeliveryObservationPeriod = TimeSpan.FromSeconds(5);
 
@@ -47,7 +46,7 @@ public class LifecycleTests
     private async Task<LifecycleTestResult> RunAsync(ILifecycleTestCase testCase, CancellationToken cancellationToken)
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
         DeliveryRecorder<OrderPlaced> recorder = new();
         LifecycleDriver? driver = null;
 
@@ -80,6 +79,20 @@ public class LifecycleTests
         );
     }
 
+    private static async Task<string> PrepareQueueAsync(
+        ILifecycleTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
     private static IHost BuildHost(
         ILifecycleTestCase testCase,
         TestCaseScope scope,
@@ -95,14 +108,14 @@ public class LifecycleTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<OrderPlaced>(LogicalEntityName)
+                        builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName)
                             .Configure(
                                 options =>
                                 {
                                     options.ConnectionString = scope.ConnectionString;
                                     options.AdministrationConnectionString = scope.AdministrationConnectionString;
                                     options.QueueName = queueName;
-                                    options.CreateOnStartup = true;
+                                    testCase.ConfigureQueue(options);
                                 }
                             );
                         builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>();

@@ -1,3 +1,5 @@
+using Azure.Messaging.ServiceBus;
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
@@ -11,6 +13,8 @@ internal class T01ConsumerAlwaysThrows : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 1;
 
+    public string QueueLogicalName => "orders";
+
     public int MaxDeliveryCount => 3;
 
     public ConsumerFailurePlan FailurePlan => ConsumerFailurePlan.Always;
@@ -22,4 +26,14 @@ internal class T01ConsumerAlwaysThrows : IRetriesAndDeadLetteringTestCase
     public int DeliveriesToWaitFor => 3;
 
     public int DeadLetteredMessagesToWaitFor => 1;
+
+    public bool SessionsEnabled => false;
+
+    public Action<ServiceBusMessage, OrderPlaced>? ConfigureMessage => null;
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.CreateOnStartup = true;
+        options.FailStartupOnProvisioningError = true;
+    }
 }

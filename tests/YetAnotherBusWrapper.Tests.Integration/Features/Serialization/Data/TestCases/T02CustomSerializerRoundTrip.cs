@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Serialization.Data.TestCases;
@@ -9,10 +10,19 @@ internal class T02CustomSerializerRoundTrip : ISerializationTestCase
 {
     public int TestCaseId => 2;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("order-002", 6, OrderStatus.New);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
     {
         builder.UseMessageSerializer<EnvelopeMessageSerializer>();
+    }
+
+    public ServiceBusMessage? CreateRawMessage()
+    {
+        return null;
     }
 }

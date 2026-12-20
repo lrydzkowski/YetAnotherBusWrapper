@@ -10,11 +10,29 @@ internal class T02DisabledQueue : IBestEffortSendingTestCase
 {
     public int TestCaseId => 2;
 
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
+    public bool TopicExistsBeforeStart => false;
+
+    public bool CancelSend => false;
+
     public IReadOnlyList<ReportGenerated> QueueMessages => [new(1, "report-1")];
+
+    public IReadOnlyList<OrderPlaced> TopicMessages => [];
 
     public void ConfigureQueue(QueueOptions options)
     {
+        options.BestEffort = true;
         options.Enabled = false;
         options.ConnectionString = "";
+    }
+
+    public void ConfigureTopic(TopicOptions options)
+    {
+        options.BestEffort = true;
     }
 }

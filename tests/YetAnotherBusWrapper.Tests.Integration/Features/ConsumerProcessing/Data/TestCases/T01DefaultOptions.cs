@@ -13,6 +13,12 @@ internal class T01DefaultOptions : IConsumerProcessingTestCase
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
 
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
+
+    public bool EntityExistsBeforeStart => true;
+
     public TimeSpan? LockDuration => null;
 
     public int? MaxConcurrentCalls => null;

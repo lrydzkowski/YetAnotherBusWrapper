@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 using YetAnotherBusWrapper.Tests.Integration.Common.Models;
@@ -14,7 +15,21 @@ internal class T03TwoSessionsOnSubscription : ISessionsTestCase
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Subscription;
 
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => "billing";
+
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [];
+
+    public bool TopicExistsBeforeStart => true;
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [new("billing", true)];
+
     public bool CreateOnStartup => false;
+
+    public bool FailStartupOnProvisioningError => true;
+
+    public bool SessionsEnabled => true;
 
     public int MaxConcurrentSessions => 2;
 
@@ -31,4 +46,9 @@ internal class T03TwoSessionsOnSubscription : ISessionsTestCase
         new("customer-a-003", 3, OrderStatus.New),
         new("customer-b-003", 3, OrderStatus.New)
     ];
+
+    public void ConfigureMessage(ServiceBusMessage serviceBusMessage, OrderPlaced message)
+    {
+        serviceBusMessage.SessionId = message.OrderId[..message.OrderId.LastIndexOf('-')];
+    }
 }

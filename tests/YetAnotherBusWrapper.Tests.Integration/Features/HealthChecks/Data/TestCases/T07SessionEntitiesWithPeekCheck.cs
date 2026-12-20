@@ -10,14 +10,40 @@ internal class T07SessionEntitiesWithPeekCheck : IHealthChecksTestCase
 {
     public int TestCaseId => 7;
 
-    public bool EntitiesRequireSession => true;
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [new ExistingQueue("reports", RequiresSession: true)];
+
+    public IReadOnlyList<string> ExistingTopics => ["orders"];
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions =>
+    [
+        new ExistingSubscription("orders", "billing", RequiresSession: true),
+        new ExistingSubscription("orders", "shipping", RequiresSession: true)
+    ];
+
+    public bool RegistersBus => true;
+
+    public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {
         options.HealthCheck = HealthCheckKind.Peek;
     }
 
-    public void ConfigureSubscription(string subscriptionLogicalName, SubscriptionOptions options)
+    public void ConfigureTopic(TopicOptions options)
+    {
+    }
+
+    public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
     {
         options.HealthCheck = HealthCheckKind.Peek;
     }

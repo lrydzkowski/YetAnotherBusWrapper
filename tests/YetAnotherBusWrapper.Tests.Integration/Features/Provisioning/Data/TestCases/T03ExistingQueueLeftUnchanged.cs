@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus.Administration;
 using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCases;
@@ -10,11 +11,19 @@ internal class T03ExistingQueueLeftUnchanged : IProvisioningTestCase
 {
     public int TestCaseId => 3;
 
-    public bool QueueExistsBeforeStart => true;
+    public string QueueLogicalName => "orders";
+
+    public int? ExistingQueueMaxDeliveryCount => 3;
+
+    public bool QueueCreatedDuringProvisioning => false;
 
     public void ConfigureQueue(QueueOptions options)
     {
         options.CreateOnStartup = true;
         options.MaxDeliveryCount = 5;
+    }
+
+    public void ConfigureCreateOptions(CreateQueueOptions options)
+    {
     }
 }

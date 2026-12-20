@@ -15,7 +15,21 @@ internal class T09InstanceSuffix : IHealthChecksTestCase
 
     public int TestCaseId => 9;
 
-    public bool EntitiesExist => false;
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [];
+
+    public IReadOnlyList<string> ExistingTopics => [];
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [];
+
+    public bool RegistersBus => true;
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
     {
@@ -34,8 +48,8 @@ internal class T09InstanceSuffix : IHealthChecksTestCase
         options.UseInstanceSuffix = true;
     }
 
-    public void ConfigureSubscription(string subscriptionLogicalName, SubscriptionOptions options)
+    public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
     {
-        options.UseInstanceSuffix = subscriptionLogicalName == HealthChecksTests.BillingSubscriptionLogicalName;
+        options.UseInstanceSuffix = subscriptionName == BillingSubscriptionName;
     }
 }

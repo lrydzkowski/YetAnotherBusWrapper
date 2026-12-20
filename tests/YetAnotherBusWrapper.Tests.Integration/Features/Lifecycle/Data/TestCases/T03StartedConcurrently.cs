@@ -1,3 +1,4 @@
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.TestCases;
@@ -8,6 +9,19 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.TestCas
 internal class T03StartedConcurrently : ILifecycleTestCase
 {
     public int TestCaseId => 3;
+
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.CreateOnStartup = true;
+    }
+
+    public void Configure(YetAnotherBusWrapperBuilder builder)
+    {
+    }
 
     public async Task RunAsync(LifecycleDriver driver, CancellationToken cancellationToken)
     {

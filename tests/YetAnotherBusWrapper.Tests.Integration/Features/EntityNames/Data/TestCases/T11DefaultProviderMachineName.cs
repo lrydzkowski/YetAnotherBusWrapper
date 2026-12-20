@@ -1,3 +1,6 @@
+using YetAnotherBusWrapper.Options;
+using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
+
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.TestCases;
 
 // Uses the default instance name provider without WEBSITE_INSTANCE_ID and configures the queue name "orders" with
@@ -8,6 +11,8 @@ internal class T11DefaultProviderMachineName : IEntityNamesTestCase
 {
     public int TestCaseId => 11;
 
+    public string QueueLogicalName => "orders";
+
     public string QueueName => "orders";
 
     public string InstanceName => string.Empty;
@@ -15,4 +20,12 @@ internal class T11DefaultProviderMachineName : IEntityNamesTestCase
     public bool UseInstanceSuffix => true;
 
     public InstanceNameProviderSource InstanceNameProviderSource => InstanceNameProviderSource.Default;
+
+    public OrderPlaced Message => new("order-001", 1, OrderStatus.New);
+
+    public void ConfigureQueue(QueueOptions options)
+    {
+        options.CreateOnStartup = true;
+        options.DeleteOnShutdown = true;
+    }
 }

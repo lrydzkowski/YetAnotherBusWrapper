@@ -19,7 +19,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Correlation;
 public class CorrelationTests
 {
     private const string Feature = "correlation";
-    private const string LogicalEntityName = "orders";
     private const string MessageSenderLogger = "MessageSender";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
@@ -52,7 +51,7 @@ public class CorrelationTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
         DeliveryRecorder<OrderPlaced> recorder = new();
 
         ThrownException? thrownException = null;
@@ -82,6 +81,20 @@ public class CorrelationTests
         );
     }
 
+    private static async Task<string> PrepareQueueAsync(
+        ICorrelationTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
     private static IHost BuildHost(
         ICorrelationTestCase testCase,
         TestCaseScope scope,
@@ -98,7 +111,7 @@ public class CorrelationTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue(LogicalEntityName, configureMessage: testCase.ConfigureMessage)
+                        builder.AddQueue(testCase.QueueLogicalName, configureMessage: testCase.ConfigureMessage)
                             .Configure(
                                 options =>
                                 {

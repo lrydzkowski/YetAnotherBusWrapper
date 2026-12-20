@@ -11,6 +11,12 @@ internal class T05CreateOptionsCallback : IProvisioningTestCase
 {
     public int TestCaseId => 5;
 
+    public string QueueLogicalName => "orders";
+
+    public int? ExistingQueueMaxDeliveryCount => null;
+
+    public bool QueueCreatedDuringProvisioning => false;
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.CreateOnStartup = true;

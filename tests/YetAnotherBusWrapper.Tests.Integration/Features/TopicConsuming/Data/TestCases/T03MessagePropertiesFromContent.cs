@@ -12,6 +12,16 @@ internal class T03MessagePropertiesFromContent : ITopicConsumingTestCase
 {
     public int TestCaseId => 3;
 
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public bool TopicExistsBeforeStart => true;
+
+    public IReadOnlyList<string> ExistingSubscriptionNames => ["billing", "shipping"];
+
     public IReadOnlyList<OrderPlaced> Messages => [new("Order-003", 4, OrderStatus.Paid)];
 
     public void ConfigureMessage(ServiceBusMessage serviceBusMessage, OrderPlaced message)

@@ -11,6 +11,10 @@ internal class T05ActionRunsAfterSerialization : ISendingTestCase
 {
     public int TestCaseId => 5;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("order-005", 4, OrderStatus.New);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

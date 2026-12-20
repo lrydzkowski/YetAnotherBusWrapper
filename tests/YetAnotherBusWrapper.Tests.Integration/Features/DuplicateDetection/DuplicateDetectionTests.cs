@@ -2,7 +2,6 @@ using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using YetAnotherBusWrapper.Abstractions;
-using YetAnotherBusWrapper.Sending;
 using YetAnotherBusWrapper.Tests.Integration.Common.Context;
 using YetAnotherBusWrapper.Tests.Integration.Common.Emulator;
 using YetAnotherBusWrapper.Tests.Integration.Common.Host;
@@ -20,8 +19,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection;
 public class DuplicateDetectionTests
 {
     private const string Feature = "duplicate-detection";
-    private const string LogicalEntityName = "orders";
-    private const string SubscriptionName = "billing";
     private const string ForwardingMarkerMessageId = "forwarding-marker";
 
     private static readonly TimeSpan ForwardingTimeout = TimeSpan.FromSeconds(60);
@@ -64,7 +61,7 @@ public class DuplicateDetectionTests
         CancellationToken cancellationToken
     )
     {
-        string queueName = scope.GetQueueName(LogicalEntityName);
+        string queueName = scope.GetQueueName(testCase.EntityLogicalName);
 
         List<SendResult> sendResults = [];
         ThrownException? thrownException = null;
@@ -100,7 +97,11 @@ public class DuplicateDetectionTests
         CancellationToken cancellationToken
     )
     {
-        string topicName = scope.GetTopicName(LogicalEntityName);
+        string topicName = scope.GetTopicName(testCase.EntityLogicalName);
+        string subscriptionName = testCase.SubscriptionName
+            ?? throw new InvalidOperationException(
+                $"Test case {testCase.TestCaseId} sends to a topic but doesn't define a subscription name."
+            );
 
         List<SendResult> sendResults = [];
         ThrownException? thrownException = null;
@@ -108,7 +109,7 @@ public class DuplicateDetectionTests
         {
             using IHost host = BuildTopicHost(testCase, scope, topicName);
             await host.StartAsync(cancellationToken);
-            await scope.Inspector.CreateSubscriptionAsync(topicName, SubscriptionName, cancellationToken);
+            await scope.Inspector.CreateSubscriptionAsync(topicName, subscriptionName, cancellationToken);
             sendResults.AddRange(await SendAllAsync(host, testCase, cancellationToken));
             await host.StopAsync(cancellationToken);
         }
@@ -121,6 +122,7 @@ public class DuplicateDetectionTests
         List<PeekedMessageDto> subscriptionMessages = await PeekSubscriptionAfterForwardingAsync(
             scope,
             topicName,
+            subscriptionName,
             cancellationToken
         );
 
@@ -139,12 +141,18 @@ public class DuplicateDetectionTests
     private static async Task<List<PeekedMessageDto>> PeekSubscriptionAfterForwardingAsync(
         TestCaseScope scope,
         string topicName,
+        string subscriptionName,
         CancellationToken cancellationToken
     )
     {
         ServiceBusMessage marker = new() { MessageId = ForwardingMarkerMessageId };
         await scope.Inspector.SendToTopicAsync(topicName, marker, cancellationToken);
-        List<PeekedMessageDto> messages = await WaitForForwardingMarkerAsync(scope, topicName, cancellationToken);
+        List<PeekedMessageDto> messages = await WaitForForwardingMarkerAsync(
+            scope,
+            topicName,
+            subscriptionName,
+            cancellationToken
+        );
 
         return messages.Where(message => message.MessageId != ForwardingMarkerMessageId).ToList();
     }
@@ -152,6 +160,7 @@ public class DuplicateDetectionTests
     private static async Task<List<PeekedMessageDto>> WaitForForwardingMarkerAsync(
         TestCaseScope scope,
         string topicName,
+        string subscriptionName,
         CancellationToken cancellationToken
     )
     {
@@ -160,7 +169,7 @@ public class DuplicateDetectionTests
         {
             List<PeekedMessageDto> messages = await scope.Inspector.PeekSubscriptionAsync(
                 topicName,
-                SubscriptionName,
+                subscriptionName,
                 cancellationToken
             );
             if (messages.Any(message => message.MessageId == ForwardingMarkerMessageId))
@@ -172,7 +181,7 @@ public class DuplicateDetectionTests
         }
 
         throw new TimeoutException(
-            $"The forwarding marker didn't reach subscription '{topicName}/{SubscriptionName}' within {ForwardingTimeout}."
+            $"The forwarding marker didn't reach subscription '{topicName}/{subscriptionName}' within {ForwardingTimeout}."
         );
     }
 
@@ -197,15 +206,18 @@ public class DuplicateDetectionTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddQueue<OrderPlaced>(LogicalEntityName, configureMessage: SetMessageId)
+                builder => builder.AddQueue<OrderPlaced>(
+                        testCase.EntityLogicalName,
+                        configureMessage: testCase.ConfigureMessage
+                    )
                     .Configure(
                         options =>
                         {
                             options.ConnectionString = scope.ConnectionString;
                             options.AdministrationConnectionString = scope.AdministrationConnectionString;
                             options.QueueName = queueName;
-                            options.CreateOnStartup = true;
-                            options.FailStartupOnProvisioningError = true;
+                            options.CreateOnStartup = testCase.CreateOnStartup;
+                            options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
                             options.DuplicateDetectionWindow = testCase.DuplicateDetectionWindow;
                         }
                     )
@@ -218,25 +230,23 @@ public class DuplicateDetectionTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddTopic<OrderPlaced>(LogicalEntityName, configureMessage: SetMessageId)
+                builder => builder.AddTopic<OrderPlaced>(
+                        testCase.EntityLogicalName,
+                        configureMessage: testCase.ConfigureMessage
+                    )
                     .Configure(
                         options =>
                         {
                             options.ConnectionString = scope.ConnectionString;
                             options.AdministrationConnectionString = scope.AdministrationConnectionString;
                             options.TopicName = topicName;
-                            options.CreateOnStartup = true;
-                            options.FailStartupOnProvisioningError = true;
+                            options.CreateOnStartup = testCase.CreateOnStartup;
+                            options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
                             options.DuplicateDetectionWindow = testCase.DuplicateDetectionWindow;
                         }
                     )
             )
         );
-    }
-
-    private static void SetMessageId(ServiceBusMessage serviceBusMessage, OrderPlaced message)
-    {
-        serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(message.OrderId);
     }
 }
 

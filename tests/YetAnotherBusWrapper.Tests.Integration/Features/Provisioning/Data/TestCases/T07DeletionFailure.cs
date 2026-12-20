@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus.Administration;
 using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCases;
@@ -9,8 +10,18 @@ internal class T07DeletionFailure : IProvisioningTestCase
 {
     public int TestCaseId => 7;
 
+    public string QueueLogicalName => "orders";
+
+    public int? ExistingQueueMaxDeliveryCount => null;
+
+    public bool QueueCreatedDuringProvisioning => false;
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.DeleteOnShutdown = true;
+    }
+
+    public void ConfigureCreateOptions(CreateQueueOptions options)
+    {
     }
 }

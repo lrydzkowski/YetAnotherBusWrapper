@@ -12,6 +12,10 @@ internal class T04MessagePropertiesFromContent : ISendingTestCase
 {
     public int TestCaseId => 4;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public OrderPlaced Message => new("Order_ABC-004/eu", 2, OrderStatus.Paid);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

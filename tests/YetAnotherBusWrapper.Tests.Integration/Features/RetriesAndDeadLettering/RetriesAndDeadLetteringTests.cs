@@ -21,7 +21,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLetterin
 public class RetriesAndDeadLetteringTests
 {
     private const string Feature = "retries";
-    private const string LogicalEntityName = "orders";
     private const string JsonContentType = "application/json";
     private const string MessageSenderLogger = "MessageSender";
 
@@ -56,7 +55,7 @@ public class RetriesAndDeadLetteringTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = scope.GetQueueName(LogicalEntityName);
+        string queueName = scope.GetQueueName(testCase.QueueLogicalName);
         DeliveryRecorder<OrderPlaced> recorder = new();
 
         ThrownException? thrownException = null;
@@ -112,8 +111,8 @@ public class RetriesAndDeadLetteringTests
                     builder =>
                     {
                         builder.AddQueue<OrderPlaced>(
-                                LogicalEntityName,
-                                configureMessage: testCase.SessionsEnabled ? SetSessionId : null
+                                testCase.QueueLogicalName,
+                                configureMessage: testCase.ConfigureMessage
                             )
                             .Configure(
                                 options =>
@@ -121,9 +120,8 @@ public class RetriesAndDeadLetteringTests
                                     options.ConnectionString = scope.ConnectionString;
                                     options.AdministrationConnectionString = scope.AdministrationConnectionString;
                                     options.QueueName = queueName;
-                                    options.CreateOnStartup = true;
-                                    options.FailStartupOnProvisioningError = true;
                                     options.MaxDeliveryCount = testCase.MaxDeliveryCount;
+                                    testCase.ConfigureQueue(options);
                                 }
                             );
                         builder.AddQueueConsumer<FailingConsumer, OrderPlaced>()
@@ -132,11 +130,6 @@ public class RetriesAndDeadLetteringTests
                 );
             }
         );
-    }
-
-    private static void SetSessionId(ServiceBusMessage serviceBusMessage, OrderPlaced message)
-    {
-        serviceBusMessage.SessionId = message.OrderId[..message.OrderId.LastIndexOf('-')];
     }
 
     private static async Task SendMessagesAsync(

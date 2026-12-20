@@ -1,4 +1,7 @@
+using Azure.Messaging.ServiceBus;
+using YetAnotherBusWrapper.Sending;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
+using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection.Data.TestCases;
 
@@ -10,6 +13,16 @@ internal class T03SameMessageIdInOneCollection : IDuplicateDetectionTestCase
 {
     public int TestCaseId => 3;
 
+    public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
+
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
+
+    public bool CreateOnStartup => true;
+
+    public bool FailStartupOnProvisioningError => true;
+
     public TimeSpan DuplicateDetectionWindow => TimeSpan.FromMinutes(1);
 
     public IReadOnlyList<IReadOnlyList<OrderPlaced>> SendCalls =>
@@ -20,4 +33,9 @@ internal class T03SameMessageIdInOneCollection : IDuplicateDetectionTestCase
             new OrderPlaced("ORDER-001", 3, OrderStatus.Paid)
         ]
     ];
+
+    public void ConfigureMessage(ServiceBusMessage serviceBusMessage, OrderPlaced message)
+    {
+        serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(message.OrderId);
+    }
 }

@@ -18,7 +18,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Batching;
 public class BatchingTests
 {
     private const string Feature = "batching";
-    private const string LogicalEntityName = "reports";
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -43,13 +42,13 @@ public class BatchingTests
     private async Task<BatchingTestResult> RunAsync(IBatchingTestCase testCase, CancellationToken cancellationToken)
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
 
         SendResult? sendResult = null;
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(scope, queueName);
+            using IHost host = BuildHost(testCase, scope, queueName);
             await host.StartAsync(cancellationToken);
             IMessageSender<ReportGenerated> sender =
                 host.Services.GetRequiredService<IMessageSender<ReportGenerated>>();
@@ -73,12 +72,26 @@ public class BatchingTests
         );
     }
 
-    private static IHost BuildHost(TestCaseScope scope, string queueName)
+    private static async Task<string> PrepareQueueAsync(
+        IBatchingTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
+    private static IHost BuildHost(IBatchingTestCase testCase, TestCaseScope scope, string queueName)
     {
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddQueue<ReportGenerated>(LogicalEntityName)
+                builder => builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
                     .Configure(
                         options =>
                         {

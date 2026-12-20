@@ -9,7 +9,25 @@ internal class T05DisabledQueueAndTopic : IHealthChecksTestCase
 {
     public int TestCaseId => 5;
 
-    public bool EntitiesExist => false;
+    public string QueueLogicalName => "reports";
+
+    public string TopicLogicalName => "orders";
+
+    public string BillingSubscriptionName => "billing";
+
+    public string ShippingSubscriptionName => "shipping";
+
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [];
+
+    public IReadOnlyList<string> ExistingTopics => [];
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [];
+
+    public bool RegistersBus => true;
+
+    public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {
@@ -21,5 +39,9 @@ internal class T05DisabledQueueAndTopic : IHealthChecksTestCase
     {
         options.Enabled = false;
         options.ConnectionString = "";
+    }
+
+    public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
+    {
     }
 }

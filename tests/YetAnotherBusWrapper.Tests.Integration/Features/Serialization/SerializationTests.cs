@@ -20,7 +20,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Serialization;
 public class SerializationTests
 {
     private const string Feature = "serialization";
-    private const string LogicalEntityName = "orders";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -52,7 +51,7 @@ public class SerializationTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
         DeliveryRecorder<OrderPlaced> recorder = new();
 
         SendResult? sendResult = null;
@@ -86,6 +85,20 @@ public class SerializationTests
             scope.Logs.GetLogs(),
             thrownException
         );
+    }
+
+    private static async Task<string> PrepareQueueAsync(
+        ISerializationTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
     }
 
     private static async Task<SendResult?> SendAsync(
@@ -166,7 +179,7 @@ public class SerializationTests
         string queueName
     )
     {
-        builder.AddQueue<OrderPlaced>(LogicalEntityName)
+        builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName)
             .Configure(
                 options =>
                 {

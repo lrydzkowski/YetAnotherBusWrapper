@@ -11,6 +11,12 @@ internal class T08ProvisioningFailureContinuesStartup : IProvisioningTestCase
 {
     public int TestCaseId => 8;
 
+    public string QueueLogicalName => "orders";
+
+    public int? ExistingQueueMaxDeliveryCount => null;
+
+    public bool QueueCreatedDuringProvisioning => false;
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.CreateOnStartup = true;

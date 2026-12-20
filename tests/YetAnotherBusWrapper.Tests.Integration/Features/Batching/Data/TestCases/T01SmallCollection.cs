@@ -9,6 +9,10 @@ internal class T01SmallCollection : IBatchingTestCase
 {
     public int TestCaseId => 1;
 
+    public string QueueLogicalName => "reports";
+
+    public bool QueueExistsBeforeStart => true;
+
     public IReadOnlyList<ReportGenerated> Messages =>
     [
         new(1, "report-1"),

@@ -11,13 +11,19 @@ internal class T02DisableHostedServicesInSecondCall : IServiceRegistrationTestCa
 {
     public int TestCaseId => 2;
 
+    public string QueueLogicalName => "orders";
+
+    public string TopicLogicalName => "reports";
+
     public bool QueueExistsBeforeStart => true;
 
     public IReadOnlyList<OrderPlaced> Orders => [new("order-001", 2, OrderStatus.New)];
 
+    public IReadOnlyList<ReportGenerated> Reports => [];
+
     public void ConfigureFirstCall(YetAnotherBusWrapperBuilder builder, ServiceRegistrationEntities entities)
     {
-        builder.AddQueue<OrderPlaced>("orders")
+        builder.AddQueue<OrderPlaced>(QueueLogicalName)
             .Configure(
                 options =>
                 {

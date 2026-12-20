@@ -9,6 +9,10 @@ internal class T02SeveralMessagesSentOneByOne : IConsumingTestCase
 {
     public int TestCaseId => 2;
 
+    public string QueueLogicalName => "orders";
+
+    public bool QueueExistsBeforeStart => true;
+
     public IReadOnlyList<OrderPlaced> Messages =>
     [
         new("order-001", 1, OrderStatus.New),
