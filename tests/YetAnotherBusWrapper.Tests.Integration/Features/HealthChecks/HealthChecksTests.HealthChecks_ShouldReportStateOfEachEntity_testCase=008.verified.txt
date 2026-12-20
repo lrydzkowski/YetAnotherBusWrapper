@@ -1,0 +1,10 @@
+﻿{
+  TestCaseId: 8,
+  OverallStatus: null,
+  Entries: [],
+  Logs: [],
+  ThrownException: {
+    Message: YetAnotherBusWrapper health checks require AddYetAnotherBusWrapper to be called on the service collection.,
+    TypeName: InvalidOperationException
+  }
+}

@@ -7,6 +7,11 @@ public interface IHealthChecksTestCase
     int TestCaseId { get; }
     bool EntitiesExist => true;
     bool EntitiesRequireSession => false;
+    bool RegistersBus => true;
+
+    void ConfigureBus(YetAnotherBusWrapperBuilder builder)
+    {
+    }
 
     void ConfigureQueue(QueueOptions options)
     {

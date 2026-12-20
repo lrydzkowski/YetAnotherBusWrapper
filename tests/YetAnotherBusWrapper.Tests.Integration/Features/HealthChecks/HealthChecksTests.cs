@@ -140,9 +140,15 @@ public partial class HealthChecksTests
                 services.AddKeyedSingleton(BillingConsumer.RecorderKey, new DeliveryRecorder<OrderPlaced>());
                 services.AddKeyedSingleton(ShippingConsumer.RecorderKey, new DeliveryRecorder<OrderPlaced>());
                 services.AddHealthChecks().AddYetAnotherBusWrapper();
+                if (!testCase.RegistersBus)
+                {
+                    return;
+                }
+
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
+                        testCase.ConfigureBus(builder);
                         builder.AddQueue<ReportGenerated>(QueueLogicalEntityName)
                             .Configure(
                                 options =>
