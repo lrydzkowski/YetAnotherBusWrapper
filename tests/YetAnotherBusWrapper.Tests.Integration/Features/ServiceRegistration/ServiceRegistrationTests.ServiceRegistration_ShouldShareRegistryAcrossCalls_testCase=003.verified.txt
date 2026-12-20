@@ -1,0 +1,14 @@
+﻿{
+  TestCaseId: 3,
+  HostedServiceRegistrations: 0,
+  EntitiesAfterRun: [],
+  SendOutcomes: [],
+  OrderDeliveries: [],
+  ReportDeliveries: [],
+  RemainingMessages: [],
+  Logs: [],
+  ThrownException: {
+    Message: Message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' can't be registered for queue 'orders-copy' because it is already registered for queue 'orders'.,
+    TypeName: InvalidOperationException
+  }
+}

@@ -1,0 +1,43 @@
+﻿{
+  TestCaseId: 2,
+  HostedServiceRegistrations: 0,
+  EntitiesAfterRun: [
+    service-registration-t002-orders
+  ],
+  SendOutcomes: [
+    {
+      Result: {
+        Status: Sent,
+        MessageIds: [
+          Guid_1
+        ]
+      },
+      ThrownException: null
+    }
+  ],
+  OrderDeliveries: [],
+  ReportDeliveries: [],
+  RemainingMessages: [
+    {
+      EntityName: service-registration-t002-orders,
+      Messages: [
+        {
+          MessageId: Guid_1,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/json,
+          Body: {"orderId":"order-001","quantity":2,"status":"New"},
+          ApplicationProperties: {}
+        }
+      ]
+    }
+  ],
+  Logs: [
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ],
+  ThrownException: null
+}
