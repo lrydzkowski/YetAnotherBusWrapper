@@ -1,0 +1,52 @@
+﻿{
+  TestCaseId: 2,
+  SentMessage: {
+    OrderId: order-002,
+    Quantity: 6,
+    Status: New
+  },
+  SendResult: {
+    Status: Sent,
+    MessageIds: [
+      Guid_1
+    ]
+  },
+  PeekedMessages: [
+    {
+      MessageId: Guid_1,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/vnd.envelope+json,
+      Body: {"payload":{"orderId":"order-002","quantity":6,"status":0}},
+      ApplicationProperties: {}
+    }
+  ],
+  Deliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: order-002,
+        Quantity: 6,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_2,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: DateTimeOffset_1,
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  RemainingMessages: [],
+  DeadLetteredMessages: [],
+  Logs: [
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ],
+  ThrownException: null
+}

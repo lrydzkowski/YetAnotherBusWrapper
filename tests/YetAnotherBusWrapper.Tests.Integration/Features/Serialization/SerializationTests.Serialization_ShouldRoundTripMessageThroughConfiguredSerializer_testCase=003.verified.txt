@@ -1,0 +1,41 @@
+﻿{
+  TestCaseId: 3,
+  SentMessage: {
+    OrderId: order-003,
+    Quantity: 8,
+    Status: Paid
+  },
+  SendResult: null,
+  PeekedMessages: [
+    {
+      MessageId: Guid_1,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":"order-003","quantity":8,"status":"Paid"},
+      ApplicationProperties: {}
+    }
+  ],
+  Deliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: null,
+        Quantity: 8,
+        Status: Paid
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_2,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: DateTimeOffset_1,
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  RemainingMessages: [],
+  DeadLetteredMessages: [],
+  Logs: [],
+  ThrownException: null
+}
