@@ -3,6 +3,7 @@ using YetAnotherBusWrapper.Clients;
 using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
+using YetAnotherBusWrapper.Serialization;
 
 namespace YetAnotherBusWrapper.Consuming;
 
@@ -34,13 +35,24 @@ internal sealed class ServiceBusProcessorFactory
             && _optionsStore.GetSubscription(subscriptionLogicalEntityName).Enabled;
     }
 
+    public IMessageSerializer? GetQueueSerializer(string logicalEntityName)
+    {
+        return _optionsStore.GetQueue(logicalEntityName).MessageSerializer;
+    }
+
+    public IMessageSerializer? GetTopicSerializer(string logicalEntityName)
+    {
+        return _optionsStore.GetTopic(logicalEntityName).MessageSerializer;
+    }
+
     public IProcessorAdapter CreateQueueProcessor(string logicalEntityName, ProcessorHandlers handlers)
     {
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
         QueueConsumerOptions consumerOptions = _optionsStore.GetQueueConsumer(logicalEntityName);
         ServiceBusClient client = _clientProvider.GetClient(
             EntityConnectionResolver.Resolve(options).Main,
-            options.ClientRetry
+            options.ClientRetry,
+            options.TransportType
         );
         string queueName = _entityNameResolver.ResolveQueueName(options);
 
@@ -68,7 +80,8 @@ internal sealed class ServiceBusProcessorFactory
         SubscriptionOptions subscriptionOptions = _optionsStore.GetSubscription(subscriptionLogicalEntityName);
         ServiceBusClient client = _clientProvider.GetClient(
             EntityConnectionResolver.Resolve(topicOptions).Main,
-            topicOptions.ClientRetry
+            topicOptions.ClientRetry,
+            topicOptions.TransportType
         );
         string topicName = _entityNameResolver.ResolveTopicName(topicOptions);
         string subscriptionName = _entityNameResolver.ResolveSubscriptionName(subscriptionOptions);

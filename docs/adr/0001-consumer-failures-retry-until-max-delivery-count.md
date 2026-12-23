@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0004
+---
+
 # Every consumer failure is retried until the max delivery count
 
 When a consumer throws, the message is abandoned and Service Bus delivers it

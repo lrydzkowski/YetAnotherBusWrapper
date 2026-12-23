@@ -13,5 +13,9 @@ internal static class TestCasesGenerator
         yield return new T07SessionEntitiesWithPeekCheck();
         yield return new T08HealthChecksWithoutBusRegistration();
         yield return new T09InstanceSuffix();
+        yield return new T10DisabledHealthStatus();
+        yield return new T11DisabledSubscriptionHealthStatus();
+        yield return new T12EnabledEntitiesIgnoreDisabledHealthStatus();
+        yield return new T13DisabledHealthStatusFromConfiguration();
     }
 }

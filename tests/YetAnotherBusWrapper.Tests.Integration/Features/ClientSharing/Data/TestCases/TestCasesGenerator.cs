@@ -12,5 +12,12 @@ internal static class TestCasesGenerator
         yield return new T06DifferentRetryOptionsWithSharedCredential();
         yield return new T07DifferentRetryOptionsWithSeparateCredentials();
         yield return new T08DifferentRetryOptionsWithSharedAdministrationCredential();
+        yield return new T09DifferentTransportTypes();
+        yield return new T10DifferentTransportTypesWithHostedServicesDisabled();
+        yield return new T11DifferentTransportTypesWithSharedCredential();
+        yield return new T12DifferentTransportTypesWithSharedAdministrationCredential();
+        yield return new T13DifferentTransportTypeOfDisabledTopic();
+        yield return new T14SameCustomTransportType();
+        yield return new T15DifferentTransportTypesWithSharedAdministrationConnectionString();
     }
 }

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using YetAnotherBusWrapper.HealthChecks;
 
 namespace YetAnotherBusWrapper.Options;
@@ -19,6 +20,8 @@ public sealed class SubscriptionOptions : IConsumerProcessingOptions
     public int MaxDeliveryCount { get; set; } = 10;
 
     public HealthCheckKind HealthCheck { get; set; } = HealthCheckKind.Existence;
+
+    public HealthStatus DisabledHealthStatus { get; set; } = HealthStatus.Degraded;
 
     public int MaxConcurrentCalls { get; set; } = 1;
 

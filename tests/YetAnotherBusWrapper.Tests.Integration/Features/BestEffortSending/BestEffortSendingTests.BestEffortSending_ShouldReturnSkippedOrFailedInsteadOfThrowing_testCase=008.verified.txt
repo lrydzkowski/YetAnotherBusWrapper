@@ -1,0 +1,39 @@
+﻿{
+  TestCaseId: 8,
+  QueueSend: {
+    Result: {
+      Status: PartiallySent,
+      MessageIds: [
+        Guid_1,
+        Guid_2
+      ],
+      OversizedMessageIndexes: [
+        1
+      ]
+    },
+    ThrownException: null
+  },
+  TopicSend: null,
+  QueuedMessageIds: [
+    Guid_1,
+    Guid_2
+  ],
+  Logs: [
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'reports'
+    },
+    {
+      Level: Error,
+      Logger: MessageSender,
+      Message: Skipped message 'Guid_3' at index 1 sent to 'reports' because it doesn't fit into an empty batch of 262144 bytes
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'reports'
+    }
+  ],
+  ThrownException: null
+}

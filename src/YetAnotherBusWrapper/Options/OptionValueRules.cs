@@ -1,4 +1,5 @@
 using Azure.Core;
+using Azure.Messaging.ServiceBus;
 
 namespace YetAnotherBusWrapper.Options;
 
@@ -96,6 +97,15 @@ internal static class OptionValueRules
         {
             yield return $"{entity} has DuplicateDetectionWindow {duplicateDetectionWindow}, which must be zero or "
                 + $"between {MinDuplicateDetectionWindow} and {MaxDuplicateDetectionWindow}.";
+        }
+    }
+
+    public static IEnumerable<string> GetTransportTypeFailures(string entity, ServiceBusTransportType transportType)
+    {
+        if (!Enum.IsDefined(transportType))
+        {
+            yield return $"{entity} has TransportType {transportType}, which must be one of: "
+                + $"{string.Join(", ", Enum.GetNames<ServiceBusTransportType>())}.";
         }
     }
 

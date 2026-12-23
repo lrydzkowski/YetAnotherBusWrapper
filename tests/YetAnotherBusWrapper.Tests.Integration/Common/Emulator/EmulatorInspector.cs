@@ -90,12 +90,8 @@ public sealed class EmulatorInspector
             queueName,
             new ServiceBusReceiverOptions { SubQueue = SubQueue.DeadLetter }
         );
-        IReadOnlyList<ServiceBusReceivedMessage> messages = await receiver.PeekMessagesAsync(
-            MaxPeekedMessages,
-            cancellationToken: cancellationToken
-        );
 
-        return messages.Select(DeadLetteredMessageDto.From).ToList();
+        return await PeekDeadLetterAsync(receiver, cancellationToken);
     }
 
     public async Task SendToQueueAsync(string queueName, ServiceBusMessage message, CancellationToken cancellationToken)
@@ -206,6 +202,21 @@ public sealed class EmulatorInspector
         return await PeekAsync(receiver, cancellationToken);
     }
 
+    public async Task<List<DeadLetteredMessageDto>> PeekSubscriptionDeadLetterAsync(
+        string topicName,
+        string subscriptionName,
+        CancellationToken cancellationToken
+    )
+    {
+        await using ServiceBusReceiver receiver = _client.CreateReceiver(
+            topicName,
+            subscriptionName,
+            new ServiceBusReceiverOptions { SubQueue = SubQueue.DeadLetter }
+        );
+
+        return await PeekDeadLetterAsync(receiver, cancellationToken);
+    }
+
     private static async Task<List<PeekedMessageDto>> PeekAsync(
         ServiceBusReceiver receiver,
         CancellationToken cancellationToken
@@ -217,5 +228,18 @@ public sealed class EmulatorInspector
         );
 
         return messages.Select(PeekedMessageDto.From).ToList();
+    }
+
+    private static async Task<List<DeadLetteredMessageDto>> PeekDeadLetterAsync(
+        ServiceBusReceiver receiver,
+        CancellationToken cancellationToken
+    )
+    {
+        IReadOnlyList<ServiceBusReceivedMessage> messages = await receiver.PeekMessagesAsync(
+            MaxPeekedMessages,
+            cancellationToken: cancellationToken
+        );
+
+        return messages.Select(DeadLetteredMessageDto.From).ToList();
     }
 }

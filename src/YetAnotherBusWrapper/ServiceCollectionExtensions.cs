@@ -36,8 +36,8 @@ public static class ServiceCollectionExtensions
         services.AddOptions();
         services.TryAddSingleton<EntityOptionsStore>();
         services.TryAddSingleton<ServiceBusClientProvider>();
-        services.TryAddSingleton<ClientRetryOptionsValidator>();
-        services.TryAddSingleton<IMessageSerializer, JsonMessageSerializer>();
+        services.TryAddSingleton<SharedClientOptionsValidator>();
+        services.TryAdd(ApplicationSerializerDescriptor.Create<JsonMessageSerializer>());
         services.TryAddSingleton<IInstanceNameProvider, EnvironmentInstanceNameProvider>();
         services.TryAddSingleton<EntityNameResolver>();
         services.TryAddSingleton<ServiceBusSenderFactory>();

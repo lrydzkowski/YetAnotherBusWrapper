@@ -27,14 +27,14 @@ internal sealed class ServiceBusSenderFactory
     {
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
 
-        return new SenderEntityState(options.Enabled, options.BestEffort);
+        return new SenderEntityState(options.Enabled, options.BestEffort, options.MessageSerializer);
     }
 
     public SenderEntityState GetTopicState(string logicalEntityName)
     {
         TopicOptions options = _optionsStore.GetTopic(logicalEntityName);
 
-        return new SenderEntityState(options.Enabled, options.BestEffort);
+        return new SenderEntityState(options.Enabled, options.BestEffort, options.MessageSerializer);
     }
 
     public ServiceBusSender CreateQueueSender(string logicalEntityName)
@@ -42,7 +42,8 @@ internal sealed class ServiceBusSenderFactory
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
         ServiceBusClient client = _clientProvider.GetClient(
             EntityConnectionResolver.Resolve(options).Main,
-            options.ClientRetry
+            options.ClientRetry,
+            options.TransportType
         );
 
         return client.CreateSender(_entityNameResolver.ResolveQueueName(options));
@@ -53,7 +54,8 @@ internal sealed class ServiceBusSenderFactory
         TopicOptions options = _optionsStore.GetTopic(logicalEntityName);
         ServiceBusClient client = _clientProvider.GetClient(
             EntityConnectionResolver.Resolve(options).Main,
-            options.ClientRetry
+            options.ClientRetry,
+            options.TransportType
         );
 
         return client.CreateSender(_entityNameResolver.ResolveTopicName(options));

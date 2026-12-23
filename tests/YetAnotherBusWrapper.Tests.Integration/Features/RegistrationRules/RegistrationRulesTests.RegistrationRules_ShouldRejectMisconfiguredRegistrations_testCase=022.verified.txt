@@ -1,0 +1,5 @@
+﻿{
+  TestCaseId: 22,
+  Registered: true,
+  ThrownException: null
+}

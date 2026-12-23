@@ -67,15 +67,18 @@ public sealed class YetAnotherBusWrapperBuilder
         return Services.AddOptions<TopicOptions>(logicalEntityName).ValidateOnStart();
     }
 
-    public OptionsBuilder<QueueConsumerOptions> AddQueueConsumer<TConsumer, TMessage>()
+    public OptionsBuilder<QueueConsumerOptions> AddQueueConsumer<TConsumer, TMessage>(
+        string? queueLogicalEntityName = null
+    )
         where TConsumer : class, IMessageConsumer<TMessage>
     {
-        string logicalEntityName = _registry.GetQueueLogicalEntityName(typeof(TMessage));
+        string logicalEntityName = _registry.GetQueueLogicalEntityName(typeof(TMessage), queueLogicalEntityName);
         _registry.AddQueueConsumer(logicalEntityName, typeof(TConsumer));
         AddConsumer<TConsumer, TMessage>(
             EntityKind.Queue,
             logicalEntityName,
             processorFactory => processorFactory.IsQueueEnabled(logicalEntityName),
+            processorFactory => processorFactory.GetQueueSerializer(logicalEntityName),
             (processorFactory, handlers) => processorFactory.CreateQueueProcessor(logicalEntityName, handlers)
         );
 
@@ -84,15 +87,19 @@ public sealed class YetAnotherBusWrapperBuilder
 
     public OptionsBuilder<SubscriptionOptions> AddTopicConsumer<TConsumer, TMessage>(
         string subscriptionLogicalName,
-        Action<CreateSubscriptionOptions>? configureCreateOptions = null
+        Action<CreateSubscriptionOptions>? configureCreateOptions = null,
+        string? topicLogicalEntityName = null
     )
         where TConsumer : class, IMessageConsumer<TMessage>
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subscriptionLogicalName);
 
-        string topicLogicalEntityName = _registry.GetTopicLogicalEntityName(typeof(TMessage));
+        string resolvedTopicLogicalEntityName = _registry.GetTopicLogicalEntityName(
+            typeof(TMessage),
+            topicLogicalEntityName
+        );
         SubscriptionRegistration registration = new(
-            topicLogicalEntityName,
+            resolvedTopicLogicalEntityName,
             subscriptionLogicalName,
             configureCreateOptions
         );
@@ -101,11 +108,12 @@ public sealed class YetAnotherBusWrapperBuilder
             EntityKind.Subscription,
             registration.LogicalEntityName,
             processorFactory => processorFactory.IsSubscriptionEnabled(
-                topicLogicalEntityName,
+                resolvedTopicLogicalEntityName,
                 registration.LogicalEntityName
             ),
+            processorFactory => processorFactory.GetTopicSerializer(resolvedTopicLogicalEntityName),
             (processorFactory, handlers) => processorFactory.CreateSubscriptionProcessor(
-                topicLogicalEntityName,
+                resolvedTopicLogicalEntityName,
                 registration.LogicalEntityName,
                 handlers
             )
@@ -126,7 +134,7 @@ public sealed class YetAnotherBusWrapperBuilder
     public YetAnotherBusWrapperBuilder UseMessageSerializer<TSerializer>()
         where TSerializer : class, IMessageSerializer
     {
-        Services.Replace(ServiceDescriptor.Singleton<IMessageSerializer, TSerializer>());
+        Services.Replace(ApplicationSerializerDescriptor.Create<TSerializer>());
 
         return this;
     }
@@ -163,8 +171,9 @@ public sealed class YetAnotherBusWrapperBuilder
         Action<ServiceBusMessage, TMessage>? configureMessage
     )
     {
-        Services.AddSingleton<IMessageSender<TMessage>>(
-            serviceProvider => new MessageSender<TMessage>(
+        Services.AddKeyedSingleton<IMessageSender<TMessage>>(
+            logicalEntityName,
+            (serviceProvider, _) => new MessageSender<TMessage>(
                 entityKind,
                 logicalEntityName,
                 () => getEntityState(serviceProvider.GetRequiredService<ServiceBusSenderFactory>()),
@@ -174,12 +183,29 @@ public sealed class YetAnotherBusWrapperBuilder
                 serviceProvider.GetRequiredService<ILogger<MessageSender<TMessage>>>()
             )
         );
+        AddUnkeyedSender<TMessage>();
+    }
+
+    private void AddUnkeyedSender<TMessage>()
+    {
+        bool unkeyedSenderIsRegistered = _registry.GetSenderKeys(typeof(TMessage)).Count > 1;
+        if (unkeyedSenderIsRegistered)
+        {
+            return;
+        }
+
+        Services.AddSingleton<IMessageSender<TMessage>>(
+            serviceProvider => serviceProvider.GetRequiredKeyedService<IMessageSender<TMessage>>(
+                _registry.GetSingleSenderKey(typeof(TMessage))
+            )
+        );
     }
 
     private void AddConsumer<TConsumer, TMessage>(
         EntityKind entityKind,
         string logicalEntityName,
         Func<ServiceBusProcessorFactory, bool> isEntityEnabled,
+        Func<ServiceBusProcessorFactory, IMessageSerializer?> getEntitySerializer,
         Func<ServiceBusProcessorFactory, ProcessorHandlers, IProcessorAdapter> createProcessor
     )
         where TConsumer : class, IMessageConsumer<TMessage>
@@ -192,7 +218,12 @@ public sealed class YetAnotherBusWrapperBuilder
                 logicalEntityName,
                 () => isEntityEnabled(serviceProvider.GetRequiredService<ServiceBusProcessorFactory>()),
                 handlers => createProcessor(serviceProvider.GetRequiredService<ServiceBusProcessorFactory>(), handlers),
-                ActivatorUtilities.CreateInstance<ReceivedMessageDispatcher<TMessage>>(serviceProvider, registration),
+                new ReceivedMessageDispatcher<TMessage>(
+                    registration,
+                    () => getEntitySerializer(serviceProvider.GetRequiredService<ServiceBusProcessorFactory>()),
+                    serviceProvider.GetRequiredService<IMessageSerializer>(),
+                    serviceProvider.GetRequiredService<ILogger<ReceivedMessageDispatcher<TMessage>>>()
+                ),
                 serviceProvider.GetRequiredService<IServiceScopeFactory>(),
                 serviceProvider.GetRequiredService<ILogger<ConsumerProcessor>>()
             )

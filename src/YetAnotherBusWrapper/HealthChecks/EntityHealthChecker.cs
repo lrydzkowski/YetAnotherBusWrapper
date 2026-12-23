@@ -66,9 +66,9 @@ internal sealed class EntityHealthChecker
         try
         {
             EntityState state = await getStateAsync();
-            if (state.IsDisabled)
+            if (state.DisabledHealthStatus is { } disabledHealthStatus)
             {
-                return HealthCheckResult.Degraded($"The {entity} is disabled.");
+                return new HealthCheckResult(disabledHealthStatus, $"The {entity} is disabled.");
             }
 
             if (!state.EntityExists)
@@ -89,7 +89,7 @@ internal sealed class EntityHealthChecker
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
         if (!options.Enabled)
         {
-            return EntityState.Disabled;
+            return EntityState.Disabled(options.DisabledHealthStatus);
         }
 
         string queueName = _entityNameResolver.ResolveQueueName(options);
@@ -97,7 +97,8 @@ internal sealed class EntityHealthChecker
         {
             ServiceBusClient client = _clientProvider.GetClient(
                 EntityConnectionResolver.Resolve(options).Main,
-                options.ClientRetry
+                options.ClientRetry,
+                options.TransportType
             );
             await PeekAsync(client.CreateReceiver(queueName), cancellationToken);
 
@@ -117,7 +118,7 @@ internal sealed class EntityHealthChecker
         TopicOptions options = _optionsStore.GetTopic(logicalEntityName);
         if (!options.Enabled)
         {
-            return EntityState.Disabled;
+            return EntityState.Disabled(options.DisabledHealthStatus);
         }
 
         string topicName = _entityNameResolver.ResolveTopicName(options);
@@ -138,7 +139,7 @@ internal sealed class EntityHealthChecker
         SubscriptionOptions options = _optionsStore.GetSubscription(registration.LogicalEntityName);
         if (!topicOptions.Enabled || !options.Enabled)
         {
-            return EntityState.Disabled;
+            return EntityState.Disabled(options.DisabledHealthStatus);
         }
 
         string topicName = _entityNameResolver.ResolveTopicName(topicOptions);
@@ -148,7 +149,8 @@ internal sealed class EntityHealthChecker
         {
             ServiceBusClient client = _clientProvider.GetClient(
                 EntityConnectionResolver.Resolve(topicOptions).Main,
-                topicOptions.ClientRetry
+                topicOptions.ClientRetry,
+                topicOptions.TransportType
             );
             await PeekAsync(client.CreateReceiver(topicName, subscriptionName), cancellationToken);
 
@@ -176,13 +178,16 @@ internal sealed class EntityHealthChecker
         }
     }
 
-    private sealed record EntityState(bool IsDisabled, string? EntityName, bool EntityExists)
+    private sealed record EntityState(HealthStatus? DisabledHealthStatus, string? EntityName, bool EntityExists)
     {
-        public static EntityState Disabled { get; } = new(true, null, false);
+        public static EntityState Disabled(HealthStatus healthStatus)
+        {
+            return new EntityState(healthStatus, null, false);
+        }
 
         public static EntityState Found(string entityName, bool exists)
         {
-            return new EntityState(false, entityName, exists);
+            return new EntityState(null, entityName, exists);
         }
     }
 }

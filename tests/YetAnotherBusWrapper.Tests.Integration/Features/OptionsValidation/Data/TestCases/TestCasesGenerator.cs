@@ -28,5 +28,8 @@ internal static class TestCasesGenerator
         yield return new T22TopicWithAdministrationConnectionStringAndCredential();
         yield return new T23DisabledTopicWithInvalidAdministrationSettings();
         yield return new T24QueueWithAdministrationCredential();
+        yield return new T25QueueWithUndefinedTransportType();
+        yield return new T26TopicWithUndefinedTransportType();
+        yield return new T27DisabledTopicWithUndefinedTransportType();
     }
 }

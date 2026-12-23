@@ -52,7 +52,7 @@ public class BatchingTests
             await host.StartAsync(cancellationToken);
             IMessageSender<ReportGenerated> sender =
                 host.Services.GetRequiredService<IMessageSender<ReportGenerated>>();
-            sendResult = await sender.SendAsync(testCase.Messages, cancellationToken: cancellationToken);
+            sendResult = await SendAsync(sender, testCase, cancellationToken);
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -84,6 +84,20 @@ public class BatchingTests
         }
 
         return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
+    private static async Task<SendResult> SendAsync(
+        IMessageSender<ReportGenerated> sender,
+        IBatchingTestCase testCase,
+        CancellationToken cancellationToken
+    )
+    {
+        if (testCase.SendAsSingleMessage)
+        {
+            return await sender.SendAsync(testCase.Messages.Single(), testCase.SendOptions, cancellationToken);
+        }
+
+        return await sender.SendAsync(testCase.Messages, testCase.SendOptions, cancellationToken);
     }
 
     private static IHost BuildHost(IBatchingTestCase testCase, TestCaseScope scope, string queueName)

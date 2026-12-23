@@ -1,3 +1,4 @@
+using Argon;
 using Azure.Messaging.ServiceBus;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Common.Emulator;
@@ -7,9 +8,13 @@ public record DeadLetteredMessageDto(
     string? CorrelationId,
     string Body,
     int DeliveryCount,
-    string? DeadLetterReason
+    string? DeadLetterReason,
+    [property: JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+    string? DeadLetterDescription
 )
 {
+    private const string MaxDeliveryCountExceededReason = "MaxDeliveryCountExceeded";
+
     public static DeadLetteredMessageDto From(ServiceBusReceivedMessage message)
     {
         return new DeadLetteredMessageDto(
@@ -17,7 +22,8 @@ public record DeadLetteredMessageDto(
             message.CorrelationId,
             message.Body.ToString(),
             message.DeliveryCount,
-            message.DeadLetterReason
+            message.DeadLetterReason,
+            message.DeadLetterReason == MaxDeliveryCountExceededReason ? null : message.DeadLetterErrorDescription
         );
     }
 }

@@ -55,18 +55,18 @@ public class RetriesAndDeadLetteringTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = scope.GetQueueName(testCase.QueueLogicalName);
+        string entityName = GetEntityName(testCase, scope);
         DeliveryRecorder<OrderPlaced> recorder = new();
 
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(testCase, scope, queueName, recorder);
+            using IHost host = BuildHost(testCase, scope, entityName, recorder);
             await host.StartAsync(cancellationToken);
             await SendMessagesAsync(host, testCase.Messages, cancellationToken);
-            await SendRawMessagesAsync(scope, queueName, testCase.RawMessages, cancellationToken);
+            await SendRawMessagesAsync(scope, entityName, testCase.RawMessages, cancellationToken);
             await recorder.WaitForDeliveriesAsync(testCase.DeliveriesToWaitFor, SettlementTimeout, cancellationToken);
-            await WaitForDeadLetteredMessagesAsync(scope, queueName, testCase, cancellationToken);
+            await WaitForDeadLetteredMessagesAsync(scope, entityName, testCase, cancellationToken);
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -74,9 +74,16 @@ public class RetriesAndDeadLetteringTests
             thrownException = ThrownException.From(exception);
         }
 
-        List<PeekedMessageDto> remainingMessages = await scope.Inspector.PeekQueueAsync(queueName, cancellationToken);
-        List<DeadLetteredMessageDto> deadLetteredMessages = await scope.Inspector.PeekQueueDeadLetterAsync(
-            queueName,
+        List<PeekedMessageDto> remainingMessages = await PeekRemainingMessagesAsync(
+            scope,
+            entityName,
+            testCase,
+            cancellationToken
+        );
+        List<DeadLetteredMessageDto> deadLetteredMessages = await PeekDeadLetteredMessagesAsync(
+            scope,
+            entityName,
+            testCase,
             cancellationToken
         );
 
@@ -94,10 +101,17 @@ public class RetriesAndDeadLetteringTests
         );
     }
 
+    private static string GetEntityName(IRetriesAndDeadLetteringTestCase testCase, TestCaseScope scope)
+    {
+        return testCase.EntityKind == ConsumerEntityKind.Queue
+            ? scope.GetQueueName(testCase.EntityLogicalName)
+            : scope.GetTopicName(testCase.EntityLogicalName);
+    }
+
     private static IHost BuildHost(
         IRetriesAndDeadLetteringTestCase testCase,
         TestCaseScope scope,
-        string queueName,
+        string entityName,
         DeliveryRecorder<OrderPlaced> recorder
     )
     {
@@ -110,26 +124,97 @@ public class RetriesAndDeadLetteringTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<OrderPlaced>(
-                                testCase.QueueLogicalName,
-                                configureMessage: testCase.ConfigureMessage
-                            )
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.QueueName = queueName;
-                                    options.MaxDeliveryCount = testCase.MaxDeliveryCount;
-                                    testCase.ConfigureQueue(options);
-                                }
-                            );
-                        builder.AddQueueConsumer<FailingConsumer, OrderPlaced>()
-                            .Configure(options => options.SessionsEnabled = testCase.SessionsEnabled);
+                        AddEntityAndConsumer(builder, testCase, scope, entityName);
+                        testCase.ConfigureBus(builder);
                     }
                 );
             }
         );
+    }
+
+    private static void AddEntityAndConsumer(
+        YetAnotherBusWrapperBuilder builder,
+        IRetriesAndDeadLetteringTestCase testCase,
+        TestCaseScope scope,
+        string entityName
+    )
+    {
+        if (testCase.EntityKind == ConsumerEntityKind.Queue)
+        {
+            AddQueueAndConsumer(builder, testCase, scope, entityName);
+
+            return;
+        }
+
+        AddTopicAndConsumer(builder, testCase, scope, entityName);
+    }
+
+    private static void AddQueueAndConsumer(
+        YetAnotherBusWrapperBuilder builder,
+        IRetriesAndDeadLetteringTestCase testCase,
+        TestCaseScope scope,
+        string queueName
+    )
+    {
+        builder.AddQueue<OrderPlaced>(
+                testCase.EntityLogicalName,
+                options => options.LockDuration = testCase.LockDuration ?? options.LockDuration,
+                testCase.ConfigureMessage
+            )
+            .Configure(
+                options =>
+                {
+                    options.ConnectionString = scope.ConnectionString;
+                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
+                    options.QueueName = queueName;
+                    options.MaxDeliveryCount = testCase.MaxDeliveryCount;
+                    testCase.ConfigureQueue(options);
+                }
+            );
+        builder.AddQueueConsumer<FailingConsumer, OrderPlaced>()
+            .Configure(
+                options =>
+                {
+                    options.SessionsEnabled = testCase.SessionsEnabled;
+                    options.MaxAutoLockRenewalDuration =
+                        testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
+                }
+            );
+    }
+
+    private static void AddTopicAndConsumer(
+        YetAnotherBusWrapperBuilder builder,
+        IRetriesAndDeadLetteringTestCase testCase,
+        TestCaseScope scope,
+        string topicName
+    )
+    {
+        string subscriptionName = GetSubscriptionName(testCase);
+        builder.AddTopic<OrderPlaced>(testCase.EntityLogicalName, configureMessage: testCase.ConfigureMessage)
+            .Configure(
+                options =>
+                {
+                    options.ConnectionString = scope.ConnectionString;
+                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
+                    options.TopicName = topicName;
+                    testCase.ConfigureTopic(options);
+                }
+            );
+        builder.AddTopicConsumer<FailingConsumer, OrderPlaced>(
+                subscriptionName,
+                options => options.LockDuration = testCase.LockDuration ?? options.LockDuration
+            )
+            .Configure(
+                options =>
+                {
+                    options.SubscriptionName = subscriptionName;
+                    options.MaxDeliveryCount = testCase.MaxDeliveryCount;
+                    options.SessionsEnabled = testCase.SessionsEnabled;
+                    options.MaxAutoLockRenewalDuration =
+                        testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
+                    testCase.ConfigureSubscription(options);
+                }
+            );
     }
 
     private static async Task SendMessagesAsync(
@@ -165,7 +250,7 @@ public class RetriesAndDeadLetteringTests
 
     private static async Task WaitForDeadLetteredMessagesAsync(
         TestCaseScope scope,
-        string queueName,
+        string entityName,
         IRetriesAndDeadLetteringTestCase testCase,
         CancellationToken cancellationToken
     )
@@ -173,8 +258,10 @@ public class RetriesAndDeadLetteringTests
         using CancellationTokenSource timeoutSource = new(SettlementTimeout);
         while (!timeoutSource.IsCancellationRequested)
         {
-            List<DeadLetteredMessageDto> deadLetteredMessages = await scope.Inspector.PeekQueueDeadLetterAsync(
-                queueName,
+            List<DeadLetteredMessageDto> deadLetteredMessages = await PeekDeadLetteredMessagesAsync(
+                scope,
+                entityName,
+                testCase,
                 cancellationToken
             );
             if (deadLetteredMessages.Count >= testCase.DeadLetteredMessagesToWaitFor)
@@ -184,6 +271,52 @@ public class RetriesAndDeadLetteringTests
 
             await Task.Delay(PollInterval, cancellationToken);
         }
+    }
+
+    private static async Task<List<PeekedMessageDto>> PeekRemainingMessagesAsync(
+        TestCaseScope scope,
+        string entityName,
+        IRetriesAndDeadLetteringTestCase testCase,
+        CancellationToken cancellationToken
+    )
+    {
+        if (testCase.EntityKind == ConsumerEntityKind.Queue)
+        {
+            return await scope.Inspector.PeekQueueAsync(entityName, cancellationToken);
+        }
+
+        return await scope.Inspector.PeekSubscriptionAsync(
+            entityName,
+            GetSubscriptionName(testCase),
+            cancellationToken
+        );
+    }
+
+    private static async Task<List<DeadLetteredMessageDto>> PeekDeadLetteredMessagesAsync(
+        TestCaseScope scope,
+        string entityName,
+        IRetriesAndDeadLetteringTestCase testCase,
+        CancellationToken cancellationToken
+    )
+    {
+        if (testCase.EntityKind == ConsumerEntityKind.Queue)
+        {
+            return await scope.Inspector.PeekQueueDeadLetterAsync(entityName, cancellationToken);
+        }
+
+        return await scope.Inspector.PeekSubscriptionDeadLetterAsync(
+            entityName,
+            GetSubscriptionName(testCase),
+            cancellationToken
+        );
+    }
+
+    private static string GetSubscriptionName(IRetriesAndDeadLetteringTestCase testCase)
+    {
+        return testCase.SubscriptionName
+            ?? throw new InvalidOperationException(
+                $"Test case {testCase.TestCaseId} consumes a subscription but has no subscription name."
+            );
     }
 }
 

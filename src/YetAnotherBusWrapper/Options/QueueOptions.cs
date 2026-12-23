@@ -1,5 +1,8 @@
 using Azure.Core;
+using Azure.Messaging.ServiceBus;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using YetAnotherBusWrapper.HealthChecks;
+using YetAnotherBusWrapper.Serialization;
 
 namespace YetAnotherBusWrapper.Options;
 
@@ -34,6 +37,12 @@ public sealed class QueueOptions
     public bool BestEffort { get; set; }
 
     public HealthCheckKind HealthCheck { get; set; } = HealthCheckKind.Existence;
+
+    public HealthStatus DisabledHealthStatus { get; set; } = HealthStatus.Degraded;
+
+    public IMessageSerializer? MessageSerializer { get; set; }
+
+    public ServiceBusTransportType TransportType { get; set; } = ServiceBusTransportType.AmqpTcp;
 
     public ClientRetryOptions ClientRetry { get; set; } = new();
 }

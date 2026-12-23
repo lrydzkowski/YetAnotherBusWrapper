@@ -194,8 +194,8 @@ named `yetanotherbuswrapper-<kind>-<logical entity name>`.
 
 ### Client sharing
 
-All queues and topics use the same connection string and `ClientRetry`
-options, so they share one `ServiceBusClient`.
+All queues and topics use the same connection string, `ClientRetry`
+options, and `TransportType`, so they share one `ServiceBusClient`.
 
 ## Errors that stop the application
 
@@ -212,3 +212,5 @@ contain them. To see one, add it to `ServiceBusServiceCollectionExtensions.cs`:
 - Two enabled queues or topics that use the same connection string or the
   same administration connection string with different `ClientRetry`
   options.
+- Two enabled queues or topics that use the same connection string with
+  different `TransportType` values.

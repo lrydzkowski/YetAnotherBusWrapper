@@ -7,5 +7,8 @@ internal static class TestCasesGenerator
         yield return new T01RegistrationsSplitAcrossCalls();
         yield return new T02DisableHostedServicesInSecondCall();
         yield return new T03SameMessageTypeInBothCalls();
+        yield return new T04SameQueueInBothCalls();
+        yield return new T05TopicWithNameOfQueueInSecondCall();
+        yield return new T06AmbiguousConsumerInSecondCall();
     }
 }

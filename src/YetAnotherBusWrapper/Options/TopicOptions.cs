@@ -1,4 +1,7 @@
 using Azure.Core;
+using Azure.Messaging.ServiceBus;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using YetAnotherBusWrapper.Serialization;
 
 namespace YetAnotherBusWrapper.Options;
 
@@ -29,6 +32,12 @@ public sealed class TopicOptions
     public TimeSpan DuplicateDetectionWindow { get; set; }
 
     public bool BestEffort { get; set; }
+
+    public HealthStatus DisabledHealthStatus { get; set; } = HealthStatus.Degraded;
+
+    public IMessageSerializer? MessageSerializer { get; set; }
+
+    public ServiceBusTransportType TransportType { get; set; } = ServiceBusTransportType.AmqpTcp;
 
     public ClientRetryOptions ClientRetry { get; set; } = new();
 }

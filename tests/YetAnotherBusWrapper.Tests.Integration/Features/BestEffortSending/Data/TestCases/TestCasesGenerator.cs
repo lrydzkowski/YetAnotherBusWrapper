@@ -11,5 +11,7 @@ internal static class TestCasesGenerator
         yield return new T05OversizedMessageAfterFirstBatch();
         yield return new T06CancelledSendToBestEffortQueue();
         yield return new T07MissingTopic();
+        yield return new T08SkipOversizedMessage();
+        yield return new T09FailedSendAfterSkippedMessage();
     }
 }

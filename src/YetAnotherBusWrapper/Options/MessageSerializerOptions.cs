@@ -1,13 +1,9 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using YetAnotherBusWrapper.Serialization;
 
 namespace YetAnotherBusWrapper.Options;
 
 public sealed class MessageSerializerOptions
 {
-    public JsonSerializerOptions JsonSerializerOptions { get; } = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Converters = { new JsonStringEnumConverter() }
-    };
+    public JsonSerializerOptions JsonSerializerOptions { get; } = JsonMessageSerializer.CreateDefaultOptions();
 }

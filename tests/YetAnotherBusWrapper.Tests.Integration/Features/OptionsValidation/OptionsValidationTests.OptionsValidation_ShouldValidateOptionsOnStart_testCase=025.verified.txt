@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 25,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Queue 'orders' has TransportType 99, which must be one of: AmqpTcp, AmqpWebSockets.,
+    TypeName: OptionsValidationException
+  }
+}

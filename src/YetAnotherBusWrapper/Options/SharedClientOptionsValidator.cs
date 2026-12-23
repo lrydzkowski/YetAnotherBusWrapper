@@ -1,15 +1,16 @@
+using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Registration;
 
 namespace YetAnotherBusWrapper.Options;
 
-internal sealed class ClientRetryOptionsValidator
+internal sealed class SharedClientOptionsValidator
 {
     private readonly EntityOptionsStore _optionsStore;
     private readonly YetAnotherBusWrapperRegistry _registry;
 
-    public ClientRetryOptionsValidator(
+    public SharedClientOptionsValidator(
         YetAnotherBusWrapperRegistry registry,
         EntityOptionsStore optionsStore
     )
@@ -18,7 +19,7 @@ internal sealed class ClientRetryOptionsValidator
         _optionsStore = optionsStore;
     }
 
-    public void EnsureConsistentRetryOptions()
+    public void EnsureConsistentClientOptions()
     {
         Dictionary<ServiceBusConnection, ClientUsage> firstUsages = [];
         Dictionary<ServiceBusConnection, ClientUsage> firstAdministrationUsages = [];
@@ -26,11 +27,10 @@ internal sealed class ClientRetryOptionsValidator
         {
             if (!firstUsages.TryAdd(usage.Connections.Main, usage))
             {
-                EnsureSameRetryOptions(
-                    firstUsages[usage.Connections.Main],
-                    usage,
-                    DescribeSharedClientRule(usage.Connections.Main)
-                );
+                ClientUsage firstUsage = firstUsages[usage.Connections.Main];
+                string sharedClientRule = DescribeSharedClientRule(usage.Connections.Main);
+                EnsureSameRetryOptions(firstUsage, usage, sharedClientRule);
+                EnsureSameTransportType(firstUsage, usage, sharedClientRule);
             }
 
             if (!firstAdministrationUsages.TryAdd(usage.Connections.Administration, usage))
@@ -58,7 +58,8 @@ internal sealed class ClientRetryOptionsValidator
                 EntityKind.Queue,
                 registration.LogicalEntityName,
                 EntityConnectionResolver.Resolve(options),
-                options.ClientRetry
+                options.ClientRetry,
+                options.TransportType
             );
         }
 
@@ -74,7 +75,8 @@ internal sealed class ClientRetryOptionsValidator
                 EntityKind.Topic,
                 registration.LogicalEntityName,
                 EntityConnectionResolver.Resolve(options),
-                options.ClientRetry
+                options.ClientRetry,
+                options.TransportType
             );
         }
     }
@@ -104,19 +106,39 @@ internal sealed class ClientRetryOptionsValidator
         );
     }
 
-    private sealed record ClientUsage(string Entity, EntityConnections Connections, RetrySettings RetrySettings)
+    private static void EnsureSameTransportType(ClientUsage first, ClientUsage other, string sharedClientRule)
+    {
+        if (first.TransportType == other.TransportType)
+        {
+            return;
+        }
+
+        throw new InvalidOperationException(
+            $"Transport types differ between {first.Entity} and {other.Entity}, {sharedClientRule}, so their "
+            + "transport types must match."
+        );
+    }
+
+    private sealed record ClientUsage(
+        string Entity,
+        EntityConnections Connections,
+        RetrySettings RetrySettings,
+        ServiceBusTransportType TransportType
+    )
     {
         public static ClientUsage From(
             EntityKind kind,
             string logicalEntityName,
             EntityConnections connections,
-            ClientRetryOptions retryOptions
+            ClientRetryOptions retryOptions,
+            ServiceBusTransportType transportType
         )
         {
             return new ClientUsage(
                 $"{kind.ToLogName()} '{logicalEntityName}'",
                 connections,
-                new RetrySettings(retryOptions.MaxRetries, retryOptions.TryTimeout, retryOptions.MaxDelay)
+                new RetrySettings(retryOptions.MaxRetries, retryOptions.TryTimeout, retryOptions.MaxDelay),
+                transportType
             );
         }
     }

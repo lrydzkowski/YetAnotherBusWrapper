@@ -41,8 +41,8 @@ All packages target `net10.0`.
 
 - `YetAnotherBusWrapper.Abstractions`: the types application core code depends
   on: `IMessageSender<TMessage>`, `IMessageConsumer<TMessage>`,
-  `MessageContext`, `SendOptions`, `SendResult`, and `SendStatus`. It has no
-  Azure SDK reference.
+  `MessageContext`, `DeadLetterException`, `SendOptions`, `SendResult`, and
+  `SendStatus`. It has no Azure SDK reference.
 - `YetAnotherBusWrapper`: registration, clients, senders, provisioning, hosted
   consumers, serialization, entity names, and health checks. It references
   `YetAnotherBusWrapper.Abstractions`.
@@ -161,7 +161,8 @@ options. The entity name in the namespace comes from `QueueName`.
 
 `AddQueueConsumer<TConsumer, TMessage>()` registers a consumer for the queue
 of `TMessage`. The queue must be registered first. A queue has at most one
-consumer.
+consumer. When `TMessage` has several queues, pass `queueLogicalEntityName`
+to choose one.
 
 ### Topics and subscriptions
 
@@ -185,8 +186,42 @@ builder.Services.AddYetAnotherBusWrapper(bus =>
 });
 ```
 
+When `TMessage` has several topics, pass `topicLogicalEntityName` to choose
+one.
+
 A subscription has no connection string of its own. It uses the
 connection of its topic.
+
+### Several entities per message type
+
+A message type can be registered for any number of queues and topics. Each
+queue or topic carries one message type. A consumer registration names its
+entity when the message type has several entities of that kind. One consumer
+class can be registered for several entities:
+
+```csharp
+builder.Services.AddYetAnotherBusWrapper(bus =>
+{
+    bus.AddTopic<PriceChanged>("prices-eu")
+        .Bind(serviceBus.GetSection("PricesEu"));
+    bus.AddTopic<PriceChanged>("prices-us")
+        .Bind(serviceBus.GetSection("PricesUs"));
+    bus.AddTopicConsumer<PriceCacheConsumer, PriceChanged>(
+            "cache",
+            topicLogicalEntityName: "prices-eu"
+        )
+        .Bind(serviceBus.GetSection("PricesEu:Cache"));
+    bus.AddTopicConsumer<PriceCacheConsumer, PriceChanged>(
+            "cache",
+            topicLogicalEntityName: "prices-us"
+        )
+        .Bind(serviceBus.GetSection("PricesUs:Cache"));
+});
+```
+
+Each topic has its own options, so the topics can be in different namespaces.
+To send to one of the entities, resolve its sender by key, as described in
+[Keyed senders](#keyed-senders).
 
 ### Options
 
@@ -262,6 +297,9 @@ allowed range:
   `Timeout.InfiniteTimeSpan`.
 - `SessionIdleTimeout`: unset, or greater than zero.
 
+`TransportType` is validated too. A value that `ServiceBusTransportType`
+doesn't define fails startup.
+
 When more than one registration fails validation, startup throws an
 `AggregateException` that holds one `OptionsValidationException` for each
 of them.
@@ -294,12 +332,26 @@ of them.
   off). Applied when the library creates the queue.
 - `BestEffort` (default `false`).
 - `HealthCheck`: `Existence` (default) or `Peek`.
+- `DisabledHealthStatus`: the `HealthStatus` that the health check reports while
+  the queue is disabled, either `Healthy`, `Degraded` (default), or `Unhealthy`.
+  It can be bound from configuration by name. See
+  [Disabled entities](#disabled-entities).
+- `MessageSerializer`: optional. The `IMessageSerializer` instance that the
+  sender and consumers of this entity use instead of the application-wide one.
+  It can't be bound from configuration. Set it in code, as described in
+  [Serialization](#serialization).
+- `TransportType`: the Azure SDK enum `ServiceBusTransportType`, either
+  `AmqpTcp` (default) or `AmqpWebSockets`. Use `AmqpWebSockets` when outbound
+  port 5671 is blocked. It connects over port 443. It can be bound from
+  configuration by name. Entities that share a client need the same value, as
+  described in [Clients and lifecycle](#clients-and-lifecycle).
 - `ClientRetry`: `MaxRetries` (default `2`), `TryTimeout` (default 10
   seconds), and `MaxDelay` (default 2 seconds).
 
 `TopicOptions` has the same options as `QueueOptions`, with `TopicName`
 instead of `QueueName`, and without `MaxDeliveryCount` and `HealthCheck`.
-A topic health check always checks existence.
+A topic health check always checks existence. Subscriptions use the
+`TransportType` and `MessageSerializer` of their topic.
 
 `SubscriptionOptions`:
 
@@ -310,6 +362,11 @@ A topic health check always checks existence.
 - `MaxDeliveryCount` (default `10`). Applied when the library creates the
   subscription.
 - `HealthCheck`: `Existence` (default) or `Peek`.
+- `DisabledHealthStatus`: the `HealthStatus` that the health check reports while
+  the subscription is disabled, either `Healthy`, `Degraded` (default), or
+  `Unhealthy`. It can be bound from configuration by name. A subscription
+  disabled through its topic uses its own value. See
+  [Disabled entities](#disabled-entities).
 - The consumer processing options listed in
   [Processing options](#processing-options).
 
@@ -318,18 +375,29 @@ processing options for a queue consumer.
 
 ### Registration rules
 
-A message type belongs to exactly one queue or topic. These registrations
-throw `InvalidOperationException` immediately, inside the
+A message type can have several queues and topics, and each queue or topic
+carries one message type. These registrations throw
+`InvalidOperationException` immediately, inside the
 `AddYetAnotherBusWrapper` callback:
 
-- A second queue or topic for a message type that is already registered.
 - A second queue with the logical entity name of a registered queue, or a
   second topic with the logical entity name of a registered topic.
-- A queue consumer for a message type without a queue, or with a topic.
-- A topic consumer for a message type without a topic, or with a queue.
+- A queue and a topic with the same message type and the same logical entity
+  name, because the name is the key of the sender. With different message
+  types they can share a name.
+- A queue consumer for a message type without a queue, or a topic consumer for
+  a message type without a topic.
+- A queue consumer without `queueLogicalEntityName` for a message type with
+  several queues, or a topic consumer without `topicLogicalEntityName` for a
+  message type with several topics.
+- A consumer that names a queue or topic that isn't registered or belongs to
+  another message type.
 - A second queue consumer for a queue that already has one.
 - The same subscription name passed to `AddTopicConsumer` twice for one
   topic.
+
+The rules also apply across several `AddYetAnotherBusWrapper` calls. A consumer
+registration only sees the entities registered before it.
 
 ### Serialization
 
@@ -350,6 +418,38 @@ builder.Services.AddYetAnotherBusWrapper(bus =>
 To use another format, implement `IMessageSerializer` and register it with
 `bus.UseMessageSerializer<TSerializer>()`. The serializer is
 registered as a singleton.
+
+These settings apply to the whole application. To give one queue or topic its
+own serializer, set `MessageSerializer` in its options. This queue writes enums
+as integers while the other entities write strings:
+
+```csharp
+JsonSerializerOptions integerEnumOptions =
+    JsonMessageSerializer.CreateDefaultOptions();
+integerEnumOptions.Converters.Clear();
+
+builder.Services.AddYetAnotherBusWrapper(bus =>
+{
+    bus.AddQueue<OrderPlaced>("orders")
+        .Bind(serviceBus.GetSection("Orders"))
+        .Configure(options =>
+            options.MessageSerializer = new JsonMessageSerializer(
+                integerEnumOptions
+            )
+        );
+});
+```
+
+`JsonMessageSerializer.CreateDefaultOptions()` returns a new
+`JsonSerializerOptions` with the library defaults on each call. The default
+options have one converter, which writes enums as strings.
+
+The sender, the queue consumer, and the consumers of a topic's subscriptions
+use the serializer of their queue or topic. An entity's own serializer ignores
+`ConfigureJsonSerializerOptions` and `UseMessageSerializer`, so a package can
+keep its message format whatever the host configures. One instance handles
+concurrent messages, so a custom serializer must be thread-safe. The library
+doesn't dispose it.
 
 ## Authentication
 
@@ -491,10 +591,62 @@ public sealed class OrderService
 }
 ```
 
-`SendResult` holds a `Status` (`Sent`, `Skipped`, or `Failed`) and the IDs
-of the messages that were sent. A normal sender only returns `Sent`.
-`Skipped` and `Failed` come from [best-effort
-senders](#best-effort-senders).
+`SendResult` holds a `Status`, the IDs of the messages that were sent, and
+the positions of [skipped oversized messages](#oversized-messages). By
+default, a normal sender only returns `Sent`. The statuses are:
+
+- `Sent`: every message was sent.
+- `PartiallySent`: some messages were sent and some were too large. It is
+  returned only when `SkipOversizedMessages` is on.
+- `Skipped`: no message was sent, because every message was too large and
+  `SkipOversizedMessages` is on, or because the entity of a [best-effort
+  sender](#best-effort-senders) is disabled.
+- `Failed`: a best-effort send failed. Some messages may already be sent.
+
+### Keyed senders
+
+Every sender is also registered as a keyed service. The key is the logical
+entity name of its queue or topic. Use the key when a message type has
+[several entities](#several-entities-per-message-type):
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using YetAnotherBusWrapper.Abstractions;
+
+public sealed class PriceUpdateService
+{
+    private readonly IMessageSender<PriceChanged> _euSender;
+    private readonly IMessageSender<PriceChanged> _usSender;
+
+    public PriceUpdateService(
+        [FromKeyedServices("prices-eu")] IMessageSender<PriceChanged> euSender,
+        [FromKeyedServices("prices-us")] IMessageSender<PriceChanged> usSender
+    )
+    {
+        _euSender = euSender;
+        _usSender = usSender;
+    }
+
+    public async Task PublishAsync(
+        PriceChanged message,
+        CancellationToken cancellationToken
+    )
+    {
+        await _euSender.SendAsync(message, cancellationToken: cancellationToken);
+        await _usSender.SendAsync(message, cancellationToken: cancellationToken);
+    }
+}
+```
+
+`GetRequiredKeyedService<IMessageSender<PriceChanged>>("prices-eu")` resolves
+the same sender from a service provider.
+
+While a message type has one queue or topic, `IMessageSender<TMessage>`
+without a key is the same instance as the keyed sender. When it has several,
+resolving the sender without a key throws `InvalidOperationException` with the
+message type and the available keys. The error appears when the sender is
+resolved, not when the host starts, so adding a second entity breaks code that
+injects the sender without a key.
 
 ### Collections
 
@@ -503,10 +655,44 @@ call. Messages are added to a batch until it is full. The batch is sent,
 and the remaining messages continue in a new batch. A message that doesn't
 fit into an empty batch throws `InvalidOperationException` with the
 message's position in the collection. A best-effort sender returns
-`Failed` instead.
+`Failed` instead. To send the rest, [skip oversized
+messages](#oversized-messages).
 
 A send split into several batches is not atomic. If a later batch fails,
 the batches sent before it stay sent.
+
+### Oversized messages
+
+Set `SendOptions.SkipOversizedMessages` to skip messages that don't fit into
+an empty batch and send the rest in their original order. The default is
+`false`:
+
+```csharp
+SendResult result = await _sender.SendAsync(
+    messages,
+    new SendOptions { SkipOversizedMessages = true },
+    cancellationToken
+);
+foreach (int index in result.OversizedMessageIndexes)
+{
+    await _rejectedReports.SaveAsync(messages[index], cancellationToken);
+}
+```
+
+`OversizedMessageIndexes` holds the zero-based positions of the skipped
+messages in the collection. `MessageIds` holds only the IDs of the sent
+messages, so its positions don't match the collection when a message is
+skipped. Each skipped message is logged as `Error` with its message ID,
+index, and logical entity name.
+
+The status is `PartiallySent` when some messages were skipped and `Skipped`
+when all of them were. If a best-effort send fails for another reason, the
+status is `Failed`, and `OversizedMessageIndexes` holds the positions found
+before the failure. A normal sender throws, so the skipped positions are only
+in the log.
+
+The option also works when you send a single message. An oversized message
+then returns `Skipped` with an empty `MessageIds`.
 
 ### Scheduled enqueue
 
@@ -570,8 +756,10 @@ Consumers are registered as scoped services. Each message is handled in
 its own dependency injection scope, so scoped services such as database
 contexts are not shared between messages. When `ConsumeAsync` returns
 normally, the message is completed and removed from the entity. When it
-throws, the message is retried, as described in [Retries and the
-dead-letter queue](#retries-and-the-dead-letter-queue).
+throws, the message is retried, unless the exception is a
+`DeadLetterException`, which moves the message to the dead-letter queue at
+once. See
+[Retries and the dead-letter queue](#retries-and-the-dead-letter-queue).
 
 ### Processing options
 
@@ -627,20 +815,56 @@ name.
 
 ## Retries and the dead-letter queue
 
-There is one failure rule:
+A failed message is retried, unless the consumer or serializer throws
+`DeadLetterException`. For every other exception:
 
-1. When a consumer throws, the library logs the exception, and the message
-   goes back to the entity without being completed.
+1. When a consumer or serializer throws, the library logs the exception, and
+   the message goes back to the entity without being completed.
 2. Service Bus delivers the message again, and `MessageContext.DeliveryCount`
    increases by one.
 3. When the delivery count reaches the entity's max delivery count, Service
    Bus moves the message to the dead-letter queue with the reason
    `MaxDeliveryCountExceeded`.
 
-A message that can't be deserialized follows the same rule. The library
-has no other failure handling: no exception hooks, failure classification,
-or explicit dead-lettering. To give up on a message sooner, lower the max
-delivery count. To recover from a longer outage, raise it.
+To give up on a message at once, throw `DeadLetterException` from
+`YetAnotherBusWrapper.Abstractions` with a reason and an optional
+description:
+
+```csharp
+public async Task ConsumeAsync(
+    OrderPlaced message,
+    MessageContext context,
+    CancellationToken cancellationToken
+)
+{
+    if (message.Quantity <= 0)
+    {
+        throw new DeadLetterException(
+            "InvalidOrder",
+            "The quantity must be greater than zero."
+        );
+    }
+
+    await _orderService.PlaceAsync(message, cancellationToken);
+}
+```
+
+The library logs the exception and moves the message to the dead-letter
+queue with that reason and description, even when the processor is
+stopping. These rules apply:
+
+- The reason and description are cut to 4,096 characters each.
+- Only a directly thrown `DeadLetterException` counts. When it is the inner
+  exception of another exception, the message is retried.
+- The library doesn't copy other exception text to the message. Don't put
+  sensitive data in the reason or description.
+- If dead-lettering fails, for example because the message lock was lost, the
+  library logs the error and Service Bus delivers the message again.
+
+The built-in JSON serializer throws `DeadLetterException` with the reason
+`DeserializationFailed` when a body is empty, null, or malformed, so these
+messages are not retried. When a custom `IMessageSerializer` throws, the
+message is retried, unless it throws `DeadLetterException`.
 
 The max delivery count decides how many times a failing message is
 retried, so choose it for each entity. `MaxDeliveryCount` on queue and
@@ -755,10 +979,23 @@ an entity doesn't exist. A disabled entity:
 - is not provisioned or deleted,
 - has no consumer running,
 - skips options validation, so its connection string can be empty,
-- reports `Degraded` from its health check.
+- reports `DisabledHealthStatus` from its health check, `Degraded` by default.
 
 A subscription counts as disabled when its topic is disabled, so setting
 `Enabled` to `false` on a topic also disables all of its subscriptions.
+
+Set `DisabledHealthStatus` to `Healthy` when an entity is disabled on purpose
+and must not degrade the overall health status:
+
+```json
+{
+  "Enabled": false,
+  "DisabledHealthStatus": "Healthy"
+}
+```
+
+Each subscription uses its own `DisabledHealthStatus`, also when it is disabled
+through its topic. The option has no effect on enabled entities.
 
 Sending to a disabled entity throws `InvalidOperationException` that names
 the logical entity name, unless the sender is best-effort.
@@ -806,6 +1043,15 @@ startup fails with a message that names both logical entity names. With
 hosted services turned off, the same error is thrown when the first client
 is created.
 
+`TransportType` sets how the `ServiceBusClient` connects for sending,
+receiving, and `Peek` health checks. Enabled queues and topics that share a
+`ServiceBusClient` must have the same value. Otherwise startup fails with a
+message that names both logical entity names, or, with hosted services
+turned off, the error is thrown when the first client is created. The
+administration client always uses HTTP, so entities that share only an
+administration client can have different values. The Service Bus emulator
+doesn't support `AmqpWebSockets`.
+
 The library adds one hosted service. It provisions entities and starts
 consumers when the host starts, and stops consumers and deletes entities
 when the host stops. Starting and stopping more than once is safe.
@@ -844,7 +1090,8 @@ example `yetanotherbuswrapper-queue-orders` and
   using the administration client. It needs manage rights.
 - `HealthCheckKind.Peek` peeks one message from a queue or subscription.
   It works with listen rights.
-- A disabled entity reports `Degraded`.
+- A disabled entity reports its `DisabledHealthStatus`, which is `Degraded` by
+  default, with a description that says it is disabled.
 - A missing entity reports `Unhealthy` with a description that names the
   entity.
 - A check that throws reports `Unhealthy` with the exception message.

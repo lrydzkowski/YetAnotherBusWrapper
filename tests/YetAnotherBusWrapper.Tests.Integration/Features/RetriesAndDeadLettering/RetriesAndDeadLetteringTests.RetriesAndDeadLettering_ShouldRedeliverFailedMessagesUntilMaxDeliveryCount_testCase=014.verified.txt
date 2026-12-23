@@ -1,0 +1,51 @@
+﻿{
+  TestCaseId: 14,
+  MaxDeliveryCount: 2,
+  FailurePlan: {
+    FailingDeliveryCount: 0
+  },
+  SentMessages: [],
+  SentRawMessages: [
+    {
+      MessageId: raw-001,
+      Body: 
+    }
+  ],
+  Deliveries: [],
+  RemainingMessages: [],
+  DeadLetteredMessages: [
+    {
+      MessageId: raw-001,
+      CorrelationId: null,
+      Body: ,
+      DeliveryCount: 0,
+      DeadLetterReason: DeserializationFailed,
+      DeadLetterDescription: The message body is not valid JSON for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced'.
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'retries-t014-orders'),
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Error,
+      Logger: ReceivedMessageDispatcher,
+      Message: Failed to deserialize message 'raw-001' from 'orders' as 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced',
+      ExceptionType: DeadLetterException,
+      Scopes: [
+        {
+          CorrelationId: Guid_1,
+          DeliveryCount: 1,
+          LogicalEntityName: orders,
+          MessageId: raw-001,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    }
+  ],
+  ThrownException: null
+}

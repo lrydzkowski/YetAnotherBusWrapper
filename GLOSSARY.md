@@ -45,13 +45,13 @@ _Avoid_: infrastructure management, entity creation
 ### Messages
 
 **Message type**:
-The .NET type of a message body. Each message type belongs to exactly one
-queue or topic.
+The .NET type of a message body. A message type can belong to several queues
+and topics, and each queue or topic carries one message type.
 _Avoid_: payload type, data type, TData
 
 **Sender**:
 The component that serializes messages of one message type and sends
-them to their queue or topic.
+them to one queue or topic.
 _Avoid_: publisher, producer
 
 **Best-effort sender**:
@@ -73,10 +73,15 @@ _Avoid_: operation ID, trace ID
 
 **Retry**:
 A further delivery of a message after its consumer failed, repeated until the
-entity's max delivery count is reached.
+entity's max delivery count is reached or the message is dead-lettered.
 _Avoid_: abandon, requeue
 
 **Dead-letter queue**:
-The subqueue of a queue or subscription that holds messages whose consumer
-failed on every allowed delivery.
+The subqueue of a queue or subscription that holds messages that were
+dead-lettered or whose consumer failed on every allowed delivery.
 _Avoid_: poison queue, error queue
+
+**Dead-lettering**:
+Giving up on a message at once by moving it to the dead-letter queue, without
+further retries.
+_Avoid_: rejecting, discarding

@@ -6,4 +6,4 @@ internal sealed record TopicRegistration(
     Type MessageType,
     string LogicalEntityName,
     Action<CreateTopicOptions>? ConfigureCreateOptions
-);
+) : IEntityRegistration;

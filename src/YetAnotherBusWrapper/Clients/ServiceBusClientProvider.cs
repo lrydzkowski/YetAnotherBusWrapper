@@ -17,11 +17,11 @@ internal sealed class ServiceBusClientProvider : IDisposable, IAsyncDisposable
 
     private readonly ConcurrentDictionary<ServiceBusConnection, Lazy<ServiceBusClient>> _clients = new();
 
-    private readonly ClientRetryOptionsValidator _retryOptionsValidator;
+    private readonly SharedClientOptionsValidator _sharedClientOptionsValidator;
 
-    public ServiceBusClientProvider(ClientRetryOptionsValidator retryOptionsValidator)
+    public ServiceBusClientProvider(SharedClientOptionsValidator sharedClientOptionsValidator)
     {
-        _retryOptionsValidator = retryOptionsValidator;
+        _sharedClientOptionsValidator = sharedClientOptionsValidator;
     }
 
     public async ValueTask DisposeAsync()
@@ -39,11 +39,15 @@ internal sealed class ServiceBusClientProvider : IDisposable, IAsyncDisposable
         DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
 
-    public ServiceBusClient GetClient(ServiceBusConnection connection, ClientRetryOptions retryOptions)
+    public ServiceBusClient GetClient(
+        ServiceBusConnection connection,
+        ClientRetryOptions retryOptions,
+        ServiceBusTransportType transportType
+    )
     {
         return _clients.GetOrAdd(
                 connection,
-                key => new Lazy<ServiceBusClient>(() => CreateClient(key, retryOptions))
+                key => new Lazy<ServiceBusClient>(() => CreateClient(key, retryOptions, transportType))
             )
             .Value;
     }
@@ -60,11 +64,16 @@ internal sealed class ServiceBusClientProvider : IDisposable, IAsyncDisposable
             .Value;
     }
 
-    private ServiceBusClient CreateClient(ServiceBusConnection connection, ClientRetryOptions retryOptions)
+    private ServiceBusClient CreateClient(
+        ServiceBusConnection connection,
+        ClientRetryOptions retryOptions,
+        ServiceBusTransportType transportType
+    )
     {
-        _retryOptionsValidator.EnsureConsistentRetryOptions();
+        _sharedClientOptionsValidator.EnsureConsistentClientOptions();
         ServiceBusClientOptions options = new()
         {
+            TransportType = transportType,
             RetryOptions = new ServiceBusRetryOptions
             {
                 MaxRetries = retryOptions.MaxRetries,
@@ -81,7 +90,7 @@ internal sealed class ServiceBusClientProvider : IDisposable, IAsyncDisposable
         ClientRetryOptions retryOptions
     )
     {
-        _retryOptionsValidator.EnsureConsistentRetryOptions();
+        _sharedClientOptionsValidator.EnsureConsistentClientOptions();
         ServiceBusAdministrationClientOptions options = new()
         {
             Retry =

@@ -2,19 +2,28 @@ using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
+using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLettering.Data.TestCases;
 
 // Sends a raw message with a truncated JSON body to a queue with MaxDeliveryCount 2 and a consumer that never throws.
-// Expect: The consumer is never called, each of the 2 deliveries logs a deserialization error with JsonException, and
-// the message ends in the dead-letter queue with DeliveryCount 2 and reason MaxDeliveryCountExceeded.
+// Expect: The consumer is never called, one deserialization error with DeadLetterException is logged, and the message
+// ends in the dead-letter queue after the first delivery with reason DeserializationFailed.
 internal class T03BodyIsNotValidJson : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 3;
 
-    public string QueueLogicalName => "orders";
+    public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
+
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
 
     public int MaxDeliveryCount => 2;
+
+    public TimeSpan? LockDuration => null;
+
+    public TimeSpan? MaxAutoLockRenewalDuration => null;
 
     public ConsumerFailurePlan FailurePlan => ConsumerFailurePlan.Never;
 
@@ -30,9 +39,21 @@ internal class T03BodyIsNotValidJson : IRetriesAndDeadLetteringTestCase
 
     public Action<ServiceBusMessage, OrderPlaced>? ConfigureMessage => null;
 
+    public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
+    {
+    }
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.CreateOnStartup = true;
         options.FailStartupOnProvisioningError = true;
+    }
+
+    public void ConfigureTopic(TopicOptions options)
+    {
+    }
+
+    public void ConfigureSubscription(SubscriptionOptions options)
+    {
     }
 }

@@ -2,6 +2,7 @@ using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
+using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLettering.Data.TestCases;
 
@@ -14,9 +15,17 @@ internal class T05SessionConsumerAlwaysThrows : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 5;
 
-    public string QueueLogicalName => "orders";
+    public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
+
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
 
     public int MaxDeliveryCount => 3;
+
+    public TimeSpan? LockDuration => null;
+
+    public TimeSpan? MaxAutoLockRenewalDuration => null;
 
     public ConsumerFailurePlan FailurePlan => ConsumerFailurePlan.Always;
 
@@ -32,10 +41,22 @@ internal class T05SessionConsumerAlwaysThrows : IRetriesAndDeadLetteringTestCase
 
     public Action<ServiceBusMessage, OrderPlaced>? ConfigureMessage => SetSessionId;
 
+    public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
+    {
+    }
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.CreateOnStartup = true;
         options.FailStartupOnProvisioningError = true;
+    }
+
+    public void ConfigureTopic(TopicOptions options)
+    {
+    }
+
+    public void ConfigureSubscription(SubscriptionOptions options)
+    {
     }
 
     private static void SetSessionId(ServiceBusMessage serviceBusMessage, OrderPlaced message)

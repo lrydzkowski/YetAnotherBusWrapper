@@ -7,11 +7,11 @@ namespace YetAnotherBusWrapper.Consuming;
 
 internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService, IDisposable, IAsyncDisposable
 {
-    private readonly ClientRetryOptionsValidator _clientRetryOptionsValidator;
     private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
     private readonly ILogger<YetAnotherBusWrapperHostedService> _logger;
     private readonly IReadOnlyList<IConsumerProcessor> _processors;
     private readonly QueueProvisioner _queueProvisioner;
+    private readonly SharedClientOptionsValidator _sharedClientOptionsValidator;
     private readonly SubscriptionProvisioner _subscriptionProvisioner;
     private readonly TopicProvisioner _topicProvisioner;
     private bool _isDisposed;
@@ -22,7 +22,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         TopicProvisioner topicProvisioner,
         SubscriptionProvisioner subscriptionProvisioner,
         IEnumerable<IConsumerProcessor> processors,
-        ClientRetryOptionsValidator clientRetryOptionsValidator,
+        SharedClientOptionsValidator sharedClientOptionsValidator,
         ILogger<YetAnotherBusWrapperHostedService> logger
     )
     {
@@ -30,7 +30,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         _topicProvisioner = topicProvisioner;
         _subscriptionProvisioner = subscriptionProvisioner;
         _processors = processors.ToList();
-        _clientRetryOptionsValidator = clientRetryOptionsValidator;
+        _sharedClientOptionsValidator = sharedClientOptionsValidator;
         _logger = logger;
     }
 
@@ -68,7 +68,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
                 return;
             }
 
-            _clientRetryOptionsValidator.EnsureConsistentRetryOptions();
+            _sharedClientOptionsValidator.EnsureConsistentClientOptions();
             try
             {
                 await ProvisionEntitiesAsync(cancellationToken);

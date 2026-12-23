@@ -1,11 +1,14 @@
 using Argon;
+using YetAnotherBusWrapper.Abstractions;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 
 public record ConsumerFailurePlan(
     int FailingDeliveryCount,
     [property: JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-    string? FailingOrderId = null
+    string? FailingOrderId = null,
+    [property: JsonIgnore]
+    Func<MessageContext, CancellationToken, Task>? FailAsync = null
 )
 {
     public static ConsumerFailurePlan Never { get; } = new(0);

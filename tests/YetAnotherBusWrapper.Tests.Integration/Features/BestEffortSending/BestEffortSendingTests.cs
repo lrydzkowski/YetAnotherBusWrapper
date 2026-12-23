@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus.Administration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using YetAnotherBusWrapper.Abstractions;
@@ -57,8 +58,13 @@ public class BestEffortSendingTests
         {
             using IHost host = BuildHost(testCase, scope, queueName, topicName);
             await host.StartAsync(cancellationToken);
-            queueSend = await SendAsync(host, testCase.QueueMessages, GetQueueSendToken(testCase, cancellationToken));
-            topicSend = await SendAsync(host, testCase.TopicMessages, cancellationToken);
+            queueSend = await SendAsync(
+                host,
+                testCase.QueueMessages,
+                testCase.QueueSendOptions,
+                GetQueueSendToken(testCase, cancellationToken)
+            );
+            topicSend = await SendAsync(host, testCase.TopicMessages, null, cancellationToken);
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -86,12 +92,16 @@ public class BestEffortSendingTests
         CancellationToken cancellationToken
     )
     {
+        string queueName = scope.GetQueueName(testCase.QueueLogicalName);
         if (!testCase.QueueExistsBeforeStart)
         {
-            return scope.GetQueueName(testCase.QueueLogicalName);
+            return queueName;
         }
 
-        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+        CreateQueueOptions queueOptions = new(queueName) { RequiresSession = testCase.QueueRequiresSession };
+        await scope.Inspector.CreateQueueAsync(queueOptions, cancellationToken);
+
+        return queueName;
     }
 
     private static async Task<string> PrepareTopicAsync(
@@ -119,6 +129,7 @@ public class BestEffortSendingTests
     private static async Task<SendOutcomeDto?> SendAsync<TMessage>(
         IHost host,
         IReadOnlyList<TMessage> messages,
+        SendOptions? options,
         CancellationToken cancellationToken
     )
     {
@@ -130,7 +141,7 @@ public class BestEffortSendingTests
         IMessageSender<TMessage> sender = host.Services.GetRequiredService<IMessageSender<TMessage>>();
 
         return await SendOutcomeDto.CaptureAsync(
-            () => sender.SendAsync(messages, cancellationToken: cancellationToken)
+            () => sender.SendAsync(messages, options, cancellationToken)
         );
     }
 

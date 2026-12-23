@@ -8,20 +8,20 @@ namespace YetAnotherBusWrapper.Sending;
 
 internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>, IDisposable, IAsyncDisposable
 {
+    private readonly IMessageSerializer _applicationSerializer;
     private readonly Action<ServiceBusMessage, TMessage>? _configureMessage;
     private readonly EntityKind _entityKind;
     private readonly Func<SenderEntityState> _getEntityState;
     private readonly ILogger<MessageSender<TMessage>> _logger;
     private readonly string _logicalEntityName;
     private readonly Lazy<ServiceBusSender> _sender;
-    private readonly IMessageSerializer _serializer;
 
     public MessageSender(
         EntityKind entityKind,
         string logicalEntityName,
         Func<SenderEntityState> getEntityState,
         Func<ServiceBusSender> createSender,
-        IMessageSerializer serializer,
+        IMessageSerializer applicationSerializer,
         Action<ServiceBusMessage, TMessage>? configureMessage,
         ILogger<MessageSender<TMessage>> logger
     )
@@ -29,7 +29,7 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
         _entityKind = entityKind;
         _logicalEntityName = logicalEntityName;
         _getEntityState = getEntityState;
-        _serializer = serializer;
+        _applicationSerializer = applicationSerializer;
         _configureMessage = configureMessage;
         _logger = logger;
         _sender = new Lazy<ServiceBusSender>(createSender);
@@ -70,19 +70,26 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
             return HandleDisabledEntity(entityState, messages.Count);
         }
 
-        List<string> sentMessageIds = [];
+        IMessageSerializer serializer = entityState.MessageSerializer ?? _applicationSerializer;
+        SendProgress progress = new();
         try
         {
-            await SendMessagesAsync(messages, options, sentMessageIds, cancellationToken);
+            await SendMessagesAsync(messages, serializer, options, progress, cancellationToken);
         }
         catch (Exception exception) when (entityState.BestEffort && exception is not OperationCanceledException)
         {
-            LogSendFailed(exception, _entityKind.ToLogName(), _logicalEntityName, sentMessageIds.Count, messages.Count);
+            LogSendFailed(
+                exception,
+                _entityKind.ToLogName(),
+                _logicalEntityName,
+                progress.SentMessageCount,
+                messages.Count
+            );
 
-            return new SendResult(SendStatus.Failed, sentMessageIds);
+            return progress.ToFailedResult();
         }
 
-        return new SendResult(SendStatus.Sent, sentMessageIds);
+        return progress.ToCompletedResult();
     }
 
     private SendResult HandleDisabledEntity(SenderEntityState entityState, int messageCount)
@@ -101,8 +108,9 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
 
     private async Task SendMessagesAsync(
         IReadOnlyCollection<TMessage> messages,
+        IMessageSerializer serializer,
         SendOptions? options,
-        List<string> sentMessageIds,
+        SendProgress progress,
         CancellationToken cancellationToken
     )
     {
@@ -112,14 +120,19 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
         }
 
         List<ServiceBusMessage> serviceBusMessages = messages
-            .Select(message => CreateServiceBusMessage(message, options))
+            .Select(message => CreateServiceBusMessage(message, serializer, options))
             .ToList();
-        await SendInBatchesAsync(serviceBusMessages, sentMessageIds, cancellationToken);
+        bool skipOversizedMessages = options?.SkipOversizedMessages ?? false;
+        await SendInBatchesAsync(serviceBusMessages, skipOversizedMessages, progress, cancellationToken);
     }
 
-    private ServiceBusMessage CreateServiceBusMessage(TMessage message, SendOptions? options)
+    private ServiceBusMessage CreateServiceBusMessage(
+        TMessage message,
+        IMessageSerializer serializer,
+        SendOptions? options
+    )
     {
-        ServiceBusMessage serviceBusMessage = _serializer.Serialize(message);
+        ServiceBusMessage serviceBusMessage = serializer.Serialize(message);
         _configureMessage?.Invoke(serviceBusMessage, message);
         if (string.IsNullOrEmpty(serviceBusMessage.MessageId))
         {
@@ -136,40 +149,79 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
 
     private async Task SendInBatchesAsync(
         IReadOnlyList<ServiceBusMessage> serviceBusMessages,
-        List<string> sentMessageIds,
+        bool skipOversizedMessages,
+        SendProgress progress,
         CancellationToken cancellationToken
     )
     {
+        List<string> batchMessageIds = [];
         ServiceBusMessageBatch batch = await _sender.Value.CreateMessageBatchAsync(cancellationToken);
         try
         {
             for (int index = 0; index < serviceBusMessages.Count; index++)
             {
-                if (batch.TryAddMessage(serviceBusMessages[index]))
+                ServiceBusMessage serviceBusMessage = serviceBusMessages[index];
+                if (TryAddToBatch(batch, serviceBusMessage, batchMessageIds))
                 {
                     continue;
                 }
 
-                if (batch.Count == 0)
+                if (batch.Count > 0)
                 {
-                    throw CreateMessageTooLargeException(batch, serviceBusMessages[index], index);
+                    await SendBatchAsync(batch, batchMessageIds, progress, cancellationToken);
+                    batchMessageIds.Clear();
+                    batch.Dispose();
+                    batch = await _sender.Value.CreateMessageBatchAsync(cancellationToken);
+                    if (TryAddToBatch(batch, serviceBusMessage, batchMessageIds))
+                    {
+                        continue;
+                    }
                 }
 
-                await SendBatchAsync(batch, serviceBusMessages, sentMessageIds, cancellationToken);
-                batch.Dispose();
-                batch = await _sender.Value.CreateMessageBatchAsync(cancellationToken);
-                if (!batch.TryAddMessage(serviceBusMessages[index]))
+                if (!skipOversizedMessages)
                 {
-                    throw CreateMessageTooLargeException(batch, serviceBusMessages[index], index);
+                    throw CreateMessageTooLargeException(batch, serviceBusMessage, index);
                 }
+
+                SkipOversizedMessage(batch, serviceBusMessage, index, progress);
             }
 
-            await SendBatchAsync(batch, serviceBusMessages, sentMessageIds, cancellationToken);
+            if (batch.Count > 0)
+            {
+                await SendBatchAsync(batch, batchMessageIds, progress, cancellationToken);
+            }
         }
         finally
         {
             batch.Dispose();
         }
+    }
+
+    private static bool TryAddToBatch(
+        ServiceBusMessageBatch batch,
+        ServiceBusMessage serviceBusMessage,
+        List<string> batchMessageIds
+    )
+    {
+        if (!batch.TryAddMessage(serviceBusMessage))
+        {
+            return false;
+        }
+
+        batchMessageIds.Add(serviceBusMessage.MessageId);
+
+        return true;
+    }
+
+    private void SkipOversizedMessage(
+        ServiceBusMessageBatch batch,
+        ServiceBusMessage serviceBusMessage,
+        int index,
+        SendProgress progress
+    )
+    {
+        progress.AddOversized(index);
+        LogOversizedMessageSkipped(serviceBusMessage.MessageId, index, _logicalEntityName, batch.MaxSizeInBytes);
     }
 
     private InvalidOperationException CreateMessageTooLargeException(
@@ -186,16 +238,13 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
 
     private async Task SendBatchAsync(
         ServiceBusMessageBatch batch,
-        IReadOnlyList<ServiceBusMessage> serviceBusMessages,
-        List<string> sentMessageIds,
+        IReadOnlyList<string> batchMessageIds,
+        SendProgress progress,
         CancellationToken cancellationToken
     )
     {
-        int firstMessageIndex = sentMessageIds.Count;
         await _sender.Value.SendMessagesAsync(batch, cancellationToken);
-        sentMessageIds.AddRange(
-            serviceBusMessages.Skip(firstMessageIndex).Take(batch.Count).Select(message => message.MessageId)
-        );
+        progress.AddSent(batchMessageIds);
         LogBatchSent(batch.Count, _logicalEntityName);
     }
 
@@ -204,6 +253,18 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
         Message = "Sent a batch of {MessageCount} messages to '{LogicalEntityName}'"
     )]
     private partial void LogBatchSent(int messageCount, string logicalEntityName);
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message =
+            "Skipped message '{MessageId}' at index {MessageIndex} sent to '{LogicalEntityName}' because it doesn't fit into an empty batch of {MaxBatchSizeInBytes} bytes"
+    )]
+    private partial void LogOversizedMessageSkipped(
+        string messageId,
+        int messageIndex,
+        string logicalEntityName,
+        long maxBatchSizeInBytes
+    );
 
     [LoggerMessage(
         Level = LogLevel.Information,

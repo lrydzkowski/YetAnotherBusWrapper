@@ -1,3 +1,4 @@
+using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
@@ -9,8 +10,10 @@ public interface IBestEffortSendingTestCase
     string QueueLogicalName { get; }
     string TopicLogicalName { get; }
     bool QueueExistsBeforeStart { get; }
+    bool QueueRequiresSession { get; }
     bool TopicExistsBeforeStart { get; }
     bool CancelSend { get; }
+    SendOptions? QueueSendOptions { get; }
     IReadOnlyList<ReportGenerated> QueueMessages { get; }
     IReadOnlyList<OrderPlaced> TopicMessages { get; }
     void ConfigureQueue(QueueOptions options);

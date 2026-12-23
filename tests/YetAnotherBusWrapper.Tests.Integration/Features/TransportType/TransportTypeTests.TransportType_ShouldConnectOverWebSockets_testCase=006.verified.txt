@@ -1,0 +1,11 @@
+﻿{
+  TestCaseId: 6,
+  UsedWebSockets: true,
+  Send: null,
+  Deliveries: [],
+  RemainingMessageCount: 0,
+  HealthStatuses: {
+    yetanotherbuswrapper-subscription-orders/billing: Healthy,
+    yetanotherbuswrapper-topic-orders: Healthy
+  }
+}

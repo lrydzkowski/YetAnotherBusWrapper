@@ -1,0 +1,73 @@
+﻿{
+  TestCaseId: 1,
+  SendOutcomes: [
+    {
+      SenderKey: orders,
+      SenderInstance: 1,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    },
+    {
+      SenderKey: orders-copy,
+      SenderInstance: 2,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_2
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [],
+  RemainingMessages: [
+    {
+      EntityName: several-entities-t001-orders,
+      Messages: [
+        {
+          MessageId: Guid_1,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/json,
+          Body: {"orderId":"order-001","quantity":1,"status":"New"},
+          ApplicationProperties: {}
+        }
+      ]
+    },
+    {
+      EntityName: several-entities-t001-orders-copy,
+      Messages: [
+        {
+          MessageId: Guid_2,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/json,
+          Body: {"orderId":"order-002","quantity":2,"status":"Paid"},
+          ApplicationProperties: {}
+        }
+      ]
+    }
+  ],
+  Logs: [
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders-copy'
+    }
+  ],
+  ThrownException: null
+}

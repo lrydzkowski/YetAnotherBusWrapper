@@ -1,0 +1,14 @@
+﻿{
+  TestCaseId: 6,
+  HostedServiceRegistrations: 0,
+  EntitiesAfterRun: [],
+  SendOutcomes: [],
+  OrderDeliveries: [],
+  ReportDeliveries: [],
+  RemainingMessages: [],
+  Logs: [],
+  ThrownException: {
+    Message: Message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' is registered for several queues: 'orders', 'orders-copy'. Pass 'queueLogicalEntityName' to choose the queue of the consumer.,
+    TypeName: InvalidOperationException
+  }
+}

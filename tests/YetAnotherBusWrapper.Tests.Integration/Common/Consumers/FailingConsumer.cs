@@ -23,18 +23,23 @@ public sealed partial class FailingConsumer : IMessageConsumer<OrderPlaced>
         _consumerInstance = recorder.RegisterConsumerInstance();
     }
 
-    public Task ConsumeAsync(OrderPlaced message, MessageContext context, CancellationToken cancellationToken)
+    public async Task ConsumeAsync(OrderPlaced message, MessageContext context, CancellationToken cancellationToken)
     {
         _recorder.Record(new RecordedDelivery<OrderPlaced>(_consumerInstance, message, context));
         LogConsuming(message.OrderId, context.DeliveryCount);
-        if (_failurePlan.ShouldFail(message.OrderId, context.DeliveryCount))
+        if (!_failurePlan.ShouldFail(message.OrderId, context.DeliveryCount))
         {
-            throw new InvalidOperationException(
-                $"Consumer failed for order '{message.OrderId}' on delivery {context.DeliveryCount}."
-            );
+            return;
         }
 
-        return Task.CompletedTask;
+        if (_failurePlan.FailAsync is not null)
+        {
+            await _failurePlan.FailAsync(context, cancellationToken);
+        }
+
+        throw new InvalidOperationException(
+            $"Consumer failed for order '{message.OrderId}' on delivery {context.DeliveryCount}."
+        );
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Consuming order '{OrderId}' on delivery {DeliveryCount}")]

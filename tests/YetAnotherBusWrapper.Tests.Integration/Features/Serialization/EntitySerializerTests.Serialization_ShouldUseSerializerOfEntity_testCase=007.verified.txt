@@ -1,0 +1,49 @@
+﻿{
+  TestCaseId: 7,
+  SentMessages: [
+    {
+      LogicalEntityName: order-events,
+      Message: {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: Paid
+      }
+    }
+  ],
+  PeekedMessages: [
+    {
+      EntityName: serialization-t007-order-events/billing,
+      Messages: [
+        {
+          MessageId: Guid_1,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/json,
+          Body: {"order_id":"order-001","quantity":1,"status":"Paid"},
+          ApplicationProperties: {}
+        }
+      ]
+    }
+  ],
+  DeliveredMessages: [
+    {
+      OrderId: order-001,
+      Quantity: 1,
+      Status: Paid
+    }
+  ],
+  RemainingMessages: [
+    {
+      EntityName: serialization-t007-order-events/billing,
+      Messages: []
+    }
+  ],
+  Logs: [
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'order-events'
+    }
+  ],
+  ThrownException: null
+}

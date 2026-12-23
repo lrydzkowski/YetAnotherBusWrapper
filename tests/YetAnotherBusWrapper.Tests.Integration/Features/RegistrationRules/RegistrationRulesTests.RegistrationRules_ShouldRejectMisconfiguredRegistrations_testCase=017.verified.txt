@@ -1,0 +1,8 @@
+﻿{
+  TestCaseId: 17,
+  Registered: false,
+  ThrownException: {
+    Message: Topic 'missing' isn't registered. Register the topic before its consumer.,
+    TypeName: InvalidOperationException
+  }
+}

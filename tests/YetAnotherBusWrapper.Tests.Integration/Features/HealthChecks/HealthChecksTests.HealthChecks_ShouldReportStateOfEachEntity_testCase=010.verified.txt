@@ -1,0 +1,32 @@
+﻿{
+  TestCaseId: 10,
+  OverallStatus: Unhealthy,
+  Entries: [
+    {
+      Name: yetanotherbuswrapper-queue-reports,
+      Status: Healthy,
+      Description: The queue 'reports' is disabled.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-orders/billing,
+      Status: Healthy,
+      Description: The subscription 'orders/billing' is disabled.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-orders/shipping,
+      Status: Degraded,
+      Description: The subscription 'orders/shipping' is disabled.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-topic-orders,
+      Status: Unhealthy,
+      Description: The topic 'orders' is disabled.,
+      ExceptionType: null
+    }
+  ],
+  Logs: [],
+  ThrownException: null
+}

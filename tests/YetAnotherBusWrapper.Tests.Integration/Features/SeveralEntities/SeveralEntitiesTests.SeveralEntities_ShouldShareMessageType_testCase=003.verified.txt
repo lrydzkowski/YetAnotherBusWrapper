@@ -1,0 +1,61 @@
+﻿{
+  TestCaseId: 3,
+  SendOutcomes: [
+    {
+      SenderKey: null,
+      SenderInstance: null,
+      Outcome: {
+        Result: null,
+        ThrownException: {
+          Message: Message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' has several queues or topics, so its sender can't be resolved without a key. Resolve it as a keyed service with one of these keys: 'orders', 'order-events', 'order-events-copy'.,
+          TypeName: InvalidOperationException
+        }
+      }
+    },
+    {
+      SenderKey: order-events-copy,
+      SenderInstance: 1,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [],
+  RemainingMessages: [
+    {
+      EntityName: several-entities-t003-orders,
+      Messages: []
+    },
+    {
+      EntityName: several-entities-t003-order-events/billing,
+      Messages: []
+    },
+    {
+      EntityName: several-entities-t003-order-events-copy/billing,
+      Messages: [
+        {
+          MessageId: Guid_1,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/json,
+          Body: {"orderId":"order-002","quantity":2,"status":"Paid"},
+          ApplicationProperties: {}
+        }
+      ]
+    }
+  ],
+  Logs: [
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'order-events-copy'
+    }
+  ],
+  ThrownException: null
+}

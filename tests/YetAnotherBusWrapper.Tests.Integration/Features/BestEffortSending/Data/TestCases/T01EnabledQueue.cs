@@ -1,3 +1,4 @@
+using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
@@ -15,9 +16,13 @@ internal class T01EnabledQueue : IBestEffortSendingTestCase
 
     public bool QueueExistsBeforeStart => true;
 
+    public bool QueueRequiresSession => false;
+
     public bool TopicExistsBeforeStart => false;
 
     public bool CancelSend => false;
+
+    public SendOptions? QueueSendOptions => null;
 
     public IReadOnlyList<ReportGenerated> QueueMessages => [new(1, "report-1"), new(2, "report-2")];
 

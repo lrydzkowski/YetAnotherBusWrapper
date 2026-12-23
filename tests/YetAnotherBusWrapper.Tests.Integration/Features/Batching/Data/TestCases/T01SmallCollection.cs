@@ -1,3 +1,4 @@
+using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Batching.Data.TestCases;
@@ -12,6 +13,10 @@ internal class T01SmallCollection : IBatchingTestCase
     public string QueueLogicalName => "reports";
 
     public bool QueueExistsBeforeStart => true;
+
+    public bool SendAsSingleMessage => false;
+
+    public SendOptions? SendOptions => null;
 
     public IReadOnlyList<ReportGenerated> Messages =>
     [

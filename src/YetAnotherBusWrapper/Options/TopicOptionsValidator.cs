@@ -37,6 +37,7 @@ internal sealed class TopicOptionsValidator : IValidateOptions<TopicOptions>
         failures.AddRange(
             OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
         );
+        failures.AddRange(OptionValueRules.GetTransportTypeFailures(entity, options.TransportType));
         failures.AddRange(OptionValueRules.GetClientRetryFailures(entity, options.ClientRetry));
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);

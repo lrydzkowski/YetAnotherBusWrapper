@@ -11,4 +11,16 @@ internal static class StringExtensions
     {
         return string.Equals(value, other, StringComparison.OrdinalIgnoreCase);
     }
+
+    public static string Truncate(this string value, int maxLength)
+    {
+        if (value.Length <= maxLength)
+        {
+            return value;
+        }
+
+        int length = char.IsSurrogatePair(value, maxLength - 1) ? maxLength - 1 : maxLength;
+
+        return value[..length];
+    }
 }

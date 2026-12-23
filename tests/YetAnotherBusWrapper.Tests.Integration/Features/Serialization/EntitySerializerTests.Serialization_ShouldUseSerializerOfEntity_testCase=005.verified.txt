@@ -1,0 +1,84 @@
+﻿{
+  TestCaseId: 5,
+  SentMessages: [
+    {
+      LogicalEntityName: orders,
+      Message: {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: Paid
+      }
+    },
+    {
+      LogicalEntityName: orders-copy,
+      Message: {
+        OrderId: order-002,
+        Quantity: 2,
+        Status: Paid
+      }
+    }
+  ],
+  PeekedMessages: [
+    {
+      EntityName: serialization-t005-orders,
+      Messages: [
+        {
+          MessageId: Guid_1,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/json,
+          Body: {"orderId":"order-001","quantity":1,"status":"Paid"},
+          ApplicationProperties: {}
+        }
+      ]
+    },
+    {
+      EntityName: serialization-t005-orders-copy,
+      Messages: [
+        {
+          MessageId: Guid_2,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/json,
+          Body: {"order_id":"order-002","quantity":2,"status":"Paid"},
+          ApplicationProperties: {}
+        }
+      ]
+    }
+  ],
+  DeliveredMessages: [
+    {
+      OrderId: order-001,
+      Quantity: 1,
+      Status: Paid
+    },
+    {
+      OrderId: order-002,
+      Quantity: 2,
+      Status: Paid
+    }
+  ],
+  RemainingMessages: [
+    {
+      EntityName: serialization-t005-orders,
+      Messages: []
+    },
+    {
+      EntityName: serialization-t005-orders-copy,
+      Messages: []
+    }
+  ],
+  Logs: [
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders-copy'
+    }
+  ],
+  ThrownException: null
+}

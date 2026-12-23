@@ -1,0 +1,32 @@
+﻿{
+  TestCaseId: 12,
+  OverallStatus: Unhealthy,
+  Entries: [
+    {
+      Name: yetanotherbuswrapper-queue-reports,
+      Status: Unhealthy,
+      Description: The queue 'reports' (entity name 'health-checks-t012-reports') doesn't exist.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-orders/billing,
+      Status: Healthy,
+      Description: The subscription 'orders/billing' (entity name 'health-checks-t012-orders/billing') exists.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-orders/shipping,
+      Status: Unhealthy,
+      Description: The subscription 'orders/shipping' (entity name 'health-checks-t012-orders/shipping') doesn't exist.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-topic-orders,
+      Status: Healthy,
+      Description: The topic 'orders' (entity name 'health-checks-t012-orders') exists.,
+      ExceptionType: null
+    }
+  ],
+  Logs: [],
+  ThrownException: null
+}

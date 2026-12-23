@@ -1,0 +1,25 @@
+﻿{
+  TestCaseId: 11,
+  SentMessages: [
+    {
+      Number: 1,
+      ContentLength: 307200
+    }
+  ],
+  SendResult: {
+    Status: Skipped,
+    MessageIds: [],
+    OversizedMessageIndexes: [
+      0
+    ]
+  },
+  QueuedMessages: [],
+  Logs: [
+    {
+      Level: Error,
+      Logger: MessageSender,
+      Message: Skipped message 'Guid_1' at index 0 sent to 'reports' because it doesn't fit into an empty batch of 262144 bytes
+    }
+  ],
+  ThrownException: null
+}

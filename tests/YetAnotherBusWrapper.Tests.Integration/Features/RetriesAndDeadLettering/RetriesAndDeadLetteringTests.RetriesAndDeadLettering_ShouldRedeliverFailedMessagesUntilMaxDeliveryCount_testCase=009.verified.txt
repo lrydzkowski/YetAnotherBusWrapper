@@ -1,0 +1,91 @@
+﻿{
+  TestCaseId: 9,
+  MaxDeliveryCount: 3,
+  FailurePlan: {
+    FailingDeliveryCount: 2147483647
+  },
+  SentMessages: [
+    {
+      OrderId: order-001,
+      Quantity: 3,
+      Status: Paid
+    }
+  ],
+  SentRawMessages: [],
+  Deliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: order-001,
+        Quantity: 3,
+        Status: Paid
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_2,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: DateTimeOffset_1,
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  RemainingMessages: [],
+  DeadLetteredMessages: [
+    {
+      MessageId: Guid_1,
+      CorrelationId: null,
+      Body: {"orderId":"order-001","quantity":3,"status":"Paid"},
+      DeliveryCount: 0,
+      DeadLetterReason: OrderRejected,
+      DeadLetterDescription: The order can't be processed.
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'orders' (entity name 'retries-t009-orders'),
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/billing' (entity name 'retries-t009-orders/billing'),
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: FailingConsumer,
+      Message: Consuming order 'order-001' on delivery 1,
+      ExceptionType: null,
+      Scopes: [
+        {
+          CorrelationId: Guid_2,
+          DeliveryCount: 1,
+          LogicalEntityName: orders/billing,
+          MessageId: Guid_1,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    },
+    {
+      Level: Error,
+      Logger: ReceivedMessageDispatcher,
+      Message: Consumer 'YetAnotherBusWrapper.Tests.Integration.Common.Consumers.FailingConsumer' failed to handle message 'Guid_1' from 'orders/billing',
+      ExceptionType: DeadLetterException,
+      Scopes: [
+        {
+          CorrelationId: Guid_2,
+          DeliveryCount: 1,
+          LogicalEntityName: orders/billing,
+          MessageId: Guid_1,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    }
+  ],
+  ThrownException: null
+}
