@@ -837,15 +837,15 @@ public async Task ConsumeAsync(
     CancellationToken cancellationToken
 )
 {
-    if (message.Quantity <= 0)
+    if (message.Total <= 0)
     {
         throw new DeadLetterException(
             "InvalidOrder",
-            "The quantity must be greater than zero."
+            "The total must be greater than zero."
         );
     }
 
-    await _orderService.PlaceAsync(message, cancellationToken);
+    await _orderRepository.SaveAsync(message, cancellationToken);
 }
 ```
 
@@ -1235,9 +1235,10 @@ Senders are singletons, so the port implementation can be a singleton too.
 
 ## Sample application
 
-`samples/` contains an ASP.NET Core application that uses every feature
-described here against a real Service Bus namespace, with one HTTP
-endpoint per scenario. See [samples/README.md](samples/README.md).
+`samples/` contains an ASP.NET Core application that demonstrates the main
+features against a real Service Bus namespace, with one HTTP endpoint per
+scenario. See [samples/README.md](samples/README.md) for the list of
+scenarios.
 
 ## Releasing
 

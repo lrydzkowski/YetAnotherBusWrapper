@@ -1,6 +1,6 @@
 # YetAnotherBusWrapper sample application
 
-An ASP.NET Core application that uses every feature of YetAnotherBusWrapper
+An ASP.NET Core application that uses main features of YetAnotherBusWrapper
 against a real Azure Service Bus namespace. Each scenario has an HTTP
 endpoint that sends a message, and a consumer that records what it
 received.
