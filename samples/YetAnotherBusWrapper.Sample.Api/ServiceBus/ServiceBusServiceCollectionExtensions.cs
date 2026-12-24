@@ -1,13 +1,21 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using Azure.Core;
+using Azure.Identity;
+using Microsoft.Extensions.Options;
 using YetAnotherBusWrapper.Sample.Api.ServiceBus.Options;
 using YetAnotherBusWrapper.Sample.Api.Features.Audit;
+using YetAnotherBusWrapper.Sample.Api.Features.Invoices;
 using YetAnotherBusWrapper.Sample.Api.Features.Notifications;
 using YetAnotherBusWrapper.Sample.Api.Features.Orders;
 using YetAnotherBusWrapper.Sample.Api.Features.Payments;
 using YetAnotherBusWrapper.Sample.Api.Features.Prices;
 using YetAnotherBusWrapper.Sample.Api.Features.Reports;
 using YetAnotherBusWrapper.Sample.Api.Features.Shipments;
+using YetAnotherBusWrapper.Sample.Api.Features.Stock;
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Sending;
+using YetAnotherBusWrapper.Serialization;
 
 namespace YetAnotherBusWrapper.Sample.Api.ServiceBus;
 
@@ -17,6 +25,8 @@ internal static class ServiceBusServiceCollectionExtensions
 
     private const string AuditQueueNameVariable = "SAMPLE_AUDIT_QUEUE_NAME";
 
+    private const string AdministrationCredentialKey = "administration";
+
     public static IServiceCollection AddSampleServiceBus(this IServiceCollection services, IConfiguration configuration)
     {
         return services.AddOptions(configuration).AddServices().AddBus(configuration);
@@ -25,13 +35,40 @@ internal static class ServiceBusServiceCollectionExtensions
     private static IServiceCollection AddOptions(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<SampleOptions>().Bind(configuration.GetSection(SampleOptions.Position));
+        services.AddOptions<EntraIdOptions>().Bind(configuration.GetSection(EntraIdOptions.Position));
+        services.AddSingleton<IValidateOptions<EntraIdOptions>, EntraIdOptionsValidator>();
 
         return services;
     }
 
     private static IServiceCollection AddServices(this IServiceCollection services)
     {
-        return services.AddSingleton<IOrderNotifier, ServiceBusOrderNotifier>();
+        services.AddSingleton<IOrderNotifier, ServiceBusOrderNotifier>();
+        services.AddSingleton<TokenCredential>(CreateEntraIdCredential);
+        services.AddKeyedSingleton<TokenCredential>(
+            AdministrationCredentialKey,
+            (serviceProvider, _) => CreateAdministrationEntraIdCredential(serviceProvider)
+        );
+
+        return services;
+    }
+
+    private static ClientSecretCredential CreateEntraIdCredential(IServiceProvider serviceProvider)
+    {
+        EntraIdOptions options = serviceProvider.GetRequiredService<IOptions<EntraIdOptions>>().Value;
+
+        return new ClientSecretCredential(options.TenantId, options.ClientId, options.ClientSecret);
+    }
+
+    private static ClientSecretCredential CreateAdministrationEntraIdCredential(IServiceProvider serviceProvider)
+    {
+        EntraIdOptions options = serviceProvider.GetRequiredService<IOptions<EntraIdOptions>>().Value;
+
+        return new ClientSecretCredential(
+            options.TenantId,
+            options.AdministrationClientId,
+            options.AdministrationClientSecret
+        );
     }
 
     private static IServiceCollection AddBus(this IServiceCollection services, IConfiguration configuration)
@@ -39,6 +76,7 @@ internal static class ServiceBusServiceCollectionExtensions
         SampleOptions sampleOptions = configuration.GetSection(SampleOptions.Position).Get<SampleOptions>()
             ?? new SampleOptions();
         IConfigurationSection serviceBus = configuration.GetSection(ServiceBusSectionName);
+        IConfigurationSection serviceBusEntraId = configuration.GetSection(EntraIdOptions.Position);
 
         return services.AddYetAnotherBusWrapper(
             busBuilder =>
@@ -51,6 +89,8 @@ internal static class ServiceBusServiceCollectionExtensions
                 busBuilder.AddShipments(serviceBus);
                 busBuilder.AddReports(serviceBus);
                 busBuilder.AddAudit(serviceBus);
+                busBuilder.AddStock(serviceBus);
+                busBuilder.AddInvoices(serviceBusEntraId);
                 busBuilder.AddPrices(serviceBus);
                 busBuilder.AddCacheInvalidation(serviceBus);
                 busBuilder.AddNotifications(serviceBus);
@@ -138,6 +178,57 @@ internal static class ServiceBusServiceCollectionExtensions
                 options => options.QueueName =
                     Environment.GetEnvironmentVariable(AuditQueueNameVariable) ?? options.QueueName
             );
+    }
+
+    private static void AddStock(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
+    {
+        busBuilder.AddQueue<StockChanged>(LogicalEntityNames.Queues.StockEu)
+            .Bind(serviceBus)
+            .Bind(serviceBus.GetSection("Stock:Eu"));
+        busBuilder.AddQueue<StockChanged>(LogicalEntityNames.Queues.StockUs)
+            .Bind(serviceBus)
+            .Bind(serviceBus.GetSection("Stock:Us"))
+            .Configure(options => options.MessageSerializer = CreateIntegerEnumSerializer());
+        busBuilder.AddQueueConsumer<StockChangedConsumer, StockChanged>(LogicalEntityNames.Queues.StockEu)
+            .Bind(serviceBus.GetSection("Stock:Eu:Consumer"));
+        busBuilder.AddQueueConsumer<StockChangedConsumer, StockChanged>(LogicalEntityNames.Queues.StockUs)
+            .Bind(serviceBus.GetSection("Stock:Us:Consumer"));
+    }
+
+    private static JsonMessageSerializer CreateIntegerEnumSerializer()
+    {
+        JsonSerializerOptions integerEnumOptions = JsonMessageSerializer.CreateDefaultOptions();
+        integerEnumOptions.Converters.Clear();
+
+        return new JsonMessageSerializer(integerEnumOptions);
+    }
+
+    private static void AddInvoices(
+        this YetAnotherBusWrapperBuilder busBuilder,
+        IConfigurationSection serviceBusEntraId
+    )
+    {
+        busBuilder.AddQueue<InvoiceIssued>(LogicalEntityNames.Queues.Invoices)
+            .Bind(serviceBusEntraId)
+            .Bind(serviceBusEntraId.GetSection("Invoices"))
+            .Configure<IServiceProvider>(SetEntraIdCredentials);
+        busBuilder.AddQueueConsumer<InvoiceIssuedConsumer, InvoiceIssued>()
+            .Bind(serviceBusEntraId.GetSection("Invoices:Consumer"));
+    }
+
+    private static void SetEntraIdCredentials(QueueOptions options, IServiceProvider serviceProvider)
+    {
+        if (!options.Enabled)
+        {
+            return;
+        }
+
+        options.Credential = serviceProvider.GetRequiredService<TokenCredential>();
+        if (serviceProvider.GetRequiredService<IOptions<EntraIdOptions>>().Value.HasAdministrationIdentity)
+        {
+            options.AdministrationCredential =
+                serviceProvider.GetRequiredKeyedService<TokenCredential>(AdministrationCredentialKey);
+        }
     }
 
     private static void AddPrices(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
