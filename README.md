@@ -28,6 +28,7 @@ options in whatever way it wants.
 - [Per-instance broadcast subscriptions](#per-instance-broadcast-subscriptions)
 - [Keeping core code independent of Service Bus](#keeping-core-code-independent-of-service-bus)
 - [Sample application](#sample-application)
+- [Load tests](#load-tests)
 - [Releasing](#releasing)
 
 ## Packages
@@ -1239,6 +1240,12 @@ Senders are singletons, so the port implementation can be a singleton too.
 features against a real Service Bus namespace, with one HTTP endpoint per
 scenario. See [samples/README.md](samples/README.md) for the list of
 scenarios.
+
+## Load tests
+
+`load-tests/` contains applications, Azure infrastructure and k6 tests that
+measure how the library behaves under load. See
+[load-tests/README.md](load-tests/README.md).
 
 ## Releasing
 

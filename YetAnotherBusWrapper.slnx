@@ -4,6 +4,13 @@
     <File Path="GLOSSARY.md" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/load-tests/">
+    <File Path="load-tests/README.md" />
+    <Project Path="load-tests/src/YetAnotherBusWrapper.LoadTests.Common/YetAnotherBusWrapper.LoadTests.Common.csproj" />
+    <Project Path="load-tests/src/YetAnotherBusWrapper.LoadTests.QueueConsumerApi/YetAnotherBusWrapper.LoadTests.QueueConsumerApi.csproj" />
+    <Project Path="load-tests/src/YetAnotherBusWrapper.LoadTests.SenderApi/YetAnotherBusWrapper.LoadTests.SenderApi.csproj" />
+    <Project Path="load-tests/src/YetAnotherBusWrapper.LoadTests.TopicConsumerApi/YetAnotherBusWrapper.LoadTests.TopicConsumerApi.csproj" />
+  </Folder>
   <Folder Name="/samples/">
     <File Path="samples/README.md" />
     <Project Path="samples/YetAnotherBusWrapper.Sample.Api/YetAnotherBusWrapper.Sample.Api.csproj" />

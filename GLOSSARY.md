@@ -85,3 +85,34 @@ _Avoid_: poison queue, error queue
 Giving up on a message at once by moving it to the dead-letter queue, without
 further retries.
 _Avoid_: rejecting, discarding
+
+### Load testing
+
+**Sender API**:
+The load-tested application that accepts HTTP requests and sends messages to
+the queue or the topic.
+_Avoid_: publisher API, producer API
+
+**Queue Consumer API**:
+The load-tested application whose consumer handles messages from the queue.
+_Avoid_: queue receiver API, queue listener
+
+**Topic Consumer API**:
+The load-tested application whose consumer handles messages from the topic's
+subscription.
+_Avoid_: topic receiver API, subscriber API
+
+**Smoke test**:
+A short check that a message sent through the Sender API reaches a consumer,
+for both the queue and the topic.
+_Avoid_: sanity test, health check
+
+**Performance test**:
+A load test that holds a constant request rate for one hour to measure
+throughput and latency and to reveal resource growth.
+_Avoid_: soak test, average load test, stress test
+
+**End-to-end latency**:
+The time from when the Sender API creates a message to when a consumer
+starts handling it.
+_Avoid_: delivery time, lag
