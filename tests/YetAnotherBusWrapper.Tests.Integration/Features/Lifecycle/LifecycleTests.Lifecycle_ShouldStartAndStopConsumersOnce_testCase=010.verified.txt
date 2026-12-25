@@ -1,0 +1,17 @@
+﻿{
+  TestCaseId: 10,
+  SendOutcomes: [],
+  Deliveries: [],
+  RemainingMessages: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Queue 'orders' already exists (entity name 'lifecycle-t010-orders')
+    }
+  ],
+  ThrownException: {
+    Message: A task was canceled.,
+    TypeName: TaskCanceledException
+  }
+}

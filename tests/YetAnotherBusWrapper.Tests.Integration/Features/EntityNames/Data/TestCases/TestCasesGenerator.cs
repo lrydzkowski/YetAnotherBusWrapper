@@ -15,5 +15,6 @@ internal static class TestCasesGenerator
         yield return new T09GenericProviderRegistration();
         yield return new T10DefaultProviderWithWebsiteInstanceId();
         yield return new T11DefaultProviderMachineName();
+        yield return new T12InstanceNameWithoutLettersOrDigits();
     }
 }

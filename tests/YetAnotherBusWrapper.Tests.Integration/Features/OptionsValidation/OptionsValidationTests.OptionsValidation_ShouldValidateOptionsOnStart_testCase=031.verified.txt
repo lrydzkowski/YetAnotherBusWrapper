@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 31,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Subscription 'orders/archive' requires SubscriptionName.,
+    TypeName: OptionsValidationException
+  }
+}

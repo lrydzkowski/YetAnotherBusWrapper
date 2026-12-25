@@ -31,5 +31,9 @@ internal static class TestCasesGenerator
         yield return new T25QueueWithUndefinedTransportType();
         yield return new T26TopicWithUndefinedTransportType();
         yield return new T27DisabledTopicWithUndefinedTransportType();
+        yield return new T28MissingTopicName();
+        yield return new T29MissingSubscriptionName();
+        yield return new T30QueueWithoutClientRetry();
+        yield return new T31SubscriptionOptionsWithoutConsumer();
     }
 }

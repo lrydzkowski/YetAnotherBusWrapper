@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 29,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Subscription 'orders/billing' requires SubscriptionName.,
+    TypeName: OptionsValidationException
+  }
+}

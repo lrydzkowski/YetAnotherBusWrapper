@@ -1,0 +1,25 @@
+﻿{
+  TestCaseId: 12,
+  ConfiguredQueueName: entity-names-t012-orders,
+  InstanceName: -_-,
+  UseInstanceSuffix: true,
+  QueueNamesAfterStart: [],
+  DeliveredMessages: [],
+  QueueNamesAfterStop: [],
+  Logs: [
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to create queue 'orders' (entity name 'entity-names-t012-orders')
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to delete queue 'orders' (entity name 'entity-names-t012-orders')
+    }
+  ],
+  ThrownException: {
+    Message: Instance name '-_-' used as the Queue name suffix contains no letters or digits.,
+    TypeName: InvalidOperationException
+  }
+}

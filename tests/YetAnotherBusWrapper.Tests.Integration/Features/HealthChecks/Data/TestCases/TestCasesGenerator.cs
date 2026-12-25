@@ -17,5 +17,6 @@ internal static class TestCasesGenerator
         yield return new T11DisabledSubscriptionHealthStatus();
         yield return new T12EnabledEntitiesIgnoreDisabledHealthStatus();
         yield return new T13DisabledHealthStatusFromConfiguration();
+        yield return new T14CredentialFailsToGetToken();
     }
 }

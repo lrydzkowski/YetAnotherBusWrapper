@@ -57,6 +57,15 @@ public sealed class LifecycleDriver
         }
     }
 
+    public async Task DisposeHostedServicesAsync()
+    {
+        IEnumerable<IHostedService> hostedServices = _host.Services.GetServices<IHostedService>();
+        foreach (IAsyncDisposable hostedService in hostedServices.OfType<IAsyncDisposable>())
+        {
+            await hostedService.DisposeAsync();
+        }
+    }
+
     public async Task DisposeHostAsync()
     {
         if (_host is IAsyncDisposable asyncDisposableHost)

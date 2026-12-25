@@ -12,5 +12,6 @@ internal static class TestCasesGenerator
         yield return new T06SanitizedMessageIdLongerThanLimit();
         yield return new T07SanitizedMessageIdWithoutLettersOrDigits();
         yield return new T08SanitizedMessageIdWithNonAsciiLetters();
+        yield return new T09SanitizedMessageIdFromNull();
     }
 }
