@@ -46,6 +46,28 @@ jobs:
           --solution YetAnotherBusWrapper.slnx
           --configuration Release
           --no-build
+          --results-directory artifacts/coverage
+          --coverage
+          --coverage-output-format cobertura
+          --coverage-output coverage.xml
+
+      - name: Publish coverage summary
+        run: |
+          dotnet tool install dotnet-reportgenerator-globaltool \
+            --version 5.6.4 \
+            --tool-path artifacts/tools
+          artifacts/tools/reportgenerator \
+            "-reports:artifacts/coverage/coverage.xml" \
+            "-targetdir:artifacts/coverage/report" \
+            "-reporttypes:MarkdownSummaryGithub;Html"
+          cat artifacts/coverage/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: artifacts/coverage
+          if-no-files-found: error
 
       - name: Pack
         run: |

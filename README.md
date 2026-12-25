@@ -29,6 +29,7 @@ options in whatever way it wants.
 - [Keeping core code independent of Service Bus](#keeping-core-code-independent-of-service-bus)
 - [Sample application](#sample-application)
 - [Load tests](#load-tests)
+- [Test coverage](#test-coverage)
 - [Releasing](#releasing)
 
 ## Packages
@@ -1246,6 +1247,40 @@ scenarios.
 `load-tests/` contains applications, Azure infrastructure and k6 tests that
 measure how the library behaves under load. See
 [load-tests/README.md](load-tests/README.md).
+
+## Test coverage
+
+The integration tests start the Service Bus emulator in Docker, so Docker must
+be running. Install
+[ReportGenerator](https://github.com/danielpalme/ReportGenerator) once:
+
+```powershell
+dotnet tool install -g dotnet-reportgenerator-globaltool --version 5.6.4
+```
+
+Run the tests with coverage, create an HTML report, and open it. Run these
+commands in PowerShell from the repository root:
+
+```powershell
+dotnet test `
+  --solution YetAnotherBusWrapper.slnx `
+  --configuration Release `
+  --results-directory artifacts/coverage `
+  --coverage `
+  --coverage-output-format cobertura `
+  --coverage-output coverage.xml
+reportgenerator `
+  "-reports:artifacts/coverage/coverage.xml" `
+  "-targetdir:artifacts/coverage/html" `
+  "-reporttypes:Html" `
+  "-filefilters:-*.g.cs"
+Invoke-Item artifacts/coverage/html/index.html
+```
+
+The report covers the `YetAnotherBusWrapper` and
+`YetAnotherBusWrapper.Abstractions` assemblies. The `Build` job in GitHub
+Actions shows the same summary on the page of the workflow run and uploads the
+full report as the `coverage` artifact.
 
 ## Releasing
 
