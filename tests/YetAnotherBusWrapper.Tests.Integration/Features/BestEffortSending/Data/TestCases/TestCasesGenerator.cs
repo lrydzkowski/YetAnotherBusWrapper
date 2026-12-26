@@ -13,5 +13,7 @@ internal static class TestCasesGenerator
         yield return new T07MissingTopic();
         yield return new T08SkipOversizedMessage();
         yield return new T09FailedSendAfterSkippedMessage();
+        yield return new T10ConfigureMessageThrows();
+        yield return new T11SerializerThrows();
     }
 }

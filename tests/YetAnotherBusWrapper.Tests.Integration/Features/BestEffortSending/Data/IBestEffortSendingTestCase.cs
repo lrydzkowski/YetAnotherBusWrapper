@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
@@ -20,5 +21,6 @@ public interface IBestEffortSendingTestCase
     void ConfigureQueueNamespace(NamespaceOptions options);
     void ConfigureTopicNamespace(NamespaceOptions options);
     void ConfigureQueue(QueueOptions options);
+    void ConfigureQueueMessage(ServiceBusMessage serviceBusMessage, ReportGenerated message);
     void ConfigureTopic(TopicOptions options);
 }

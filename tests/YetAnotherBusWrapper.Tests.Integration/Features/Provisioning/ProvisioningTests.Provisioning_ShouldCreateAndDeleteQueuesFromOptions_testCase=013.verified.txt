@@ -1,0 +1,32 @@
+﻿{
+  TestCaseId: 13,
+  Started: true,
+  Stopped: true,
+  CreateOptions: null,
+  QueueAfterStart: {
+    Name: provisioning-t013-orders,
+    MaxDeliveryCount: 3,
+    RequiresDuplicateDetection: false,
+    DuplicateDetectionHistoryTimeWindow: 00:10:00,
+    LockDuration: 00:01:00
+  },
+  QueueAfterStop: null,
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'provisioning-t013-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Queue 'orders' already exists (entity name 'provisioning-t013-orders')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'orders' (entity name 'provisioning-t013-orders')
+    }
+  ],
+  ThrownException: null
+}

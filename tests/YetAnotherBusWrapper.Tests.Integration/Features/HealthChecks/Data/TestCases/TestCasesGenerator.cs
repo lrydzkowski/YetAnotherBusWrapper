@@ -20,5 +20,6 @@ internal static class TestCasesGenerator
         yield return new T14CredentialFailsToGetToken();
         yield return new T15DisabledTopicHealthCheck();
         yield return new T16InvalidTopicOptions();
+        yield return new T17HealthChecksAddedTwice();
     }
 }

@@ -1,0 +1,52 @@
+﻿{
+  TestCaseId: 1,
+  Events: [
+    {
+      Kind: Consumed,
+      OrderId: order-001,
+      ConsumerInstance: 1,
+      DependencyInstance: 1,
+      DependencyInstanceOfOtherService: 1
+    },
+    {
+      Kind: DependencyDisposed,
+      OrderId: null,
+      ConsumerInstance: null,
+      DependencyInstance: 1,
+      DependencyInstanceOfOtherService: null
+    },
+    {
+      Kind: Consumed,
+      OrderId: order-002,
+      ConsumerInstance: 2,
+      DependencyInstance: 2,
+      DependencyInstanceOfOtherService: 2
+    },
+    {
+      Kind: DependencyDisposed,
+      OrderId: null,
+      ConsumerInstance: null,
+      DependencyInstance: 2,
+      DependencyInstanceOfOtherService: null
+    }
+  ],
+  RemainingMessages: [],
+  DeadLetteredMessages: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'consumer-scopes-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'consumer-scopes-t001-orders')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 2 messages to 'orders'
+    }
+  ]
+}

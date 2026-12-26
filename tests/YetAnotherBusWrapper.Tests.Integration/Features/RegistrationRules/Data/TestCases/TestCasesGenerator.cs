@@ -31,5 +31,8 @@ internal static class TestCasesGenerator
         yield return new T36QueueWithBlankNamespaceName();
         yield return new T37TopicWithBlankNamespaceName();
         yield return new T38DefaultAndNamedNamespaces();
+        yield return new T39BlankQueueName();
+        yield return new T40BlankTopicName();
+        yield return new T41BlankSubscriptionName();
     }
 }

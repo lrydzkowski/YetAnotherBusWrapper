@@ -1,0 +1,8 @@
+﻿{
+  TestCaseId: 40,
+  Registered: false,
+  ThrownException: {
+    Message: The value cannot be an empty string or composed entirely of whitespace. (Parameter 'logicalEntityName'),
+    TypeName: ArgumentException
+  }
+}

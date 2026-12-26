@@ -89,6 +89,12 @@ internal sealed class YetAnotherBusWrapperRegistry
             ?? throw new InvalidOperationException($"Topic '{logicalEntityName}' isn't registered.");
     }
 
+    public SubscriptionRegistration GetSubscription(string logicalEntityName)
+    {
+        return FindSubscription(logicalEntityName)
+            ?? throw new InvalidOperationException($"Subscription '{logicalEntityName}' isn't registered.");
+    }
+
     public SubscriptionRegistration? FindSubscription(string logicalEntityName)
     {
         return _subscriptions.GetValueOrDefault(logicalEntityName);

@@ -1,0 +1,46 @@
+﻿{
+  TestCaseId: 2,
+  Events: [],
+  RemainingMessages: [],
+  DeadLetteredMessages: [
+    {
+      MessageId: Guid_1,
+      CorrelationId: null,
+      Body: {"orderId":"order-001","quantity":1,"status":"New"},
+      DeliveryCount: 3,
+      DeadLetterReason: MaxDeliveryCountExceeded
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'consumer-scopes-t002-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'consumer-scopes-t002-orders')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Error,
+      Logger: ReceivedMessageDispatcher,
+      Message: Consumer 'YetAnotherBusWrapper.Tests.Integration.Features.ConsumerScopes.Data.ScopeTrackingConsumer' failed to handle message 'Guid_1' from 'orders'
+    },
+    {
+      Level: Error,
+      Logger: ReceivedMessageDispatcher,
+      Message: Consumer 'YetAnotherBusWrapper.Tests.Integration.Features.ConsumerScopes.Data.ScopeTrackingConsumer' failed to handle message 'Guid_1' from 'orders'
+    },
+    {
+      Level: Error,
+      Logger: ReceivedMessageDispatcher,
+      Message: Consumer 'YetAnotherBusWrapper.Tests.Integration.Features.ConsumerScopes.Data.ScopeTrackingConsumer' failed to handle message 'Guid_1' from 'orders'
+    }
+  ]
+}

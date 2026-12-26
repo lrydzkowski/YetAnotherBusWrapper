@@ -15,5 +15,8 @@ internal static class TestCasesGenerator
         yield return new T09TwoConsumersFailToStop();
         yield return new T10ConsumerStopCancelled();
         yield return new T11HostedServicesDisposedTwice();
+        yield return new T12FailedStartupStopsStartedConsumers();
+        yield return new T13StartedAgainAfterFailedStartup();
+        yield return new T14StartedAfterDispose();
     }
 }

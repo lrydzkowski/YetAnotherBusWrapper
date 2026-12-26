@@ -17,6 +17,8 @@ internal class T11QueueCreatedDuringProvisioning : IProvisioningTestCase
 
     public bool QueueCreatedDuringProvisioning => true;
 
+    public bool StartCancelledDuringProvisioning => false;
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.CreateOnStartup = true;

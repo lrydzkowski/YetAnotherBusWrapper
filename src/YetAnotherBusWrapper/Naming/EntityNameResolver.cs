@@ -128,7 +128,7 @@ internal sealed partial class EntityNameResolver
 
     private static string Cut(string name, int maxLength)
     {
-        return name[..maxLength].TrimEnd('-');
+        return name.Length <= maxLength ? name : name[..maxLength].TrimEnd('-');
     }
 
     private static string HashInstanceSuffix(string instanceSuffix)

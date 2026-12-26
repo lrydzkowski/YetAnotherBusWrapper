@@ -1,0 +1,84 @@
+﻿{
+  TestCaseId: 9,
+  FirstWebSocketCount: 0,
+  SecondWebSocketCount: 0,
+  EntitiesAfterStart: [
+    namespaces-t009-order-events,
+    namespaces-t009-order-events/audit
+  ],
+  SendOutcomes: [
+    {
+      SenderKey: order-events,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_2,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  Health: [
+    {
+      Name: yetanotherbuswrapper-subscription-order-events/audit,
+      Status: Healthy,
+      Description: The subscription 'order-events/audit' (entity name 'namespaces-t009-order-events/audit') exists.
+    },
+    {
+      Name: yetanotherbuswrapper-topic-order-events,
+      Status: Healthy,
+      Description: The topic 'order-events' (entity name 'namespaces-t009-order-events') exists.
+    }
+  ],
+  EntitiesAfterStop: [
+    namespaces-t009-order-events,
+    namespaces-t009-order-events/audit
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'order-events' (entity name 'namespaces-t009-order-events') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'order-events/audit' (entity name 'namespaces-t009-order-events/audit') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'order-events' (entity name 'namespaces-t009-order-events')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'order-events/audit' (entity name 'namespaces-t009-order-events/audit')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'order-events'
+    }
+  ]
+}

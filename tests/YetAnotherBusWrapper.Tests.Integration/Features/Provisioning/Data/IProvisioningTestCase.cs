@@ -9,6 +9,7 @@ public interface IProvisioningTestCase
     string QueueLogicalName { get; }
     int? ExistingQueueMaxDeliveryCount { get; }
     bool QueueCreatedDuringProvisioning { get; }
+    bool StartCancelledDuringProvisioning { get; }
     void ConfigureQueue(QueueOptions options);
     void ConfigureCreateOptions(CreateQueueOptions options);
 }

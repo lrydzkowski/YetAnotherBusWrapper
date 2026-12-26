@@ -11,5 +11,6 @@ internal static class TestCasesGenerator
         yield return new T05UnregisteredNamespaceWithHostedServicesDisabled();
         yield return new T07ConnectionChangedAfterStart();
         yield return new T08UnregisteredDefaultNamespaceWithHostedServicesDisabled();
+        yield return new T09NamespaceSetAfterSubscription();
     }
 }

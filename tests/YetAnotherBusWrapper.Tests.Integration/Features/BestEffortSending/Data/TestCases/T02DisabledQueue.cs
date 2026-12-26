@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
@@ -44,6 +45,10 @@ internal class T02DisabledQueue : IBestEffortSendingTestCase
     {
         options.BestEffort = true;
         options.Enabled = false;
+    }
+
+    public void ConfigureQueueMessage(ServiceBusMessage serviceBusMessage, ReportGenerated message)
+    {
     }
 
     public void ConfigureTopic(TopicOptions options)

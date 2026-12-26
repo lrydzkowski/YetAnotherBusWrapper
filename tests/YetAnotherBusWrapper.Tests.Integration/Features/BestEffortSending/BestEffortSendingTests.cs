@@ -175,13 +175,17 @@ public class BestEffortSendingTests
                         );
                     builder.AddQueue<ReportGenerated>(
                         testCase.QueueLogicalName,
-                        queue => queue.Options.Configure(
-                            options =>
-                            {
-                                options.QueueName = queueName;
-                                testCase.ConfigureQueue(options);
-                            }
-                        )
+                        queue =>
+                        {
+                            queue.ConfigureMessage(testCase.ConfigureQueueMessage);
+                            queue.Options.Configure(
+                                options =>
+                                {
+                                    options.QueueName = queueName;
+                                    testCase.ConfigureQueue(options);
+                                }
+                            );
+                        }
                     );
                     builder.AddTopic<OrderPlaced>(
                         testCase.TopicLogicalName,

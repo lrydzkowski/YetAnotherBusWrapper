@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
@@ -48,6 +49,10 @@ internal class T08SkipOversizedMessage : IBestEffortSendingTestCase
     public void ConfigureQueue(QueueOptions options)
     {
         options.BestEffort = true;
+    }
+
+    public void ConfigureQueueMessage(ServiceBusMessage serviceBusMessage, ReportGenerated message)
+    {
     }
 
     public void ConfigureTopic(TopicOptions options)

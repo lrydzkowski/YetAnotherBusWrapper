@@ -46,7 +46,9 @@ public class ProvisioningTests
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
         string queueName = scope.GetQueueName(testCase.QueueLogicalName);
         await PrepareExistingQueueAsync(testCase, scope, queueName, cancellationToken);
-        CreateOptionsRecorder createOptionsRecorder = new(testCase, scope.Inspector);
+        using CancellationTokenSource startSource =
+            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        CreateOptionsRecorder createOptionsRecorder = new(testCase, scope.Inspector, startSource);
 
         bool started = false;
         bool stopped = false;
@@ -55,7 +57,7 @@ public class ProvisioningTests
         try
         {
             using IHost host = BuildHost(testCase, scope, queueName, createOptionsRecorder);
-            await host.StartAsync(cancellationToken);
+            await host.StartAsync(startSource.Token);
             started = true;
             queueAfterStart = await scope.Inspector.GetQueueAsync(queueName, cancellationToken);
             await host.StopAsync(cancellationToken);
@@ -133,12 +135,18 @@ public class ProvisioningTests
     private sealed class CreateOptionsRecorder
     {
         private readonly EmulatorInspector _inspector;
+        private readonly CancellationTokenSource _startSource;
         private readonly IProvisioningTestCase _testCase;
 
-        public CreateOptionsRecorder(IProvisioningTestCase testCase, EmulatorInspector inspector)
+        public CreateOptionsRecorder(
+            IProvisioningTestCase testCase,
+            EmulatorInspector inspector,
+            CancellationTokenSource startSource
+        )
         {
             _testCase = testCase;
             _inspector = inspector;
+            _startSource = startSource;
         }
 
         public CreateQueueOptionsDto? CreateOptions { get; private set; }
@@ -150,6 +158,11 @@ public class ProvisioningTests
             if (_testCase.QueueCreatedDuringProvisioning)
             {
                 _inspector.CreateQueueAsync(options.Name, CancellationToken.None).GetAwaiter().GetResult();
+            }
+
+            if (_testCase.StartCancelledDuringProvisioning)
+            {
+                _startSource.Cancel();
             }
         }
     }

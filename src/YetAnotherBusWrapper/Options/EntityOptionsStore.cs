@@ -79,7 +79,7 @@ internal sealed class EntityOptionsStore
     private SubscriptionOptions CreateSubscriptionOptions(string logicalEntityName)
     {
         SubscriptionOptions options = _subscriptionOptionsFactory.Create(logicalEntityName);
-        options.SubscriptionName ??= _registry.FindSubscription(logicalEntityName)?.SubscriptionLogicalName;
+        options.SubscriptionName ??= _registry.GetSubscription(logicalEntityName).SubscriptionLogicalName;
 
         return options;
     }

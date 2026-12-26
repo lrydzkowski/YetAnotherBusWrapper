@@ -16,6 +16,8 @@ internal class T07DeletionFailure : IProvisioningTestCase
 
     public bool QueueCreatedDuringProvisioning => false;
 
+    public bool StartCancelledDuringProvisioning => false;
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.DeleteOnShutdown = true;

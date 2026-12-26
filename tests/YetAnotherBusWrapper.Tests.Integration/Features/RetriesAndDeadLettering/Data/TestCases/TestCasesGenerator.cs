@@ -22,5 +22,7 @@ internal static class TestCasesGenerator
         yield return new T16CustomSerializerDeadLetters();
         yield return new T17LockLostBeforeDeadLettering();
         yield return new T18ReasonCutBetweenSurrogates();
+        yield return new T19ConsumerThrowsCancellationWhileRunning();
+        yield return new T20SubscriptionConsumerAlwaysThrows();
     }
 }
