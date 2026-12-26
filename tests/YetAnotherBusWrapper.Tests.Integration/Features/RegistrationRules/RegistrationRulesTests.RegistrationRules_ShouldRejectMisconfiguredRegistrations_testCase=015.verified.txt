@@ -1,8 +1,0 @@
-﻿{
-  TestCaseId: 15,
-  Registered: false,
-  ThrownException: {
-    Message: Message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' is registered for several topics: 'order-events', 'order-events-copy'. Pass 'topicLogicalEntityName' to choose the topic of the consumer.,
-    TypeName: InvalidOperationException
-  }
-}

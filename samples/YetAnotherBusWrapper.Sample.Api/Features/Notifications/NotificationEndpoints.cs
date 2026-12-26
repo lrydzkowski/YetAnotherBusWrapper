@@ -18,7 +18,7 @@ internal static class NotificationEndpoints
     {
         SendResult result = await sender.SendAsync(
             new CustomerNotified(request.CustomerId, request.Text),
-            cancellationToken: cancellationToken
+            cancellationToken
         );
 
         return TypedResults.Ok(result);

@@ -3,7 +3,7 @@
   Started: false,
   Logs: [],
   ThrownException: {
-    Message: Queue 'orders' requires ConnectionString.,
+    Message: Default namespace requires ConnectionString.,
     TypeName: OptionsValidationException
   }
 }

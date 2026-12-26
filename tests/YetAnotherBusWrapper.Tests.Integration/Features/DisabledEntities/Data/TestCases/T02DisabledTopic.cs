@@ -3,8 +3,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.DisabledEntities.Data.TestCases;
 
-// Disables the topic (empty connection string, no topic name, no subscription names) while the queue stays enabled,
-// then sends one report to the queue and one order to the topic.
+// Disables the topic (no topic name, no subscription names, empty connection string in its namespace) while the queue
+// stays enabled, then sends one report to the queue and one order to the topic.
 // Expect: The host starts, neither the topic nor its subscriptions are provisioned and both subscription consumers
 // aren't started, the topic send throws InvalidOperationException "Can't send to topic 'orders' because it is
 // disabled.", and the report is sent and delivered to the queue consumer.
@@ -15,6 +15,8 @@ internal class T02DisabledTopic : IDisabledEntitiesTestCase
     public string QueueLogicalName => "reports";
 
     public string TopicLogicalName => "orders";
+
+    public string TopicNamespaceName => "events";
 
     public string BillingSubscriptionName => "billing";
 
@@ -30,6 +32,15 @@ internal class T02DisabledTopic : IDisabledEntitiesTestCase
 
     public int ExpectedShippingDeliveries => 0;
 
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+        options.ConnectionString = "";
+    }
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.CreateOnStartup = true;
@@ -39,7 +50,6 @@ internal class T02DisabledTopic : IDisabledEntitiesTestCase
     {
         options.CreateOnStartup = true;
         options.Enabled = false;
-        options.ConnectionString = "";
         options.TopicName = null;
     }
 

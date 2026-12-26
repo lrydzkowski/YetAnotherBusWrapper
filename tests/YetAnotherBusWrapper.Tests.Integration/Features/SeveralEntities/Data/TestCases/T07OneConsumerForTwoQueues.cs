@@ -25,9 +25,12 @@ internal class T07OneConsumerForTwoQueues : ISeveralEntitiesTestCase
 
     public bool DisposeAsynchronously => true;
 
-    public void RegisterConsumers(YetAnotherBusWrapperBuilder builder)
+    public void RegisterQueueConsumer(QueueBuilder<OrderPlaced> queue)
     {
-        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>("orders");
-        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>("orders-copy");
+        queue.AddConsumer<RecordingConsumer<OrderPlaced>>();
+    }
+
+    public void RegisterTopicConsumer(TopicBuilder<OrderPlaced> topic)
+    {
     }
 }

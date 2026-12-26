@@ -3,7 +3,7 @@
   Started: false,
   Logs: [],
   ThrownException: {
-    Message: Topic 'orders' has a FullyQualifiedNamespace that isn't a host name. A host name such as example.servicebus.windows.net is expected, not a URI or a connection string.,
+    Message: Default namespace has a FullyQualifiedNamespace that isn't a host name. A host name such as example.servicebus.windows.net is expected, not a URI or a connection string.,
     TypeName: OptionsValidationException
   }
 }

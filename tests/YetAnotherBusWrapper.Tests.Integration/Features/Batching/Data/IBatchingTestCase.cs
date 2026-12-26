@@ -9,6 +9,8 @@ public interface IBatchingTestCase
     string QueueLogicalName { get; }
     bool QueueExistsBeforeStart { get; }
     bool SendAsSingleMessage { get; }
+    bool SendWithTokenOnly { get; }
+    bool CancelSend { get; }
     SendOptions? SendOptions { get; }
     IReadOnlyList<ReportGenerated> Messages { get; }
 }

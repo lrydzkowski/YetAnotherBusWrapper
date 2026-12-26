@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 36,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Default namespace requires ConnectionString.,
+    TypeName: OptionsValidationException
+  }
+}

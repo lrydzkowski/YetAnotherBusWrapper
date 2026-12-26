@@ -111,15 +111,20 @@ public class CorrelationTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue(testCase.QueueLogicalName, configureMessage: testCase.ConfigureMessage)
-                            .Configure(
-                                options =>
+                        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                        builder.AddQueue<OrderPlaced>(
+                            testCase.QueueLogicalName,
+                            queue =>
+                            {
+                                queue.Options.Configure(options => options.QueueName = queueName);
+                                if (testCase.ConfigureMessage is not null)
                                 {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.QueueName = queueName;
+                                    queue.ConfigureMessage(testCase.ConfigureMessage);
                                 }
-                            );
-                        builder.AddQueueConsumer<FailingConsumer, OrderPlaced>();
+
+                                queue.AddConsumer<FailingConsumer>();
+                            }
+                        );
                     }
                 );
             }

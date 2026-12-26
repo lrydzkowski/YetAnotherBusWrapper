@@ -5,8 +5,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
-// Registers a queue whose ConnectionString and QueueName come from IOptions<QueueConnectionValues> registered in the
-// service collection.
+// Registers the default namespace and a queue whose ConnectionString and QueueName come from
+// IOptions<QueueConnectionValues> registered in the service collection.
 // Expect: Host starts without errors because the values resolved from the registered service pass validation.
 internal class T04ValuesFromRegisteredServices : IOptionsValidationTestCase
 {
@@ -21,13 +21,15 @@ internal class T04ValuesFromRegisteredServices : IOptionsValidationTestCase
                 values.QueueName = scope.GetQueueName("orders");
             }
         );
-        builder.AddQueue<OrderPlaced>("orders")
+        builder.AddNamespace()
             .Configure<IOptions<QueueConnectionValues>>(
-                (options, values) =>
-                {
-                    options.ConnectionString = values.Value.ConnectionString;
-                    options.QueueName = values.Value.QueueName;
-                }
+                (options, values) => options.ConnectionString = values.Value.ConnectionString
             );
+        builder.AddQueue<OrderPlaced>(
+            "orders",
+            queue => queue.Options.Configure<IOptions<QueueConnectionValues>>(
+                (options, values) => options.QueueName = values.Value.QueueName
+            )
+        );
     }
 }

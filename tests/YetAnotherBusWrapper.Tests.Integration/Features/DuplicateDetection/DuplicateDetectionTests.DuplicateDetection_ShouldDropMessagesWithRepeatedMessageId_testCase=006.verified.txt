@@ -57,6 +57,11 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'duplicate-detection-t006-orders') uses the default namespace
+    },
+    {
+      Level: Information,
       Logger: TopicProvisioner,
       Message: Created topic 'orders' (entity name 'duplicate-detection-t006-orders')
     },

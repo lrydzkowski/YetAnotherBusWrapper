@@ -5,5 +5,6 @@ namespace YetAnotherBusWrapper.Registration;
 internal sealed record TopicRegistration(
     Type MessageType,
     string LogicalEntityName,
-    Action<CreateTopicOptions>? ConfigureCreateOptions
+    Func<string> GetNamespaceName,
+    Action<CreateTopicOptions> ConfigureCreateOptions
 ) : IEntityRegistration;

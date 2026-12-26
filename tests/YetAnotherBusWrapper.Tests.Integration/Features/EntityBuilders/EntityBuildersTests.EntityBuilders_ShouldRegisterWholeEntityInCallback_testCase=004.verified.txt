@@ -1,0 +1,95 @@
+﻿{
+  TestCaseId: 4,
+  Queues: [
+    {
+      Name: entity-builders-t004-orders,
+      MaxDeliveryCount: 10,
+      RequiresDuplicateDetection: false,
+      DuplicateDetectionHistoryTimeWindow: 00:10:00,
+      LockDuration: 00:01:00
+    }
+  ],
+  Topics: [
+    {
+      Topic: {
+        Name: entity-builders-t004-order-events,
+        RequiresDuplicateDetection: false,
+        DuplicateDetectionHistoryTimeWindow: 00:10:00
+      },
+      Subscriptions: []
+    }
+  ],
+  SendOutcomes: [
+    {
+      SenderKey: entity-builders-t004-orders,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    },
+    {
+      SenderKey: entity-builders-t004-order-events,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_2
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [
+    {
+      Consumer: RecordingConsumer,
+      Deliveries: []
+    },
+    {
+      Consumer: BillingConsumer,
+      Deliveries: []
+    },
+    {
+      Consumer: ShippingConsumer,
+      Deliveries: []
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'entity-builders-t004-orders' (entity name 'entity-builders-t004-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'entity-builders-t004-order-events' (entity name 'entity-builders-t004-order-events') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'entity-builders-t004-orders' (entity name 'entity-builders-t004-orders')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'entity-builders-t004-order-events' (entity name 'entity-builders-t004-order-events')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'entity-builders-t004-orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'entity-builders-t004-order-events'
+    }
+  ],
+  ThrownException: null
+}

@@ -16,6 +16,10 @@ internal class T04OversizedSingleMessage : IBatchingTestCase
 
     public bool SendAsSingleMessage => false;
 
+    public bool SendWithTokenOnly => false;
+
+    public bool CancelSend => false;
+
     public SendOptions? SendOptions => null;
 
     public IReadOnlyList<ReportGenerated> Messages => [new(1, new string('x', 300 * 1024))];

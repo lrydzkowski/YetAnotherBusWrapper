@@ -1,8 +1,8 @@
 # YetAnotherBusWrapper
 
 YetAnotherBusWrapper connects ASP.NET Core applications to Azure Service Bus.
-An application registers each queue, topic, and subscription once. It then
-sends messages through a typed sender and receives them through a typed
+An application registers each namespace, queue, topic, and subscription once. It
+then sends messages through a typed sender and receives them through a typed
 consumer, and neither type depends on the Azure SDK. The library provisions
 entities, starts and stops consumers, shares connections, and reports health.
 
@@ -27,6 +27,7 @@ options in whatever way it wants.
 - [Health checks](#health-checks)
 - [Per-instance broadcast subscriptions](#per-instance-broadcast-subscriptions)
 - [Keeping core code independent of Service Bus](#keeping-core-code-independent-of-service-bus)
+- [Upgrading from a release candidate](#upgrading-from-a-release-candidate)
 - [Sample application](#sample-application)
 - [Load tests](#load-tests)
 - [Test coverage](#test-coverage)
@@ -104,16 +105,15 @@ public sealed class OrderPlacedConsumer : IMessageConsumer<OrderPlaced>
 }
 ```
 
-The host registers the queue and its consumer, and binds their options from
-its own configuration:
+The host registers the namespace, the queue, and its consumer, and binds their
+options from its own configuration:
 
 ```json
 {
   "ServiceBus": {
     "ConnectionString": "Endpoint=sb://example.servicebus.windows.net/;...",
+    "CreateOnStartup": true,
     "Orders": {
-      "QueueName": "orders",
-      "CreateOnStartup": true,
       "MaxDeliveryCount": 5,
       "Consumer": {
         "MaxConcurrentCalls": 4
@@ -130,20 +130,24 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 IConfigurationSection serviceBus = builder.Configuration.GetSection(
     "ServiceBus"
 );
-string? connectionString = serviceBus["ConnectionString"];
 
 builder.Services.AddYetAnotherBusWrapper(bus =>
 {
-    bus.AddQueue<OrderPlaced>("orders")
-        .Configure(options => options.ConnectionString = connectionString)
-        .Bind(serviceBus.GetSection("Orders"));
-    bus.AddQueueConsumer<OrderPlacedConsumer, OrderPlaced>()
-        .Bind(serviceBus.GetSection("Orders:Consumer"));
+    bus.AddNamespace().Bind(serviceBus);
+    bus.AddQueue<OrderPlaced>("orders", queue =>
+    {
+        queue.Options.Bind(serviceBus.GetSection("Orders"));
+        queue.AddConsumer<OrderPlacedConsumer>()
+            .Bind(serviceBus.GetSection("Orders:Consumer"));
+    });
 });
 
 WebApplication app = builder.Build();
 app.Run();
 ```
+
+The queue is named `orders` in the namespace, because the options don't set
+another name.
 
 Any class can now send an `OrderPlaced` message through
 `IMessageSender<OrderPlaced>`, and `OrderPlacedConsumer` receives it.
@@ -154,110 +158,187 @@ Any class can now send an `OrderPlaced` message through
 Its callback receives a `YetAnotherBusWrapperBuilder`. Calling
 `AddYetAnotherBusWrapper` more than once adds to the same registrations.
 
+### Namespaces
+
+`AddNamespace()` registers the default namespace, which holds the connection
+settings and the [provisioning defaults](#provisioning) of its entities. Queues
+and topics use it unless they choose another one:
+
+```csharp
+builder.Services.AddYetAnotherBusWrapper(bus =>
+{
+    bus.AddNamespace()
+        .Configure(options => options.ConnectionString = connectionString);
+    bus.AddQueue<OrderPlaced>("orders");
+    bus.AddTopic<PriceChanged>("prices");
+});
+```
+
+To work with more namespaces, register each one by name with
+`AddNamespace(name)` and choose it with `UseNamespace(name)` on the queue or
+topic:
+
+```csharp
+builder.Services.AddYetAnotherBusWrapper(bus =>
+{
+    bus.AddNamespace().Bind(serviceBus);
+    bus.AddNamespace("billing")
+        .Bind(builder.Configuration.GetSection("BillingServiceBus"));
+    bus.AddQueue<OrderPlaced>("orders");
+    bus.AddQueue<OrderPlaced>(
+        "billing-orders",
+        queue => queue.UseNamespace("billing")
+    );
+});
+```
+
+The name is used only in the application. It doesn't have to match the name of
+the namespace in Azure. A subscription always uses the namespace of its topic.
+
+Namespaces and entities can be registered in any order. An enabled entity whose
+namespace isn't registered fails startup with a message that names the entity.
+With [hosted services turned off](#clients-and-lifecycle), the error is thrown
+when the client of the entity is first needed.
+
 ### Queues
 
 `AddQueue<TMessage>(logicalEntityName)` registers a queue for a message type
 under a logical entity name, and registers `IMessageSender<TMessage>` for
-it. The logical entity name is the name the application uses in its own
-options. The entity name in the namespace comes from `QueueName`.
+it. The logical entity name is the name the application uses to refer to the
+queue. It is also the name of the queue in the namespace, unless `QueueName`
+sets a different one.
 
-`AddQueueConsumer<TConsumer, TMessage>()` registers a consumer for the queue
-of `TMessage`. The queue must be registered first. A queue has at most one
-consumer. When `TMessage` has several queues, pass `queueLogicalEntityName`
-to choose one.
-
-### Topics and subscriptions
-
-`AddTopic<TMessage>(logicalEntityName)` registers a topic and its sender.
-
-`AddTopicConsumer<TConsumer, TMessage>(subscriptionLogicalName)` registers
-a consumer together with its own subscription on the topic of `TMessage`.
-Register a consumer once per subscription to handle the same message type
-independently in several consumers:
+A send-only queue needs nothing more:
 
 ```csharp
-builder.Services.AddYetAnotherBusWrapper(bus =>
+bus.AddQueue<OrderPlaced>("orders");
+```
+
+Pass a callback to set up the rest of the queue. The callback receives a
+builder with these members:
+
+- `Options`: the `OptionsBuilder<QueueOptions>` of the queue.
+- `UseNamespace(name)`: chooses a [named namespace](#namespaces).
+- `ConfigureMessage`: changes [outgoing
+  messages](#message-id-session-id-and-application-properties).
+- `ConfigureCreateOptions`: changes the options for
+  [creating the queue](#provisioning).
+- `AddConsumer<TConsumer>()`: registers the consumer of the queue and returns
+  its `OptionsBuilder<QueueConsumerOptions>`. A queue has at most one consumer.
+
+```csharp
+bus.AddQueue<OrderPlaced>("orders", queue =>
 {
-    bus.AddTopic<PriceChanged>("prices")
-        .Configure(options => options.ConnectionString = connectionString)
-        .Bind(serviceBus.GetSection("Prices"));
-    bus.AddTopicConsumer<PriceCacheConsumer, PriceChanged>("cache")
-        .Bind(serviceBus.GetSection("Prices:Cache"));
-    bus.AddTopicConsumer<PriceSearchIndexConsumer, PriceChanged>("search")
-        .Bind(serviceBus.GetSection("Prices:Search"));
+    queue.Options.Configure(options => options.MaxDeliveryCount = 5);
+    queue.AddConsumer<OrderPlacedConsumer>()
+        .Configure(options => options.MaxConcurrentCalls = 4);
 });
 ```
 
-When `TMessage` has several topics, pass `topicLogicalEntityName` to choose
+### Topics and subscriptions
+
+`AddTopic<TMessage>(logicalEntityName)` registers a topic and its sender. The
+name of the topic in the namespace is the logical entity name, unless
+`TopicName` sets a different one. The callback receives a builder with
+`Options`, `UseNamespace`, `ConfigureMessage`, and `ConfigureCreateOptions`,
+which work as they do for a queue.
+
+`AddSubscription<TConsumer>(name)` on that builder registers a consumer together
+with its own subscription on the topic. Add several subscriptions to handle the
+same message independently in several consumers:
+
+```csharp
+bus.AddTopic<PriceChanged>("prices", topic =>
+{
+    topic.Options.Bind(serviceBus.GetSection("Prices"));
+    topic.AddSubscription<PriceCacheConsumer>("cache");
+    topic.AddSubscription<PriceSearchIndexConsumer>(
+        "search",
+        subscription => subscription.Options.Bind(
+            serviceBus.GetSection("Prices:Search")
+        )
+    );
+});
+```
+
+The optional callback of `AddSubscription` receives a builder with `Options` and
+`ConfigureCreateOptions`. The name of the subscription in the namespace is the
+name passed to `AddSubscription`, unless `SubscriptionName` sets a different
 one.
 
-A subscription has no connection string of its own. It uses the
-connection of its topic.
+A consumer must implement `IMessageConsumer<TMessage>` for the message type of
+its queue or topic. Otherwise the code doesn't compile. A queue and its consumer
+are registered in one place, and so are a topic and its subscriptions.
 
 ### Several entities per message type
 
 A message type can be registered for any number of queues and topics. Each
-queue or topic carries one message type. A consumer registration names its
-entity when the message type has several entities of that kind. One consumer
-class can be registered for several entities:
+queue or topic carries one message type. One consumer class can be registered on
+several entities:
 
 ```csharp
 builder.Services.AddYetAnotherBusWrapper(bus =>
 {
-    bus.AddTopic<PriceChanged>("prices-eu")
-        .Bind(serviceBus.GetSection("PricesEu"));
-    bus.AddTopic<PriceChanged>("prices-us")
-        .Bind(serviceBus.GetSection("PricesUs"));
-    bus.AddTopicConsumer<PriceCacheConsumer, PriceChanged>(
-            "cache",
-            topicLogicalEntityName: "prices-eu"
-        )
-        .Bind(serviceBus.GetSection("PricesEu:Cache"));
-    bus.AddTopicConsumer<PriceCacheConsumer, PriceChanged>(
-            "cache",
-            topicLogicalEntityName: "prices-us"
-        )
-        .Bind(serviceBus.GetSection("PricesUs:Cache"));
+    bus.AddNamespace("eu").Bind(serviceBus.GetSection("Eu"));
+    bus.AddNamespace("us").Bind(serviceBus.GetSection("Us"));
+    bus.AddTopic<PriceChanged>("prices-eu", topic =>
+    {
+        topic.UseNamespace("eu");
+        topic.AddSubscription<PriceCacheConsumer>("cache");
+    });
+    bus.AddTopic<PriceChanged>("prices-us", topic =>
+    {
+        topic.UseNamespace("us");
+        topic.AddSubscription<PriceCacheConsumer>("cache");
+    });
 });
 ```
 
-Each topic has its own options, so the topics can be in different namespaces.
-To send to one of the entities, resolve its sender by key, as described in
+The entities can be in the same namespace or, as here, in different ones. To
+send to one of the entities, resolve its sender by key, as described in
 [Keyed senders](#keyed-senders).
 
 ### Options
 
-Each registration returns an `OptionsBuilder<T>` for its options type, so
-the host decides where values come from. Use `Configure`, `Bind`,
-`BindConfiguration`, `PostConfigure`, or any other options builder method.
-Options are named options, and the name is the logical entity name. The
-logical entity name of a subscription combines the topic's logical entity
-name and the name passed to `AddTopicConsumer`, for example
-`prices/cache`.
+`AddNamespace` and `AddConsumer` return an `OptionsBuilder<T>`, and the queue,
+topic, and subscription builders have one in `Options`, so the host decides
+where values come from. Use `Configure`, `Bind`, `BindConfiguration`, `PostConfigure`,
+or any other options builder method. Options are named options:
 
-Shared values, such as the connection string, can come from one place and
-entity values from another, as in the examples above. Options registered
-later override earlier ones, so a `Bind` after `Configure` lets an entity
-section override the shared connection string.
+- The options of a queue, its consumer, or a topic use the logical entity name.
+- The logical entity name of a subscription combines the topic's logical entity
+  name and the name passed to `AddSubscription`, for example `prices/cache`.
+- The options of a named namespace use the name passed to `AddNamespace`. The
+  default namespace uses `Options.DefaultName`.
 
-The library reads each entity's options once, when the host starts, and
-keeps them until the app stops. Configuration reloads, such as an edited
-`appsettings.json`, are not applied. Restart the app to apply new options.
+Options registered later override earlier ones, so a `Bind` after `Configure`
+lets a configuration section override values set in code.
+
+The library reads the options of namespaces and entities once, when the host
+starts, and keeps them until the app stops. Configuration reloads, such as an
+edited `appsettings.json`, are not applied. Restart the app to apply new options.
 
 To fill the options from environment variables, read them in your own code:
 
 ```csharp
-bus.AddQueue<OrderPlaced>("orders")
+bus.AddNamespace()
     .Configure(options =>
-    {
         options.ConnectionString = Environment.GetEnvironmentVariable(
             "ServiceBusConnection"
-        );
+        )
+    );
+bus.AddQueue<OrderPlaced>(
+    "orders",
+    queue => queue.Options.Configure(options =>
         options.QueueName = Environment.GetEnvironmentVariable(
             "OrdersQueueName"
-        );
-    });
+        )
+    )
+);
 ```
+
+When the `OrdersQueueName` variable isn't set, `QueueName` stays null and the
+logical entity name is used.
 
 The callback passed to `AddYetAnotherBusWrapper` runs during registration, so it
 has no service provider. To fill the options from registered services, use
@@ -265,7 +346,7 @@ has no service provider. To fill the options from registered services, use
 service:
 
 ```csharp
-bus.AddQueue<OrderPlaced>("orders")
+bus.AddNamespace()
     .Configure<IOptions<ConnectionStringsOptions>>(
         (options, connectionStrings) =>
             options.ConnectionString = connectionStrings.Value.ServiceBus
@@ -274,19 +355,21 @@ bus.AddQueue<OrderPlaced>("orders")
 
 A scoped service cannot be used as `TDep` directly.
 
-Queue, queue consumer, topic, and subscription options are validated when
-the host starts. An enabled queue needs `QueueName`, an enabled topic needs
-`TopicName`, and both need authentication settings as described in
-[Authentication](#authentication). An enabled subscription needs
-`SubscriptionName`. A missing value fails startup with a
-message that names the logical entity name and the missing option. Disabled
-entities skip validation, and so do the consumers of a disabled queue and
-the subscriptions of a disabled topic.
+Options are validated when the host starts. A namespace needs authentication
+settings, as described in [Authentication](#authentication). `QueueName`,
+`TopicName`, and `SubscriptionName` are optional, but a value that is set must
+not be empty or whitespace. An invalid value fails startup with a message that
+names the namespace or the logical entity name, and the option.
+
+Disabled entities skip validation, and so do the consumers of a disabled queue
+and the subscriptions of a disabled topic. Namespace options are validated only
+when at least one enabled entity uses the namespace. An invalid namespace is
+reported once, however many entities use it.
 
 Numeric and time options are validated at the same time, including options
 that the current setup does not use. A value outside its range fails startup
-with a message that names the logical entity name, the option, and the
-allowed range:
+with a message that names the namespace or the logical entity name, the option,
+and the allowed range:
 
 - `MaxDeliveryCount`: at least `1`.
 - `DuplicateDetectionWindow`: zero, or between 20 seconds and 7 days.
@@ -306,14 +389,14 @@ When more than one registration fails validation, startup throws an
 `AggregateException` that holds one `OptionsValidationException` for each
 of them.
 
-`QueueOptions`:
+`NamespaceOptions`:
 
-- `Enabled` (default `true`).
 - `ConnectionString`: the connection string of the namespace. Set this or
   `FullyQualifiedNamespace`.
 - `AdministrationConnectionString`: optional. When set, provisioning,
   deletion on shutdown, and existence health checks use it instead of
-  `ConnectionString` or `Credential`. It can't be set together with `AdministrationCredential`.
+  `ConnectionString` or `Credential`. It can't be set together with
+  `AdministrationCredential`.
 - `FullyQualifiedNamespace`: the host name of the namespace, for example
   `example.servicebus.windows.net`. Set this or `ConnectionString`.
 - `Credential`: the `TokenCredential` used with `FullyQualifiedNamespace`.
@@ -323,11 +406,26 @@ of them.
   `FullyQualifiedNamespace` instead of `Credential`.
   It requires `FullyQualifiedNamespace`. It can't be bound from
   configuration. Set it in code.
-- `QueueName`.
+- `CreateOnStartup` (default `false`): the default for the entities of the
+  namespace. See [Provisioning](#provisioning).
+- `FailStartupOnProvisioningError` (default `false`): the default for the
+  entities of the namespace.
+- `TransportType`: the Azure SDK enum `ServiceBusTransportType`, either
+  `AmqpTcp` (default) or `AmqpWebSockets`. Use `AmqpWebSockets` when outbound
+  port 5671 is blocked. It connects over port 443. It can be bound from
+  configuration by name.
+- `ClientRetry`: `MaxRetries` (default `2`), `TryTimeout` (default 10
+  seconds), and `MaxDelay` (default 2 seconds).
+
+`QueueOptions`:
+
+- `Enabled` (default `true`).
+- `QueueName` (default unset, which uses the logical entity name).
 - `UseInstanceSuffix` (default `false`).
-- `CreateOnStartup` (default `false`).
+- `CreateOnStartup` (default unset, which uses the value of the namespace).
 - `DeleteOnShutdown` (default `false`).
-- `FailStartupOnProvisioningError` (default `false`).
+- `FailStartupOnProvisioningError` (default unset, which uses the value of the
+  namespace).
 - `MaxDeliveryCount` (default `10`). Applied when the library creates the
   queue.
 - `DuplicateDetectionWindow` (default zero, which turns duplicate detection
@@ -342,25 +440,20 @@ of them.
   sender and consumers of this entity use instead of the application-wide one.
   It can't be bound from configuration. Set it in code, as described in
   [Serialization](#serialization).
-- `TransportType`: the Azure SDK enum `ServiceBusTransportType`, either
-  `AmqpTcp` (default) or `AmqpWebSockets`. Use `AmqpWebSockets` when outbound
-  port 5671 is blocked. It connects over port 443. It can be bound from
-  configuration by name. Entities that share a client need the same value, as
-  described in [Clients and lifecycle](#clients-and-lifecycle).
-- `ClientRetry`: `MaxRetries` (default `2`), `TryTimeout` (default 10
-  seconds), and `MaxDelay` (default 2 seconds).
 
 `TopicOptions` has the same options as `QueueOptions`, with `TopicName`
 instead of `QueueName`, and without `MaxDeliveryCount` and `HealthCheck`.
 A topic health check always checks existence. Subscriptions use the
-`TransportType` and `MessageSerializer` of their topic.
+`MessageSerializer` of their topic.
 
 `SubscriptionOptions`:
 
 - `Enabled` (default `true`).
-- `SubscriptionName`.
-- `UseInstanceSuffix`, `CreateOnStartup`, `DeleteOnShutdown`, and
-  `FailStartupOnProvisioningError` (all default `false`).
+- `SubscriptionName` (default unset, which uses the name passed to
+  `AddSubscription`).
+- `UseInstanceSuffix` and `DeleteOnShutdown` (both default `false`).
+- `CreateOnStartup` and `FailStartupOnProvisioningError` (both default unset,
+  which uses the value of the topic's namespace, not of the topic).
 - `MaxDeliveryCount` (default `10`). Applied when the library creates the
   subscription.
 - `HealthCheck`: `Existence` (default) or `Peek`.
@@ -372,7 +465,7 @@ A topic health check always checks existence. Subscriptions use the
 - The consumer processing options listed in
   [Processing options](#processing-options).
 
-`QueueConsumerOptions`, returned by `AddQueueConsumer`, holds the consumer
+`QueueConsumerOptions`, returned by `AddConsumer`, holds the consumer
 processing options for a queue consumer.
 
 ### Registration rules
@@ -382,24 +475,16 @@ carries one message type. These registrations throw
 `InvalidOperationException` immediately, inside the
 `AddYetAnotherBusWrapper` callback:
 
+- A second default namespace, or a second namespace with the same name.
 - A second queue with the logical entity name of a registered queue, or a
   second topic with the logical entity name of a registered topic.
 - A queue and a topic with the same message type and the same logical entity
   name, because the name is the key of the sender. With different message
   types they can share a name.
-- A queue consumer for a message type without a queue, or a topic consumer for
-  a message type without a topic.
-- A queue consumer without `queueLogicalEntityName` for a message type with
-  several queues, or a topic consumer without `topicLogicalEntityName` for a
-  message type with several topics.
-- A consumer that names a queue or topic that isn't registered or belongs to
-  another message type.
-- A second queue consumer for a queue that already has one.
-- The same subscription name passed to `AddTopicConsumer` twice for one
-  topic.
+- A second `AddConsumer` on one queue.
+- A second `AddSubscription` with the same name on one topic.
 
-The rules also apply across several `AddYetAnotherBusWrapper` calls. A consumer
-registration only sees the entities registered before it.
+The rules also apply across several `AddYetAnotherBusWrapper` calls.
 
 ### Serialization
 
@@ -432,13 +517,14 @@ integerEnumOptions.Converters.Clear();
 
 builder.Services.AddYetAnotherBusWrapper(bus =>
 {
-    bus.AddQueue<OrderPlaced>("orders")
-        .Bind(serviceBus.GetSection("Orders"))
-        .Configure(options =>
+    bus.AddQueue<OrderPlaced>(
+        "orders",
+        queue => queue.Options.Configure(options =>
             options.MessageSerializer = new JsonMessageSerializer(
                 integerEnumOptions
             )
-        );
+        )
+    );
 });
 ```
 
@@ -455,16 +541,17 @@ doesn't dispose it.
 
 ## Authentication
 
-Each queue and topic connects to its namespace in one of two ways:
+The application connects to each registered namespace in one of two ways:
 
 - With a connection string, set in `ConnectionString`.
 - With Entra ID, by setting `FullyQualifiedNamespace` to the host name of
   the namespace and `Credential` to a `TokenCredential`, for example a
   managed identity.
 
-Each entity chooses its own mode, so an application can move one entity at
-a time from connection strings to a credential. A subscription uses the
-settings of its topic.
+All entities of the namespace use the same settings. To move one entity at a time
+from a connection string to a credential, register the same Service Bus
+namespace a second time under a name, and choose it with `UseNamespace` on the
+entities that should use the credential.
 
 The host creates the credential. The library depends only on the
 `TokenCredential` type from `Azure.Core` and doesn't reference
@@ -479,21 +566,21 @@ instance in DI and forward it to the options with `Configure<TDep>`:
 builder.Services.AddSingleton<TokenCredential>(new DefaultAzureCredential());
 builder.Services.AddYetAnotherBusWrapper(bus =>
 {
-    bus.AddQueue<OrderPlaced>("orders")
+    bus.AddNamespace()
         .Configure<TokenCredential>((options, credential) =>
         {
             options.FullyQualifiedNamespace = "example.servicebus.windows.net";
             options.Credential = credential;
-            options.QueueName = "orders";
         });
+    bus.AddQueue<OrderPlaced>("orders");
 });
 ```
 
 `FullyQualifiedNamespace` is a plain string, so it can also come from
 `Bind`.
 
-Startup fails with a message that names the logical entity name and the
-option when an enabled queue or topic:
+Startup fails with a message that names the namespace and the option when a
+namespace that an enabled entity uses:
 
 - sets neither `ConnectionString` nor `FullyQualifiedNamespace`, or sets
   both;
@@ -506,20 +593,13 @@ option when an enabled queue or topic:
 - sets both `AdministrationConnectionString` and
   `AdministrationCredential`.
 
-Disabled entities skip these rules.
-
-Entities that use the same `FullyQualifiedNamespace` and the same
-credential instance share one client. Two credential instances get two
-clients, even if they represent the same identity, so register one
-credential and reuse it. See [Clients and lifecycle](#clients-and-lifecycle).
-
 The administration client, used for provisioning, deletion on shutdown,
 and `Existence` health checks, connects with the first of these settings
 that is set:
 
 1. `AdministrationConnectionString`.
 2. `FullyQualifiedNamespace` with `AdministrationCredential`.
-3. The main settings of the entity: `ConnectionString`, or
+3. The main settings of the namespace: `ConnectionString`, or
    `FullyQualifiedNamespace` with `Credential`.
 
 `AdministrationCredential` lets provisioning use a different identity from
@@ -527,21 +607,21 @@ the runtime one. The runtime identity in `Credential` then needs only Data
 Sender and Data Receiver, and only the administration identity needs Data
 Owner. The host creates both credentials, for example two
 `ManagedIdentityCredential` instances for two user-assigned identities, and
-reuses each instance for all entities. In this example
-`runtimeCredential` and `administrationCredential` hold those instances:
+sets them on the namespace. In this example `runtimeCredential` and
+`administrationCredential` hold those instances:
 
 ```csharp
 builder.Services.AddYetAnotherBusWrapper(bus =>
 {
-    bus.AddQueue<OrderPlaced>("orders")
+    bus.AddNamespace()
         .Configure(options =>
         {
             options.FullyQualifiedNamespace = "example.servicebus.windows.net";
             options.Credential = runtimeCredential;
             options.AdministrationCredential = administrationCredential;
-            options.QueueName = "orders";
             options.CreateOnStartup = true;
         });
+    bus.AddQueue<OrderPlaced>("orders");
 });
 ```
 
@@ -585,13 +665,16 @@ public sealed class OrderService
     {
         SendResult result = await _sender.SendAsync(
             new OrderPlaced(orderId, total),
-            cancellationToken: cancellationToken
+            cancellationToken
         );
 
         return result.MessageIds[0];
     }
 }
 ```
+
+To set [send options](#oversized-messages), pass a `SendOptions` instance between
+the message and the cancellation token.
 
 `SendResult` holds a `Status`, the IDs of the messages that were sent, and
 the positions of [skipped oversized messages](#oversized-messages). By
@@ -634,8 +717,8 @@ public sealed class PriceUpdateService
         CancellationToken cancellationToken
     )
     {
-        await _euSender.SendAsync(message, cancellationToken: cancellationToken);
-        await _usSender.SendAsync(message, cancellationToken: cancellationToken);
+        await _euSender.SendAsync(message, cancellationToken);
+        await _usSender.SendAsync(message, cancellationToken);
     }
 }
 ```
@@ -714,7 +797,7 @@ await _sender.SendAsync(
 
 ### Message ID, session ID, and application properties
 
-`AddQueue` and `AddTopic` accept a `configureMessage` action that receives
+`ConfigureMessage` on the queue or topic builder takes an action that receives
 the outgoing `ServiceBusMessage` and the message object. It runs after
 serialization, on every message, so call sites don't have to set these
 values:
@@ -724,18 +807,18 @@ using YetAnotherBusWrapper.Sending;
 
 bus.AddTopic<PriceChanged>(
     "prices",
-    configureMessage: (serviceBusMessage, message) =>
+    topic => topic.ConfigureMessage((serviceBusMessage, message) =>
     {
         serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(
             $"{message.ProductId}-{message.Price}"
         );
         serviceBusMessage.ApplicationProperties["productId"] =
             message.ProductId;
-    }
+    })
 );
 ```
 
-When `configureMessage` leaves the message ID empty, the sender sets a new
+When `ConfigureMessage` leaves the message ID empty, the sender sets a new
 GUID.
 
 `MessageIdSanitizer.Sanitize` lowercases the value, keeps only letters and
@@ -781,26 +864,25 @@ options:
 
 Set `SessionsEnabled` to handle the messages of one session in order. The
 queue or subscription must require sessions, and every message needs a
-session ID. Set the session ID in `configureMessage`. When the library
+session ID. Set the session ID in `ConfigureMessage`. When the library
 creates the queue or subscription, it sets `RequiresSession` from
 `SessionsEnabled`, before it runs the create-options callback. An entity
 that already exists is left unchanged, so it must already require sessions.
 
 ```csharp
-bus.AddQueue<OrderPlaced>(
-        "orders",
-        configureMessage: (serviceBusMessage, message) =>
-            serviceBusMessage.SessionId = message.OrderId
-    )
-    .Configure(options => options.ConnectionString = connectionString)
-    .Bind(serviceBus.GetSection("Orders"));
-bus.AddQueueConsumer<OrderPlacedConsumer, OrderPlaced>()
-    .Configure(options =>
-    {
-        options.SessionsEnabled = true;
-        options.MaxConcurrentSessions = 4;
-        options.SessionIdleTimeout = TimeSpan.FromSeconds(30);
-    });
+bus.AddQueue<OrderPlaced>("orders", queue =>
+{
+    queue.ConfigureMessage((serviceBusMessage, message) =>
+        serviceBusMessage.SessionId = message.OrderId
+    );
+    queue.AddConsumer<OrderPlacedConsumer>()
+        .Configure(options =>
+        {
+            options.SessionsEnabled = true;
+            options.MaxConcurrentSessions = 4;
+            options.SessionIdleTimeout = TimeSpan.FromSeconds(30);
+        });
+});
 ```
 
 ### Correlation ID and logging
@@ -882,45 +964,65 @@ succeeds but completing the message fails.
 
 ## Provisioning
 
-When the host starts, the library creates entities whose options set
-`CreateOnStartup`. Queues and topics are created first, then subscriptions.
-Consumers start after provisioning. An entity that already exists is left
-unchanged and counts as success, so restarts are safe.
+Provisioning is off by default. Set `CreateOnStartup` on a namespace to create
+all its enabled queues, topics, and subscriptions when the host starts. An entity
+can override the namespace in either direction with its own `CreateOnStartup`:
+
+```csharp
+bus.AddNamespace()
+    .Bind(serviceBus)
+    .Configure(options => options.CreateOnStartup = true);
+bus.AddQueue<OrderPlaced>("orders");
+bus.AddTopic<PriceChanged>(
+    "prices",
+    topic => topic.Options.Configure(options => options.CreateOnStartup = false)
+);
+```
+
+A subscription takes the default from the namespace of its topic, not from the
+topic. In the example, a subscription on `prices` would still be created.
+
+Queues and topics are created first, then subscriptions. Consumers start after
+provisioning. An entity that already exists is left unchanged and counts as
+success, so restarts are safe.
 
 The library builds the create options from `MaxDeliveryCount` and
 `DuplicateDetectionWindow`. A window greater than zero turns on duplicate
 detection, so Service Bus drops repeated messages with the same message ID
-within the window. For any other property, pass a callback that changes the
-create options before the entity is created:
+within the window. For any other property, use `ConfigureCreateOptions` on the
+queue, topic, or subscription builder. It changes the create options before the
+entity is created:
 
 ```csharp
 bus.AddQueue<OrderPlaced>(
     "orders",
-    configureCreateOptions: options =>
+    queue => queue.ConfigureCreateOptions(options =>
     {
         options.LockDuration = TimeSpan.FromMinutes(1);
         options.DefaultMessageTimeToLive = TimeSpan.FromDays(7);
-    }
+    })
 );
-bus.AddTopic<PriceChanged>(
-    "prices",
-    configureCreateOptions: options => options.MaxSizeInMegabytes = 2048
-);
-bus.AddTopicConsumer<PriceCacheConsumer, PriceChanged>(
-    "cache",
-    configureCreateOptions: options =>
-        options.DeadLetteringOnMessageExpiration = true
-);
+bus.AddTopic<PriceChanged>("prices", topic =>
+{
+    topic.ConfigureCreateOptions(options => options.MaxSizeInMegabytes = 2048);
+    topic.AddSubscription<PriceCacheConsumer>(
+        "cache",
+        subscription => subscription.ConfigureCreateOptions(options =>
+            options.DeadLetteringOnMessageExpiration = true
+        )
+    );
+});
 ```
 
 By default, a provisioning failure is logged and startup continues, so an
 application with only send and listen rights still runs. Set
-`FailStartupOnProvisioningError` on an entity to make its provisioning
-failure stop startup.
+`FailStartupOnProvisioningError` on a namespace to make a provisioning failure
+of any of its entities stop startup. An entity can override this value too.
 
 When the host stops, all consumers stop in parallel first. Then the library
 deletes the entities whose options set `DeleteOnShutdown`, subscriptions
-first. Deletion also runs when a consumer fails to stop or the host shutdown
+first. This option exists only on entities, so one namespace setting can't delete
+every entity. Deletion also runs when a consumer fails to stop or the host shutdown
 timeout elapses, and it does not observe the shutdown token. Deletion
 failures are logged and never stop shutdown.
 
@@ -931,8 +1033,11 @@ rollback failure and still rethrows the startup error.
 
 ## Entity names and the instance suffix
 
-The entity name in the namespace is built from the configured name
-(`QueueName`, `TopicName`, or `SubscriptionName`):
+The entity name in the namespace is built from the configured name (`QueueName`,
+`TopicName`, or `SubscriptionName`). When that option isn't set, the logical
+entity name is used instead. For a subscription, this is the name passed to
+`AddSubscription`, without the topic part. A configured name and a default name
+go through the same steps:
 
 1. Every character except ASCII letters, digits, and hyphens is removed
    from the configured name and from the instance suffix, and leading and
@@ -973,6 +1078,21 @@ builder.Services.AddYetAnotherBusWrapper(bus =>
 
 `UseInstanceNameProvider` also has an overload that takes an instance.
 
+### Startup log
+
+Before provisioning, the library logs one `Information` message for each enabled
+entity with its logical entity name, entity name, and namespace. Check these
+messages to see which entities the application uses:
+
+```text
+Queue 'orders' (entity name 'orders') uses the default namespace
+Topic 'prices' (entity name 'prices-test') uses namespace 'eu'
+```
+
+For a subscription, the entity name also contains the topic, for example
+`prices-test/cache`. An entity name that can't be built, for example because it
+has no letters or digits, fails startup, also for a send-only entity.
+
 ## Disabled entities
 
 Set `Enabled` to `false` to deploy an application to an environment where
@@ -980,11 +1100,15 @@ an entity doesn't exist. A disabled entity:
 
 - is not provisioned or deleted,
 - has no consumer running,
-- skips options validation, so its connection string can be empty,
+- skips options validation,
 - reports `DisabledHealthStatus` from its health check, `Degraded` by default.
 
 A subscription counts as disabled when its topic is disabled, so setting
 `Enabled` to `false` on a topic also disables all of its subscriptions.
+
+When all entities of a namespace are disabled, its options aren't validated, so
+its connection string can be empty. The `Configure` callbacks of the namespace
+still run, so they must not fail when settings are missing.
 
 Set `DisabledHealthStatus` to `Healthy` when an entity is disabled on purpose
 and must not degrade the overall health status:
@@ -1017,7 +1141,7 @@ the main operation. Best-effort senders implement the same
 ```csharp
 SendResult result = await _sender.SendAsync(
     message,
-    cancellationToken: cancellationToken
+    cancellationToken
 );
 if (result.Status != SendStatus.Sent)
 {
@@ -1027,32 +1151,36 @@ if (result.Status != SendStatus.Sent)
 
 ## Clients and lifecycle
 
-All registrations that use the same connection string share one
-`ServiceBusClient`, so an application opens one connection per namespace.
-Registrations that use a credential share a client when they use the same
-`FullyQualifiedNamespace` and the same `Credential` instance. The same
-applies to the administration client, which is shared per
-`AdministrationConnectionString`, per `FullyQualifiedNamespace` and
-`AdministrationCredential` instance, or per main connection when neither
-administration option is set.
+Each registered namespace has at most one `ServiceBusClient` and one
+administration client, and all its entities share them. Both are created when
+first needed. An application therefore opens one Service Bus connection for each
+registered namespace it uses.
 
-Both clients use the `ClientRetry` options of the registrations. The
+Both clients use the `ClientRetry` options of the namespace. The
 administration client applies `MaxRetries`, `MaxDelay`, and `TryTimeout` to
-each HTTP request it sends for provisioning and existence health checks. If
-two enabled queues or topics share a client or an administration client
-and have different `ClientRetry` options,
-startup fails with a message that names both logical entity names. With
-hosted services turned off, the same error is thrown when the first client
-is created.
+each HTTP request it sends for provisioning and existence health checks.
 
 `TransportType` sets how the `ServiceBusClient` connects for sending,
-receiving, and `Peek` health checks. Enabled queues and topics that share a
-`ServiceBusClient` must have the same value. Otherwise startup fails with a
-message that names both logical entity names, or, with hosted services
-turned off, the error is thrown when the first client is created. The
-administration client always uses HTTP, so entities that share only an
-administration client can have different values. The Service Bus emulator
-doesn't support `AmqpWebSockets`.
+receiving, and `Peek` health checks. The administration client always uses HTTP.
+The Service Bus emulator doesn't support `AmqpWebSockets`.
+
+When some entities need another transport type or retry policy, register the same
+Service Bus namespace under two names. Each registration has its own clients, so
+this opens two connections:
+
+```csharp
+bus.AddNamespace().Bind(serviceBus);
+bus.AddNamespace("web-sockets")
+    .Bind(serviceBus)
+    .Configure(options =>
+        options.TransportType = ServiceBusTransportType.AmqpWebSockets
+    );
+bus.AddQueue<OrderPlaced>("orders");
+bus.AddTopic<PriceChanged>(
+    "prices",
+    topic => topic.UseNamespace("web-sockets")
+);
+```
 
 The library adds one hosted service. It provisions entities and starts
 consumers when the host starts, and stops consumers and deletes entities
@@ -1105,10 +1233,11 @@ needs its own subscription on a shared topic. The library has no dedicated
 API for this. Combine these options on the subscription:
 
 - `UseInstanceSuffix` gives each instance its own subscription name.
-- `AutoDeleteOnIdle`, set through the create-options callback, removes
+- `AutoDeleteOnIdle`, set through `ConfigureCreateOptions`, removes
   subscriptions of instances that stopped without a clean shutdown. Service
   Bus requires at least 5 minutes.
-- `CreateOnStartup` creates the subscription when the instance starts.
+- `CreateOnStartup`, set here or on the namespace, creates the subscription when
+  the instance starts.
 - `DeleteOnShutdown` deletes it when the instance stops cleanly.
 
 When several applications share the topic, put the application name in the
@@ -1120,24 +1249,24 @@ public sealed record CacheInvalidated(string ApplicationName, string Key);
 ```
 
 ```csharp
-bus.AddTopic<CacheInvalidated>("cache-invalidation")
-    .Configure(options =>
-    {
-        options.ConnectionString = connectionString;
-        options.TopicName = "cache-invalidation";
-    });
-bus.AddTopicConsumer<CacheInvalidatedConsumer, CacheInvalidated>(
-        "local-cache",
-        configureCreateOptions: options =>
-            options.AutoDeleteOnIdle = TimeSpan.FromHours(1)
+bus.AddTopic<CacheInvalidated>(
+    "cache-invalidation",
+    topic => topic.AddSubscription<CacheInvalidatedConsumer>(
+        "app-name",
+        subscription =>
+        {
+            subscription.Options.Configure(options =>
+            {
+                options.UseInstanceSuffix = true;
+                options.CreateOnStartup = true;
+                options.DeleteOnShutdown = true;
+            });
+            subscription.ConfigureCreateOptions(options =>
+                options.AutoDeleteOnIdle = TimeSpan.FromHours(1)
+            );
+        }
     )
-    .Configure(options =>
-    {
-        options.SubscriptionName = "app-name";
-        options.UseInstanceSuffix = true;
-        options.CreateOnStartup = true;
-        options.DeleteOnShutdown = true;
-    });
+);
 ```
 
 ```csharp
@@ -1176,8 +1305,8 @@ public sealed class CacheInvalidatedConsumer
 
 `WEBSITE_INSTANCE_ID` is 64 characters long, and subscription names are
 cut to 50 characters. When the name doesn't fit, the instance ID is replaced
-with a 16-character hash and `SubscriptionName` is cut to 33 characters, so
-each instance still gets its own subscription. Keep `SubscriptionName` short,
+with a 16-character hash and the subscription name is cut to 33 characters, so
+each instance still gets its own subscription. Keep the subscription name short,
 or replace the instance name provider with a shorter value, to keep the
 names readable.
 
@@ -1186,7 +1315,8 @@ names readable.
 Application core code can reference only `YetAnotherBusWrapper.Abstractions`.
 It depends on `IMessageSender<TMessage>` and implements
 `IMessageConsumer<TMessage>`, and it doesn't see Azure SDK types. The host
-project references `YetAnotherBusWrapper` and registers the entities.
+project references `YetAnotherBusWrapper` and registers the namespaces and
+entities.
 
 When core code shouldn't know about messaging at all, define a port in the
 core project and implement it in the host project with
@@ -1223,7 +1353,7 @@ public sealed class ServiceBusOrderNotifier : IOrderNotifier
     {
         await _sender.SendAsync(
             new OrderPlaced(orderId, total),
-            cancellationToken: cancellationToken
+            cancellationToken
         );
     }
 }
@@ -1235,10 +1365,86 @@ builder.Services.AddSingleton<IOrderNotifier, ServiceBusOrderNotifier>();
 
 Senders are singletons, so the port implementation can be a singleton too.
 
+## Upgrading from a release candidate
+
+The registration methods of the earlier release candidates were replaced.
+Connection settings move from entities to a registered namespace, and everything
+that belongs to an entity moves into its callback. Consumers, senders, message
+contexts, and health check registration don't change.
+
+| Release candidate | Now |
+| --- | --- |
+| `AddQueue<M>(name)`, then options calls | `queue.Options` in the callback |
+| `AddTopic<M>(name)`, then options calls | `topic.Options` in the callback |
+| `configureMessage` parameter | `ConfigureMessage` on the builder |
+| `configureCreateOptions` parameter | `ConfigureCreateOptions` on the builder |
+| `AddQueueConsumer<C, M>()` | `queue.AddConsumer<C>()` |
+| `AddTopicConsumer<C, M>(name)` | `topic.AddSubscription<C>(name)` |
+| `queueLogicalEntityName` parameter | Not needed |
+| `topicLogicalEntityName` parameter | Not needed |
+| Connection options on an entity | The same options on a namespace |
+| An entity with its own connection | `UseNamespace(name)` on the entity |
+
+Register a namespace with `AddNamespace()` or `AddNamespace(name)`. Its connection
+options are `ConnectionString`, `AdministrationConnectionString`,
+`FullyQualifiedNamespace`, `Credential`, `AdministrationCredential`,
+`ClientRetry`, and `TransportType`.
+
+This registration uses the old methods:
+
+```csharp
+bus.AddQueue<OrderPlaced>(
+        "orders",
+        configureMessage: (serviceBusMessage, message) =>
+            serviceBusMessage.CorrelationId = message.OrderId
+    )
+    .Configure(options =>
+    {
+        options.ConnectionString = connectionString;
+        options.QueueName = "orders";
+        options.CreateOnStartup = true;
+    });
+bus.AddQueueConsumer<OrderPlacedConsumer, OrderPlaced>()
+    .Configure(options => options.MaxConcurrentCalls = 4);
+```
+
+This one does the same with the new methods:
+
+```csharp
+bus.AddNamespace()
+    .Configure(options =>
+    {
+        options.ConnectionString = connectionString;
+        options.CreateOnStartup = true;
+    });
+bus.AddQueue<OrderPlaced>("orders", queue =>
+{
+    queue.ConfigureMessage((serviceBusMessage, message) =>
+        serviceBusMessage.CorrelationId = message.OrderId
+    );
+    queue.AddConsumer<OrderPlacedConsumer>()
+        .Configure(options => options.MaxConcurrentCalls = 4);
+});
+```
+
+The compiler reports the removed methods and options. It can't report these two
+changes, so check them yourself:
+
+- Connection settings left in the configuration section of an entity are ignored,
+  and the entity uses the default namespace. If the entity had its own
+  connection, register that namespace by name and call `UseNamespace`. Otherwise,
+  the entity moves to another namespace without an error.
+- A missing `QueueName`, `TopicName`, or `SubscriptionName` no longer fails
+  startup. The logical entity name is used instead. With `CreateOnStartup` on,
+  the library creates an entity with that name.
+
+After the upgrade, compare the entity names and namespaces in the
+[startup log](#startup-log) with the ones you expect.
+
 ## Sample application
 
 `samples/` contains an ASP.NET Core application that demonstrates the main
-features against a real Service Bus namespace, with one HTTP endpoint per
+features against real Service Bus namespaces, with one HTTP endpoint per
 scenario. See [samples/README.md](samples/README.md) for the list of
 scenarios.
 

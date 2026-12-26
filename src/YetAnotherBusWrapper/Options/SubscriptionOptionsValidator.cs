@@ -24,13 +24,15 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
             return ValidateOptionsResult.Skip;
         }
 
-        List<string> failures = [];
-        if (string.IsNullOrWhiteSpace(options.SubscriptionName))
-        {
-            failures.Add($"Subscription '{name}' requires {nameof(SubscriptionOptions.SubscriptionName)}.");
-        }
-
         string entity = $"Subscription '{name}'";
+        List<string> failures = [];
+        failures.AddRange(
+            OptionValueRules.GetEntityNameFailures(
+                entity,
+                nameof(SubscriptionOptions.SubscriptionName),
+                options.SubscriptionName
+            )
+        );
         failures.AddRange(OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount));
         failures.AddRange(OptionValueRules.GetConsumerProcessingFailures(entity, options));
 

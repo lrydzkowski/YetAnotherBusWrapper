@@ -74,6 +74,21 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'service-registration-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'reports' (entity name 'service-registration-t001-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'reports/audit' (entity name 'service-registration-t001-reports/audit') uses the default namespace
+    },
+    {
+      Level: Information,
       Logger: QueueProvisioner,
       Message: Created queue 'orders' (entity name 'service-registration-t001-orders')
     },

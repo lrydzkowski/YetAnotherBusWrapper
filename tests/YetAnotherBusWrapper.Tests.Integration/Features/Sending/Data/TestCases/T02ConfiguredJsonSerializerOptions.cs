@@ -14,6 +14,10 @@ internal class T02ConfiguredJsonSerializerOptions : ISendingTestCase
 
     public bool QueueExistsBeforeStart => true;
 
+    public bool SendWithTokenOnly => false;
+
+    public bool CancelSend => false;
+
     public OrderPlaced Message => new("order-002", 5, OrderStatus.New);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

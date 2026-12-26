@@ -59,6 +59,21 @@
   RemainingShippingMessages: [],
   Logs: [
     {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'topic-consuming-t003-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'topic-consuming-t003-orders/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'topic-consuming-t003-orders/shipping') uses the default namespace
+    },
+    {
       Level: Debug,
       Logger: MessageSender,
       Message: Sent a batch of 1 messages to 'orders'

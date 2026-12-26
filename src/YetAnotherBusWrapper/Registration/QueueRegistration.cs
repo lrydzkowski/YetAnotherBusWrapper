@@ -5,5 +5,6 @@ namespace YetAnotherBusWrapper.Registration;
 internal sealed record QueueRegistration(
     Type MessageType,
     string LogicalEntityName,
-    Action<CreateQueueOptions>? ConfigureCreateOptions
+    Func<string> GetNamespaceName,
+    Action<CreateQueueOptions> ConfigureCreateOptions
 ) : IEntityRegistration;

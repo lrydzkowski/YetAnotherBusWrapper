@@ -9,7 +9,7 @@ namespace YetAnotherBusWrapper.Sending;
 internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>, IDisposable, IAsyncDisposable
 {
     private readonly IMessageSerializer _applicationSerializer;
-    private readonly Action<ServiceBusMessage, TMessage>? _configureMessage;
+    private readonly Action<ServiceBusMessage, TMessage> _configureMessage;
     private readonly EntityKind _entityKind;
     private readonly Func<SenderEntityState> _getEntityState;
     private readonly ILogger<MessageSender<TMessage>> _logger;
@@ -22,7 +22,7 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
         Func<SenderEntityState> getEntityState,
         Func<ServiceBusSender> createSender,
         IMessageSerializer applicationSerializer,
-        Action<ServiceBusMessage, TMessage>? configureMessage,
+        Action<ServiceBusMessage, TMessage> configureMessage,
         ILogger<MessageSender<TMessage>> logger
     )
     {
@@ -133,7 +133,7 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
     )
     {
         ServiceBusMessage serviceBusMessage = serializer.Serialize(message);
-        _configureMessage?.Invoke(serviceBusMessage, message);
+        _configureMessage(serviceBusMessage, message);
         if (string.IsNullOrEmpty(serviceBusMessage.MessageId))
         {
             serviceBusMessage.MessageId = Guid.NewGuid().ToString();

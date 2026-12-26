@@ -1,0 +1,22 @@
+﻿{
+  TestCaseId: 7,
+  Started: false,
+  EntitiesAfterStart: [],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'ns-topic-defaults-t007-orders') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'orders' (entity name 'ns-topic-defaults-t007-orders')
+    }
+  ],
+  ThrownException: {
+    Message: Create options rejected.,
+    TypeName: InvalidOperationException
+  }
+}

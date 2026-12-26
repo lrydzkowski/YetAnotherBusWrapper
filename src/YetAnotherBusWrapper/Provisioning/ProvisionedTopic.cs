@@ -29,10 +29,6 @@ internal sealed class ProvisionedTopic : IProvisionedEntity
 
     public string LogicalEntityName => _registration.LogicalEntityName;
 
-    public string ConfiguredName => _options.TopicName!;
-
-    public bool FailStartupOnProvisioningError => _options.FailStartupOnProvisioningError;
-
     public string ResolveEntityName()
     {
         return _entityNameResolver.ResolveTopicName(_options);
@@ -62,7 +58,7 @@ internal sealed class ProvisionedTopic : IProvisionedEntity
             createOptions.DuplicateDetectionHistoryTimeWindow = _options.DuplicateDetectionWindow;
         }
 
-        _registration.ConfigureCreateOptions?.Invoke(createOptions);
+        _registration.ConfigureCreateOptions(createOptions);
 
         return createOptions;
     }

@@ -135,7 +135,9 @@ public class EntitySerializerTests
             services =>
             {
                 testCase.ConfigureServices(services);
-                services.AddYetAnotherBusWrapper(builder => ConfigureBus(builder, testCase, scope));
+                services.AddYetAnotherBusWrapper(
+                    builder => ConfigureBus(builder, testCase, scope, registerConsumers: false)
+                );
             }
         );
     }
@@ -153,11 +155,7 @@ public class EntitySerializerTests
                 services.AddSingleton(recorder);
                 testCase.ConfigureServices(services);
                 services.AddYetAnotherBusWrapper(
-                    builder =>
-                    {
-                        ConfigureBus(builder, testCase, scope);
-                        RegisterConsumers(builder, testCase);
-                    }
+                    builder => ConfigureBus(builder, testCase, scope, registerConsumers: true)
                 );
             }
         );
@@ -166,52 +164,74 @@ public class EntitySerializerTests
     private static void ConfigureBus(
         YetAnotherBusWrapperBuilder builder,
         IEntitySerializerTestCase testCase,
-        TestCaseScope scope
+        TestCaseScope scope,
+        bool registerConsumers
     )
     {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
         foreach (string queueLogicalName in testCase.QueueLogicalNames)
         {
-            builder.AddQueue<OrderPlaced>(queueLogicalName)
-                .Configure(
-                    options =>
-                    {
-                        options.ConnectionString = scope.ConnectionString;
-                        options.QueueName = scope.GetQueueName(queueLogicalName);
-                        testCase.ConfigureQueue(queueLogicalName, options);
-                    }
-                );
+            builder.AddQueue<OrderPlaced>(
+                queueLogicalName,
+                queue => ConfigureQueue(queue, testCase, scope, queueLogicalName, registerConsumers)
+            );
         }
 
         foreach (string topicLogicalName in testCase.TopicLogicalNames)
         {
-            builder.AddTopic<OrderPlaced>(topicLogicalName)
-                .Configure(
-                    options =>
-                    {
-                        options.ConnectionString = scope.ConnectionString;
-                        options.TopicName = scope.GetTopicName(topicLogicalName);
-                        testCase.ConfigureTopic(topicLogicalName, options);
-                    }
-                );
+            builder.AddTopic<OrderPlaced>(
+                topicLogicalName,
+                topic => ConfigureTopic(topic, testCase, scope, topicLogicalName, registerConsumers)
+            );
         }
 
         testCase.ConfigureBus(builder);
     }
 
-    private static void RegisterConsumers(YetAnotherBusWrapperBuilder builder, IEntitySerializerTestCase testCase)
+    private static void ConfigureQueue(
+        QueueBuilder<OrderPlaced> queue,
+        IEntitySerializerTestCase testCase,
+        TestCaseScope scope,
+        string queueLogicalName,
+        bool registerConsumer
+    )
     {
-        foreach (string queueLogicalName in testCase.QueueLogicalNames)
+        queue.Options.Configure(
+            options =>
+            {
+                options.QueueName = scope.GetQueueName(queueLogicalName);
+                testCase.ConfigureQueue(queueLogicalName, options);
+            }
+        );
+        if (registerConsumer)
         {
-            builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>(queueLogicalName);
+            queue.AddConsumer<RecordingConsumer<OrderPlaced>>();
         }
+    }
 
-        foreach (string topicLogicalName in testCase.TopicLogicalNames)
+    private static void ConfigureTopic(
+        TopicBuilder<OrderPlaced> topic,
+        IEntitySerializerTestCase testCase,
+        TestCaseScope scope,
+        string topicLogicalName,
+        bool registerConsumer
+    )
+    {
+        topic.Options.Configure(
+            options =>
+            {
+                options.TopicName = scope.GetTopicName(topicLogicalName);
+                testCase.ConfigureTopic(topicLogicalName, options);
+            }
+        );
+        if (registerConsumer)
         {
-            builder.AddTopicConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>(
-                    testCase.SubscriptionName,
-                    topicLogicalEntityName: topicLogicalName
+            topic.AddSubscription<RecordingConsumer<OrderPlaced>>(
+                testCase.SubscriptionName,
+                subscription => subscription.Options.Configure(
+                    options => options.SubscriptionName = testCase.SubscriptionName
                 )
-                .Configure(options => options.SubscriptionName = testCase.SubscriptionName);
+            );
         }
     }
 

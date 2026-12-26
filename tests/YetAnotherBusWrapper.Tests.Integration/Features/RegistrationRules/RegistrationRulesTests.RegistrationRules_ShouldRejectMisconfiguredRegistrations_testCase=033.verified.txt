@@ -1,0 +1,8 @@
+﻿{
+  TestCaseId: 33,
+  Registered: false,
+  ThrownException: {
+    Message: The default namespace is already registered.,
+    TypeName: InvalidOperationException
+  }
+}

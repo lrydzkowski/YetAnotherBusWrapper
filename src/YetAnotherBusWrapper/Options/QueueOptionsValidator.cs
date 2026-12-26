@@ -14,32 +14,12 @@ internal sealed class QueueOptionsValidator : IValidateOptions<QueueOptions>
         string entity = $"Queue '{name}'";
         List<string> failures = [];
         failures.AddRange(
-            OptionValueRules.GetAuthenticationFailures(
-                entity,
-                options.ConnectionString,
-                options.FullyQualifiedNamespace,
-                options.Credential
-            )
+            OptionValueRules.GetEntityNameFailures(entity, nameof(QueueOptions.QueueName), options.QueueName)
         );
-        failures.AddRange(
-            OptionValueRules.GetAdministrationAuthenticationFailures(
-                entity,
-                options.FullyQualifiedNamespace,
-                options.AdministrationConnectionString,
-                options.AdministrationCredential
-            )
-        );
-        if (string.IsNullOrWhiteSpace(options.QueueName))
-        {
-            failures.Add($"Queue '{name}' requires {nameof(QueueOptions.QueueName)}.");
-        }
-
         failures.AddRange(OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount));
         failures.AddRange(
             OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
         );
-        failures.AddRange(OptionValueRules.GetTransportTypeFailures(entity, options.TransportType));
-        failures.AddRange(OptionValueRules.GetClientRetryFailures(entity, options.ClientRetry));
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
     }

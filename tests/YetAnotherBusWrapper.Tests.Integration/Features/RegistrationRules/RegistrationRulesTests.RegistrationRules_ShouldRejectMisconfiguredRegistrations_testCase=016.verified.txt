@@ -1,8 +1,0 @@
-﻿{
-  TestCaseId: 16,
-  Registered: false,
-  ThrownException: {
-    Message: Queue 'missing' isn't registered. Register the queue before its consumer.,
-    TypeName: InvalidOperationException
-  }
-}

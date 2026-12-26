@@ -21,6 +21,16 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'service-registration-t003-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders-copy' (entity name 'service-registration-t003-orders-copy') uses the default namespace
+    },
+    {
+      Level: Information,
       Logger: QueueProvisioner,
       Message: Created queue 'orders' (entity name 'service-registration-t003-orders')
     },

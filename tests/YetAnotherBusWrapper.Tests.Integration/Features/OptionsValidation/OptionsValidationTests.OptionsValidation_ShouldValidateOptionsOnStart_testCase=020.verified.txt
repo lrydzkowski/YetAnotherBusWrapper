@@ -3,7 +3,7 @@
   Started: false,
   Logs: [],
   ThrownException: {
-    Message: Queue 'orders' requires FullyQualifiedNamespace when Credential is set.,
+    Message: Default namespace requires FullyQualifiedNamespace when Credential is set.,
     TypeName: OptionsValidationException
   }
 }

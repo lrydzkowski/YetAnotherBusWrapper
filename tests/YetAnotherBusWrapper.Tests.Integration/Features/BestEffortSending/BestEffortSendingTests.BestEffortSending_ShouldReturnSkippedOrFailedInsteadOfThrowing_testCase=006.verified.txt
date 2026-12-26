@@ -9,6 +9,17 @@
   },
   TopicSend: null,
   QueuedMessageIds: [],
-  Logs: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'best-effort-sending-t006-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'best-effort-sending-t006-orders') uses namespace 'events'
+    }
+  ],
   ThrownException: null
 }

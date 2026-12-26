@@ -148,18 +148,22 @@ public class EntityNamesTests
                     builder =>
                     {
                         ConfigureInstanceNameProvider(builder, testCase);
-                        builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.QueueName = configuredQueueName;
-                                    options.UseInstanceSuffix = testCase.UseInstanceSuffix;
-                                    testCase.ConfigureQueue(options);
-                                }
-                            );
-                        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>();
+                        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                        builder.AddQueue<OrderPlaced>(
+                            testCase.QueueLogicalName,
+                            queue =>
+                            {
+                                queue.Options.Configure(
+                                    options =>
+                                    {
+                                        options.QueueName = configuredQueueName;
+                                        options.UseInstanceSuffix = testCase.UseInstanceSuffix;
+                                        testCase.ConfigureQueue(options);
+                                    }
+                                );
+                                queue.AddConsumer<RecordingConsumer<OrderPlaced>>();
+                            }
+                        );
                     }
                 );
             }

@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 50,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Subscription 'orders/billing' has a blank SubscriptionName, which must be a name or left unset.,
+    TypeName: OptionsValidationException
+  }
+}

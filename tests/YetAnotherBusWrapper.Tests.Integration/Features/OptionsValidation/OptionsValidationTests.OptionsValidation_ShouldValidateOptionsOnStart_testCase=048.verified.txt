@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 48,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Queue 'orders' has a blank QueueName, which must be a name or left unset.,
+    TypeName: OptionsValidationException
+  }
+}

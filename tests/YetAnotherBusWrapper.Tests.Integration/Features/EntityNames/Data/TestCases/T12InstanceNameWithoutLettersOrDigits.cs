@@ -4,8 +4,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.TestCases;
 
 // Configures the queue name "orders" with UseInstanceSuffix on and instance name "-_-", which has no letters or digits.
-// Expect: Host start throws InvalidOperationException saying the instance name contains no letters or digits, the
-// failed queue creation and deletion are logged as errors, no queue is created, and no order is delivered.
+// Expect: Host start throws InvalidOperationException saying the instance name contains no letters or digits before
+// provisioning starts, no queue is created, and no order is delivered.
 internal class T12InstanceNameWithoutLettersOrDigits : IEntityNamesTestCase
 {
     public int TestCaseId => 12;

@@ -10,8 +10,11 @@ variables. Options are validated with `ValidateOnStart`.
 
 ## Consequences
 
-- Shared values such as a connection string are set by binding two sections
-  in the host, not by a library convention.
+- Entities share connection settings through a registered namespace, as
+  described in
+  [ADR 0006](0006-connection-settings-belong-to-a-registered-namespace.md).
+  The host still chooses how to fill the namespace options. Other shared values
+  are set by binding two sections in the host, not by a library convention.
 - Entra ID authentication takes a `TokenCredential` instance that the host
   creates and sets on the options. The library does not reference
   `Azure.Identity` and does not build credentials from option values such

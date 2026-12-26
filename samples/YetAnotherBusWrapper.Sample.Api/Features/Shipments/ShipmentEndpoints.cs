@@ -23,7 +23,7 @@ internal static class ShipmentEndpoints
                 (status, index) => new ShipmentStatusChanged(shipmentId, index + 1, status)
             )
         ];
-        SendResult result = await sender.SendAsync(messages, cancellationToken: cancellationToken);
+        SendResult result = await sender.SendAsync(messages, cancellationToken);
 
         return TypedResults.Ok(result);
     }

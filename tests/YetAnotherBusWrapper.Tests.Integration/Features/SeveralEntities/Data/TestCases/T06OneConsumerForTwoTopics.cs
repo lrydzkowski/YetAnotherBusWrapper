@@ -26,17 +26,15 @@ internal class T06OneConsumerForTwoTopics : ISeveralEntitiesTestCase
 
     public bool DisposeAsynchronously => true;
 
-    public void RegisterConsumers(YetAnotherBusWrapperBuilder builder)
+    public void RegisterQueueConsumer(QueueBuilder<OrderPlaced> queue)
     {
-        builder.AddTopicConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>(
-                SubscriptionName,
-                topicLogicalEntityName: "order-events"
-            )
-            .Configure(options => options.SubscriptionName = SubscriptionName);
-        builder.AddTopicConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>(
-                SubscriptionName,
-                topicLogicalEntityName: "order-events-copy"
-            )
-            .Configure(options => options.SubscriptionName = SubscriptionName);
+    }
+
+    public void RegisterTopicConsumer(TopicBuilder<OrderPlaced> topic)
+    {
+        topic.AddSubscription<RecordingConsumer<OrderPlaced>>(
+            SubscriptionName,
+            subscription => subscription.Options.Configure(options => options.SubscriptionName = SubscriptionName)
+        );
     }
 }

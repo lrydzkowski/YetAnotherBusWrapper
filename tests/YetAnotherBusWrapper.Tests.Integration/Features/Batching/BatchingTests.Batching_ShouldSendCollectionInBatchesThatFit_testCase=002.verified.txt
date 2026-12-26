@@ -61,6 +61,11 @@
   ],
   Logs: [
     {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'batching-t002-reports') uses the default namespace
+    },
+    {
       Level: Debug,
       Logger: MessageSender,
       Message: Sent a batch of 2 messages to 'reports'

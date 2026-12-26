@@ -157,24 +157,46 @@ public class BestEffortSendingTests
             services => services.AddYetAnotherBusWrapper(
                 builder =>
                 {
-                    builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
+                    builder.AddNamespace()
                         .Configure(
                             options =>
                             {
-                                options.ConnectionString = scope.ConnectionString;
+                                scope.ConfigureNamespace(options);
+                                testCase.ConfigureQueueNamespace(options);
+                            }
+                        );
+                    builder.AddNamespace(testCase.TopicNamespaceName)
+                        .Configure(
+                            options =>
+                            {
+                                scope.ConfigureNamespace(options);
+                                testCase.ConfigureTopicNamespace(options);
+                            }
+                        );
+                    builder.AddQueue<ReportGenerated>(
+                        testCase.QueueLogicalName,
+                        queue => queue.Options.Configure(
+                            options =>
+                            {
                                 options.QueueName = queueName;
                                 testCase.ConfigureQueue(options);
                             }
-                        );
-                    builder.AddTopic<OrderPlaced>(testCase.TopicLogicalName)
-                        .Configure(
-                            options =>
-                            {
-                                options.ConnectionString = scope.ConnectionString;
-                                options.TopicName = topicName;
-                                testCase.ConfigureTopic(options);
-                            }
-                        );
+                        )
+                    );
+                    builder.AddTopic<OrderPlaced>(
+                        testCase.TopicLogicalName,
+                        topic =>
+                        {
+                            topic.UseNamespace(testCase.TopicNamespaceName);
+                            topic.Options.Configure(
+                                options =>
+                                {
+                                    options.TopicName = topicName;
+                                    testCase.ConfigureTopic(options);
+                                }
+                            );
+                        }
+                    );
                 }
             )
         );

@@ -1,7 +1,7 @@
 # YetAnotherBusWrapper sample application
 
 An ASP.NET Core application that uses main features of YetAnotherBusWrapper
-against a real Azure Service Bus namespace. Each scenario has an HTTP
+against real Azure Service Bus namespaces. Each scenario has an HTTP
 endpoint that sends a message, and a consumer that records what it
 received.
 
@@ -10,9 +10,9 @@ received.
 `YetAnotherBusWrapper.Sample.Api` references `YetAnotherBusWrapper`. It
 holds the messages, the consumers, `OrderService` with its `IOrderNotifier`
 port, and the in-memory `ReceivedMessageLog` and `PriceCache`. It registers
-all entities in `ServiceBus/ServiceBusServiceCollectionExtensions.cs`, maps
-the endpoints, and implements `IOrderNotifier` with
-`IMessageSender<OrderPlaced>`.
+both namespaces and all entities in
+`ServiceBus/ServiceBusServiceCollectionExtensions.cs`, maps the endpoints, and
+implements `IOrderNotifier` with `IMessageSender<OrderPlaced>`.
 
 ## Prerequisites
 
@@ -42,10 +42,10 @@ queue](#disable-the-invoices-queue). The other scenarios need only the
 connection string.
 
 To run the other entities with a Send and Listen connection string, create them
-yourself, set `CreateOnStartup`, `DeleteOnShutdown`, and
-`FailStartupOnProvisioningError` to `false`, and set `HealthCheck` to
-`Peek` on queues and subscriptions. Topic health checks always check
-existence, so they report `Unhealthy` without Manage rights. Alternatively,
+yourself and change these settings: set `ServiceBus:CreateOnStartup` to `false`,
+set `DeleteOnShutdown` to `false` on the `local-cache` subscription, and set
+`HealthCheck` to `Peek` on queues and subscriptions. Topic health checks always
+check existence, so they report `Unhealthy` without Manage rights. Alternatively,
 keep a Send and Listen connection string in `ServiceBus:ConnectionString`
 and put a Manage connection string in
 `ServiceBus:AdministrationConnectionString`, which provisioning and
@@ -82,10 +82,10 @@ dotnet run
 ```
 
 The application listens on `http://localhost:5180`. Without a connection
-string, startup fails with one validation error for each enabled queue and
-topic that uses it, for example `Queue 'orders' requires ConnectionString.`
-When a required `ServiceBusEntraId` value is missing, startup fails with an error
-that names every missing required setting.
+string, startup fails with one error for the namespace, however many entities use
+it: `Default namespace requires ConnectionString.` When a required
+`ServiceBusEntraId` value is missing, startup fails with an error that names every
+missing required setting.
 
 ### Use a separate administration identity
 
@@ -118,7 +118,8 @@ entity.
 Send the requests in `YetAnotherBusWrapper.Sample.Api.http` from Visual
 Studio, Rider, or the VS Code REST Client extension. Then check:
 
-- the console log, where each consumer log line has the library's logging
+- the console log, which lists the entity name and namespace of each enabled
+  entity at startup, and where each consumer log line has the library's logging
   scope with the correlation ID, message ID, logical entity name, and
   delivery count,
 - `GET /received`, which lists the messages that consumers handled, with
@@ -130,16 +131,28 @@ Studio, Rider, or the VS Code REST Client extension. Then check:
 
 All values come from the `ServiceBus`, `ServiceBusEntraId`, and `Sample`
 sections of `appsettings.json`. The library doesn't read configuration itself.
-Except for `invoices`, each registration binds the whole `ServiceBus` section
-first, which provides the shared `ConnectionString`,
-`AdministrationConnectionString`, and `ClientRetry`. It then binds its own
-subsection, which can override them.
 
-The `invoices` queue binds only `ServiceBusEntraId`. If it also bound
-`ServiceBus`, it would have a connection string as well as a namespace, which
-fails validation. `ServiceBusEntraId` settings:
+The sample registers two namespaces:
+
+- The default namespace binds the `ServiceBus` section, which holds
+  `ConnectionString`, `AdministrationConnectionString`, `CreateOnStartup`, and
+  `ClientRetry`. All entities except `invoices` use it.
+- The `entra-id` namespace binds the `ServiceBusEntraId` section. The `invoices`
+  queue chooses it with `UseNamespace`.
+
+Each entity binds its own subsection. Both namespaces set `CreateOnStartup` to
+`true`, so the entities don't repeat it. The `audit` queue overrides it with
+`false`.
+
+The queues and topics set an entity name that starts with `sample-`, because the
+namespace may hold entities of other applications. The `cache`, `search`, and
+`email` subscriptions set no `SubscriptionName`, so their entity names are the
+names passed to `AddSubscription`.
+
+`ServiceBusEntraId` settings:
 
 - `FullyQualifiedNamespace`: the namespace host name, without `sb://`.
+- `CreateOnStartup`: `true`.
 - `TransportType`: `AmqpWebSockets`.
 - `TenantId`, `ClientId`, and `ClientSecret`: the values of the app
   registration. The sample creates the credential from them.
@@ -176,9 +189,9 @@ Any setting can also come from an environment variable, for example
 
 - `OrderService` sends through the `IOrderNotifier` port and doesn't know
   about Service Bus.
-- `configureMessage` sets the correlation ID to the order ID.
+- `ConfigureMessage` sets the correlation ID to the order ID.
 - The queue is created with `MaxDeliveryCount` 5, and through
-  `configureCreateOptions`, with a 1-minute lock duration and a 7-day time
+  `ConfigureCreateOptions`, with a 1-minute lock duration and a 7-day time
   to live.
 - `FailStartupOnProvisioningError` stops startup if the queue can't be
   created.
@@ -216,7 +229,7 @@ dead-letter subqueue. The values are in the `DeadLetterReason` and
 `POST /shipments/{id}/statuses` sends a list of statuses to the
 `shipments` queue.
 
-- `configureMessage` sets the session ID to the shipment ID.
+- `ConfigureMessage` sets the session ID to the shipment ID.
 - The consumer sets `SessionsEnabled`, `MaxConcurrentSessions`, and
   `SessionIdleTimeout`, so the statuses of one shipment are handled in
   order. Because `SessionsEnabled` is set, the library creates the queue
@@ -255,7 +268,7 @@ Skipping also works with `delaySeconds`. The remaining reports are scheduled.
 ### Disabled entities
 
 `POST /audit` sends to the `audit` queue, which has `Enabled` set to
-`false`. No consumer runs and nothing is provisioned. Sending throws
+`false`. The queue is not provisioned. Sending throws
 `InvalidOperationException`, which the endpoint returns as 409.
 
 The queue is disabled on purpose, so `DisabledHealthStatus` is set to
@@ -281,7 +294,7 @@ case-sensitive.
   message type has two queues. `PriceChanged` has one topic, so the prices
   endpoint uses its sender without a key.
 - `StockChangedConsumer` handles both queues. It is registered with
-  `AddQueueConsumer` once for each logical entity name.
+  `AddConsumer` in the callback of each queue.
 - `MessageContext` doesn't contain the logical entity name, so the message
   carries its region. `GET /received` shows it.
 
@@ -317,23 +330,30 @@ deserialized messages.
 ### Entra ID authentication and WebSockets
 
 `POST /invoices` sends an `InvoiceIssued` message to the `invoices` queue, and
-`InvoiceIssuedConsumer` records it. The queue connects with a
-`ClientSecretCredential` over `AmqpWebSockets`. All other entities use the
-connection string over `AmqpTcp`.
+`InvoiceIssuedConsumer` records it. The queue uses the `entra-id` namespace,
+which connects with a `ClientSecretCredential` over `AmqpWebSockets`. All other
+entities use the default namespace, which connects with the connection string
+over `AmqpTcp`.
 
 - The host registers one `ClientSecretCredential` as a `TokenCredential`
-  singleton. The registration of the queue sets it on `QueueOptions.Credential`
-  in code, because a credential can't be bound from configuration. To add
-  another entity to this connection, set the same instance on it.
+  singleton. The registration of the namespace sets it on
+  `NamespaceOptions.Credential` in code, because a credential can't be bound from
+  configuration. To add another entity to this connection, call `UseNamespace` on
+  it.
 - When both administration values are set, the host creates a second
   `ClientSecretCredential`, registered as a keyed singleton. The registration of
-  the queue sets it on `QueueOptions.AdministrationCredential`. Otherwise, that
-  option stays unset and the library uses `Credential` for administration.
-- The credentials are created only when the queue is enabled, because the
-  constructor rejects missing values.
+  the namespace sets it on `NamespaceOptions.AdministrationCredential`.
+  Otherwise, that option stays unset and the library uses `Credential` for
+  administration.
+- The credentials are created only when `ServiceBusEntraId:Invoices:Enabled` is
+  `true`, because their constructor rejects missing values. The library runs the
+  callback that sets them even when no enabled entity uses the namespace. If you
+  add another entity to the namespace, extend this check in
+  `SetEntraIdCredentials`.
 - `AmqpWebSockets` uses port 443, so this connection works where port 5671 is
   blocked.
-- Both connections can use the same namespace or different ones.
+- Both registrations can point to the same Service Bus namespace or to different
+  ones.
 
 ### Topics, message IDs, and duplicate detection
 
@@ -342,7 +362,7 @@ reads the price that the `cache` consumer stored.
 
 - The `cache` and `search` subscriptions each have a consumer, and both
   receive every message.
-- `configureMessage` builds the message ID from the content with
+- `ConfigureMessage` builds the message ID from the content with
   `MessageIdSanitizer` and adds a `productId` application property.
 - The topic has a 10-minute `DuplicateDetectionWindow`, so the same price
   sent twice is delivered once.
@@ -385,21 +405,15 @@ named `yetanotherbuswrapper-<kind>-<logical entity name>`.
 
 ### Client sharing
 
-The sample has two `ServiceBusClient` instances:
+Each registered namespace has one `ServiceBusClient`, so the sample has two:
 
-- One for the `invoices` queue, which uses the credential and
-  `AmqpWebSockets`.
-- One for all other queues and topics. They use the same connection string,
-  `ClientRetry` options, and `TransportType`.
+- One for the default namespace, shared by all queues and topics except
+  `invoices`.
+- One for the `entra-id` namespace, used by the `invoices` queue.
 
-Entities share a client when they use the same connection string, or the same
-namespace and credential instance. The two connections authenticate differently,
-so they have separate clients even in the same namespace.
-
-A client has one transport type, so all entities that share it must use the
-same `TransportType`. Setting `AmqpWebSockets` on only one of the connection
-string entities fails startup. An entity that needs WebSockets while the others
-use `AmqpTcp` needs its own connection, as `invoices` has.
+They are separate even when both registrations point to the same Service Bus
+namespace. `TransportType` and `ClientRetry` belong to the namespace. An entity
+that needs other values needs another registered namespace, as `invoices` has.
 
 ## Errors that stop the application
 
@@ -409,26 +423,21 @@ see an error, change `ServiceBusServiceCollectionExtensions.cs` or
 
 These registrations throw inside the `AddYetAnotherBusWrapper` callback:
 
+- A second `AddNamespace()`, or a second `AddNamespace` with the same name.
 - A second `AddQueue` with the logical entity name of a registered queue, or a
   second `AddTopic` with the logical entity name of a registered topic. A
   message type can have several queues and topics if their logical entity names
   differ.
 - A queue and a topic with the same message type and the same logical entity
   name.
-- `AddQueueConsumer` for a message type without a queue, or `AddTopicConsumer`
-  for a message type without a topic. Register the queue or topic before its
-  consumer.
-- `AddQueueConsumer` without `queueLogicalEntityName` for a message type with
-  several queues, or `AddTopicConsumer` without `topicLogicalEntityName` for a
-  message type with several topics.
-- A consumer that names a queue or topic that isn't registered or belongs to
-  another message type.
-- A second `AddQueueConsumer` for the same queue.
-- The same logical subscription name passed to `AddTopicConsumer` twice for one
-  topic.
+- A second `AddConsumer` on the same queue.
+- A second `AddSubscription` with the same name on the same topic.
 
-Startup fails when an enabled queue or topic has invalid authentication
-settings:
+Startup fails when an enabled queue or topic uses a namespace that isn't
+registered.
+
+Startup also fails when a namespace that an enabled entity uses has invalid
+authentication settings:
 
 - Neither `ConnectionString` nor `FullyQualifiedNamespace` is set, or both are.
 - `FullyQualifiedNamespace` is set without `Credential`.
@@ -442,19 +451,6 @@ fails when `FullyQualifiedNamespace`, `TenantId`, `ClientId`, or `ClientSecret`
 is missing from `ServiceBusEntraId`, or when only one of `AdministrationClientId`
 and `AdministrationClientSecret` is set.
 
-Startup also fails when an enabled entity has no entity name or has a numeric,
-time, or `TransportType` value that isn't allowed. The
+Other values that fail startup are an entity name that is set but blank, and a
+numeric, time, or `TransportType` value that isn't allowed. The
 [library README](../README.md#options) lists the allowed values.
-
-Enabled queues and topics that share a client must have matching settings:
-
-- Those that share a `ServiceBusClient` need the same `ClientRetry` options and
-  the same `TransportType`. They share it when they use the same connection
-  string, or the same `FullyQualifiedNamespace` and `Credential` instance.
-- Those that share an administration client need the same `ClientRetry` options.
-  They share it when they use the same administration connection string, or the
-  same `FullyQualifiedNamespace` and `AdministrationCredential` instance.
-  Without administration settings, the main connection is used instead.
-
-A mismatch fails startup. With `DisableHostedServices`, the error is thrown
-when the first client is created.

@@ -143,40 +143,71 @@ public partial class HealthChecksTests
                     return;
                 }
 
-                services.AddYetAnotherBusWrapper(
-                    builder =>
+                services.AddYetAnotherBusWrapper(builder => RegisterEntities(builder, testCase, scope));
+            }
+        );
+    }
+
+    private static void RegisterEntities(
+        YetAnotherBusWrapperBuilder builder,
+        IHealthChecksTestCase testCase,
+        TestCaseScope scope
+    )
+    {
+        testCase.ConfigureBus(builder);
+        builder.AddNamespace()
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    testCase.ConfigureQueueNamespace(options);
+                }
+            );
+        builder.AddNamespace(testCase.TopicNamespaceName)
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    testCase.ConfigureTopicNamespace(options);
+                }
+            );
+        builder.AddQueue<ReportGenerated>(
+            testCase.QueueLogicalName,
+            queue =>
+            {
+                queue.Options.Configure(
+                    options =>
                     {
-                        testCase.ConfigureBus(builder);
-                        builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.QueueName = scope.GetQueueName(testCase.QueueLogicalName);
-                                    testCase.ConfigureQueue(options);
-                                }
-                            );
-                        builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
-                        builder.AddTopic<OrderPlaced>(testCase.TopicLogicalName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.TopicName = scope.GetTopicName(testCase.TopicLogicalName);
-                                    testCase.ConfigureTopic(options);
-                                }
-                            );
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(testCase.BillingSubscriptionName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
-                            );
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(testCase.ShippingSubscriptionName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
-                            );
+                        options.QueueName = scope.GetQueueName(testCase.QueueLogicalName);
+                        testCase.ConfigureQueue(options);
                     }
+                );
+                queue.AddConsumer<RecordingConsumer<ReportGenerated>>();
+            }
+        );
+        builder.AddTopic<OrderPlaced>(
+            testCase.TopicLogicalName,
+            topic =>
+            {
+                topic.UseNamespace(testCase.TopicNamespaceName);
+                topic.Options.Configure(
+                    options =>
+                    {
+                        options.TopicName = scope.GetTopicName(testCase.TopicLogicalName);
+                        testCase.ConfigureTopic(options);
+                    }
+                );
+                topic.AddSubscription<BillingConsumer>(
+                    testCase.BillingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
+                    )
+                );
+                topic.AddSubscription<ShippingConsumer>(
+                    testCase.ShippingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
+                    )
                 );
             }
         );

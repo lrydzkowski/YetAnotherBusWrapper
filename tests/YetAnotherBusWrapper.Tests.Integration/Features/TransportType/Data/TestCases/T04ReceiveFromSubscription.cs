@@ -6,8 +6,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TransportType.Data.TestCases;
 
-// Registers a topic with AmqpWebSockets and a subscription consumer on an endpoint that accepts only WebSockets. The
-// subscription already holds one order.
+// Registers the default namespace with AmqpWebSockets on an endpoint that accepts only WebSockets and a topic with a
+// subscription that uses it. The subscription already holds one order.
 // Expect: the consumer gets the order over a WebSocket, and the subscription is empty.
 internal class T04ReceiveFromSubscription : ITransportTypeTestCase
 {
@@ -25,17 +25,27 @@ internal class T04ReceiveFromSubscription : ITransportTypeTestCase
 
     public void Configure(YetAnotherBusWrapperBuilder builder, TestCaseScope scope, string webSocketConnectionString)
     {
-        builder.AddTopic<OrderPlaced>(LogicalName)
+        builder.AddNamespace()
             .Configure(
                 options =>
                 {
                     options.ConnectionString = webSocketConnectionString;
                     options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                    options.TopicName = scope.GetTopicName(LogicalName);
                     options.TransportType = ServiceBusTransportType.AmqpWebSockets;
                 }
             );
-        builder.AddTopicConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>(SubscriptionName)
-            .Configure(options => options.SubscriptionName = SubscriptionName);
+        builder.AddTopic<OrderPlaced>(
+            LogicalName,
+            topic =>
+            {
+                topic.Options.Configure(options => options.TopicName = scope.GetTopicName(LogicalName));
+                topic.AddSubscription<RecordingConsumer<OrderPlaced>>(
+                    SubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => options.SubscriptionName = SubscriptionName
+                    )
+                );
+            }
+        );
     }
 }

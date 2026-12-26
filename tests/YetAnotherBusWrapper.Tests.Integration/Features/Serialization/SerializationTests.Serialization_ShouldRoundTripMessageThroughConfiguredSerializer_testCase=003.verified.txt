@@ -36,6 +36,12 @@
   ],
   RemainingMessages: [],
   DeadLetteredMessages: [],
-  Logs: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'serialization-t003-orders') uses the default namespace
+    }
+  ],
   ThrownException: null
 }

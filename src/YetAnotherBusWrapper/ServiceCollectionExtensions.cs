@@ -35,16 +35,22 @@ public static class ServiceCollectionExtensions
     {
         services.AddOptions();
         services.TryAddSingleton<EntityOptionsStore>();
-        services.TryAddSingleton<ServiceBusClientProvider>();
-        services.TryAddSingleton<SharedClientOptionsValidator>();
+        services.TryAddSingleton<UsedNamespaceValidator>();
+        services.TryAddSingleton<NamespaceClientProvider>();
+        services.TryAddSingleton<EntityClientProvider>();
         services.TryAdd(ApplicationSerializerDescriptor.Create<JsonMessageSerializer>());
         services.TryAddSingleton<IInstanceNameProvider, EnvironmentInstanceNameProvider>();
         services.TryAddSingleton<EntityNameResolver>();
+        services.TryAddSingleton<StartupEntityLogger>();
         services.TryAddSingleton<ServiceBusSenderFactory>();
         services.TryAddSingleton<ServiceBusProcessorFactory>();
+        services.TryAddSingleton<ProvisioningSettingsResolver>();
         services.TryAddSingleton<QueueProvisioner>();
         services.TryAddSingleton<TopicProvisioner>();
         services.TryAddSingleton<SubscriptionProvisioner>();
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IValidateOptions<NamespaceOptions>, NamespaceOptionsValidator>()
+        );
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<QueueOptions>, QueueOptionsValidator>()
         );

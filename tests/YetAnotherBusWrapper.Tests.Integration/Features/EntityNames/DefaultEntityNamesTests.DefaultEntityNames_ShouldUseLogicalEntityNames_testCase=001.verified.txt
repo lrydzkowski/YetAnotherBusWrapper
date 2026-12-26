@@ -1,0 +1,79 @@
+﻿{
+  TestCaseId: 1,
+  EntitiesAfterStart: [
+    default-names-t001-orders,
+    default-names-t001-order-events,
+    default-names-t001-order-events/audit
+  ],
+  DeliveredMessages: [
+    {
+      OrderId: order-001,
+      Quantity: 1,
+      Status: New
+    },
+    {
+      OrderId: order-002,
+      Quantity: 2,
+      Status: New
+    }
+  ],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'default-names-t001-orders' (entity name 'default-names-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'default-names-t001-order-events' (entity name 'default-names-t001-order-events') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'default-names-t001-order-events/audit' (entity name 'default-names-t001-order-events/audit') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'default-names-t001-orders' (entity name 'default-names-t001-orders')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'default-names-t001-order-events' (entity name 'default-names-t001-order-events')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'default-names-t001-order-events/audit' (entity name 'default-names-t001-order-events/audit')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'default-names-t001-orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'default-names-t001-order-events'
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Deleted subscription 'default-names-t001-order-events/audit' (entity name 'default-names-t001-order-events/audit')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Deleted topic 'default-names-t001-order-events' (entity name 'default-names-t001-order-events')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'default-names-t001-orders' (entity name 'default-names-t001-orders')
+    }
+  ],
+  ThrownException: null
+}

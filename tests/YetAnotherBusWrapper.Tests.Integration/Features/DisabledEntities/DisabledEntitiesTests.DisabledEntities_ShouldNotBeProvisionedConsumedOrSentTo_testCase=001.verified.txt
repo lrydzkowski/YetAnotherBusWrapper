@@ -67,6 +67,21 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'disabled-entities-t001-orders') uses namespace 'events'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'disabled-entities-t001-orders/billing') uses namespace 'events'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'disabled-entities-t001-orders/shipping') uses namespace 'events'
+    },
+    {
+      Level: Information,
       Logger: TopicProvisioner,
       Message: Created topic 'orders' (entity name 'disabled-entities-t001-orders')
     },

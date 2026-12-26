@@ -3,14 +3,15 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
-// Registers a topic with a ConnectionString but no TopicName.
-// Expect: Host start fails with OptionsValidationException saying topic 'orders' requires TopicName.
+// Registers a topic without TopicName in a valid default namespace.
+// Expect: Host starts, and the topic uses its logical entity name 'orders'.
 internal class T28MissingTopicName : IOptionsValidationTestCase
 {
     public int TestCaseId => 28;
 
     public void Configure(YetAnotherBusWrapperBuilder builder, TestCaseScope scope)
     {
-        builder.AddTopic<OrderPlaced>("orders").Configure(options => options.ConnectionString = scope.ConnectionString);
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.AddTopic<OrderPlaced>("orders");
     }
 }

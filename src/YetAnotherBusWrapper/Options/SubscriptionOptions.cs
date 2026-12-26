@@ -11,11 +11,11 @@ public sealed class SubscriptionOptions : IConsumerProcessingOptions
 
     public bool UseInstanceSuffix { get; set; }
 
-    public bool CreateOnStartup { get; set; }
+    public bool? CreateOnStartup { get; set; }
 
     public bool DeleteOnShutdown { get; set; }
 
-    public bool FailStartupOnProvisioningError { get; set; }
+    public bool? FailStartupOnProvisioningError { get; set; }
 
     public int MaxDeliveryCount { get; set; } = 10;
 

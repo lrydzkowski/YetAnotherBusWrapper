@@ -15,10 +15,10 @@ public class SubscriptionOptionsValidatorTests
             Substitute.For<IOptionsFactory<TopicOptions>>()
         );
 
-        ValidateOptionsResult result = validator.Validate(null, new SubscriptionOptions { SubscriptionName = null });
+        ValidateOptionsResult result = validator.Validate(null, new SubscriptionOptions { SubscriptionName = " " });
 
         Assert.True(result.Failed);
         string failure = Assert.Single(result.Failures);
-        Assert.Contains("requires SubscriptionName.", failure);
+        Assert.Contains("has a blank SubscriptionName", failure);
     }
 }

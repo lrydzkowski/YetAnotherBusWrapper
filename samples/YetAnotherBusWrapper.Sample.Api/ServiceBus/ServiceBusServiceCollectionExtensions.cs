@@ -84,6 +84,7 @@ internal static class ServiceBusServiceCollectionExtensions
                 busBuilder.ConfigureSerialization(sampleOptions);
                 busBuilder.ConfigureInstanceName();
                 busBuilder.ConfigureHostedServices(sampleOptions);
+                busBuilder.AddNamespaces(serviceBus, serviceBusEntraId);
                 busBuilder.AddOrders(serviceBus);
                 busBuilder.AddPayments(serviceBus);
                 busBuilder.AddShipments(serviceBus);
@@ -122,77 +123,134 @@ internal static class ServiceBusServiceCollectionExtensions
         }
     }
 
+    private static void AddNamespaces(
+        this YetAnotherBusWrapperBuilder busBuilder,
+        IConfigurationSection serviceBus,
+        IConfigurationSection serviceBusEntraId
+    )
+    {
+        busBuilder.AddNamespace().Bind(serviceBus);
+        busBuilder.AddNamespace(EntraIdOptions.NamespaceName)
+            .Bind(serviceBusEntraId)
+            .Configure<IServiceProvider>(
+                (options, serviceProvider) => SetEntraIdCredentials(options, serviceProvider, serviceBusEntraId)
+            );
+    }
+
+    private static void SetEntraIdCredentials(
+        NamespaceOptions options,
+        IServiceProvider serviceProvider,
+        IConfigurationSection serviceBusEntraId
+    )
+    {
+        bool isInvoicesQueueEnabled = serviceBusEntraId.GetValue("Invoices:Enabled", true);
+        if (!isInvoicesQueueEnabled)
+        {
+            return;
+        }
+
+        options.Credential = serviceProvider.GetRequiredService<TokenCredential>();
+        if (serviceProvider.GetRequiredService<IOptions<EntraIdOptions>>().Value.HasAdministrationIdentity)
+        {
+            options.AdministrationCredential =
+                serviceProvider.GetRequiredKeyedService<TokenCredential>(AdministrationCredentialKey);
+        }
+    }
+
     private static void AddOrders(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
     {
         busBuilder.AddQueue<OrderPlaced>(
-                LogicalEntityNames.Queues.Orders,
-                options =>
-                {
-                    options.LockDuration = TimeSpan.FromMinutes(1);
-                    options.DefaultMessageTimeToLive = TimeSpan.FromDays(7);
-                },
-                (serviceBusMessage, message) => serviceBusMessage.CorrelationId = message.OrderId
-            )
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Orders"));
-        busBuilder.AddQueueConsumer<OrderPlacedConsumer, OrderPlaced>()
-            .Bind(serviceBus.GetSection("Orders:Consumer"));
+            LogicalEntityNames.Queues.Orders,
+            queue =>
+            {
+                queue.Options.Bind(serviceBus.GetSection("Orders"));
+                queue.ConfigureMessage(
+                    (serviceBusMessage, message) => serviceBusMessage.CorrelationId = message.OrderId
+                );
+                queue.ConfigureCreateOptions(
+                    options =>
+                    {
+                        options.LockDuration = TimeSpan.FromMinutes(1);
+                        options.DefaultMessageTimeToLive = TimeSpan.FromDays(7);
+                    }
+                );
+                queue.AddConsumer<OrderPlacedConsumer>().Bind(serviceBus.GetSection("Orders:Consumer"));
+            }
+        );
     }
 
     private static void AddPayments(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
     {
-        busBuilder.AddQueue<PaymentRequested>(LogicalEntityNames.Queues.Payments)
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Payments"));
-        busBuilder.AddQueueConsumer<PaymentRequestedConsumer, PaymentRequested>()
-            .Bind(serviceBus.GetSection("Payments:Consumer"));
+        busBuilder.AddQueue<PaymentRequested>(
+            LogicalEntityNames.Queues.Payments,
+            queue =>
+            {
+                queue.Options.Bind(serviceBus.GetSection("Payments"));
+                queue.AddConsumer<PaymentRequestedConsumer>().Bind(serviceBus.GetSection("Payments:Consumer"));
+            }
+        );
     }
 
     private static void AddShipments(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
     {
         busBuilder.AddQueue<ShipmentStatusChanged>(
-                LogicalEntityNames.Queues.Shipments,
-                configureMessage: (serviceBusMessage, message) => serviceBusMessage.SessionId = message.ShipmentId
-            )
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Shipments"));
-        busBuilder.AddQueueConsumer<ShipmentStatusChangedConsumer, ShipmentStatusChanged>()
-            .Bind(serviceBus.GetSection("Shipments:Consumer"));
+            LogicalEntityNames.Queues.Shipments,
+            queue =>
+            {
+                queue.Options.Bind(serviceBus.GetSection("Shipments"));
+                queue.ConfigureMessage(
+                    (serviceBusMessage, message) => serviceBusMessage.SessionId = message.ShipmentId
+                );
+                queue.AddConsumer<ShipmentStatusChangedConsumer>().Bind(serviceBus.GetSection("Shipments:Consumer"));
+            }
+        );
     }
 
     private static void AddReports(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
     {
-        busBuilder.AddQueue<ReportRequested>(LogicalEntityNames.Queues.Reports)
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Reports"));
-        busBuilder.AddQueueConsumer<ReportRequestedConsumer, ReportRequested>()
-            .Bind(serviceBus.GetSection("Reports:Consumer"));
+        busBuilder.AddQueue<ReportRequested>(
+            LogicalEntityNames.Queues.Reports,
+            queue =>
+            {
+                queue.Options.Bind(serviceBus.GetSection("Reports"));
+                queue.AddConsumer<ReportRequestedConsumer>().Bind(serviceBus.GetSection("Reports:Consumer"));
+            }
+        );
     }
 
-    private static void AddAudit(this YetAnotherBusWrapperBuilder budBuilder, IConfigurationSection serviceBus)
+    private static void AddAudit(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
     {
-        budBuilder.AddQueue<AuditEntryRecorded>(LogicalEntityNames.Queues.Audit)
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Audit"))
-            .PostConfigure(
-                options => options.QueueName =
-                    Environment.GetEnvironmentVariable(AuditQueueNameVariable) ?? options.QueueName
-            );
+        busBuilder.AddQueue<AuditEntryRecorded>(
+            LogicalEntityNames.Queues.Audit,
+            queue => queue.Options
+                .Bind(serviceBus.GetSection("Audit"))
+                .PostConfigure(
+                    options => options.QueueName =
+                        Environment.GetEnvironmentVariable(AuditQueueNameVariable) ?? options.QueueName
+                )
+        );
     }
 
     private static void AddStock(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
     {
-        busBuilder.AddQueue<StockChanged>(LogicalEntityNames.Queues.StockEu)
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Stock:Eu"));
-        busBuilder.AddQueue<StockChanged>(LogicalEntityNames.Queues.StockUs)
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Stock:Us"))
-            .Configure(options => options.MessageSerializer = CreateIntegerEnumSerializer());
-        busBuilder.AddQueueConsumer<StockChangedConsumer, StockChanged>(LogicalEntityNames.Queues.StockEu)
-            .Bind(serviceBus.GetSection("Stock:Eu:Consumer"));
-        busBuilder.AddQueueConsumer<StockChangedConsumer, StockChanged>(LogicalEntityNames.Queues.StockUs)
-            .Bind(serviceBus.GetSection("Stock:Us:Consumer"));
+        busBuilder.AddQueue<StockChanged>(
+            LogicalEntityNames.Queues.StockEu,
+            queue =>
+            {
+                queue.Options.Bind(serviceBus.GetSection("Stock:Eu"));
+                queue.AddConsumer<StockChangedConsumer>().Bind(serviceBus.GetSection("Stock:Eu:Consumer"));
+            }
+        );
+        busBuilder.AddQueue<StockChanged>(
+            LogicalEntityNames.Queues.StockUs,
+            queue =>
+            {
+                queue.Options
+                    .Bind(serviceBus.GetSection("Stock:Us"))
+                    .Configure(options => options.MessageSerializer = CreateIntegerEnumSerializer());
+                queue.AddConsumer<StockChangedConsumer>().Bind(serviceBus.GetSection("Stock:Us:Consumer"));
+            }
+        );
     }
 
     private static JsonMessageSerializer CreateIntegerEnumSerializer()
@@ -208,50 +266,49 @@ internal static class ServiceBusServiceCollectionExtensions
         IConfigurationSection serviceBusEntraId
     )
     {
-        busBuilder.AddQueue<InvoiceIssued>(LogicalEntityNames.Queues.Invoices)
-            .Bind(serviceBusEntraId)
-            .Bind(serviceBusEntraId.GetSection("Invoices"))
-            .Configure<IServiceProvider>(SetEntraIdCredentials);
-        busBuilder.AddQueueConsumer<InvoiceIssuedConsumer, InvoiceIssued>()
-            .Bind(serviceBusEntraId.GetSection("Invoices:Consumer"));
-    }
-
-    private static void SetEntraIdCredentials(QueueOptions options, IServiceProvider serviceProvider)
-    {
-        if (!options.Enabled)
-        {
-            return;
-        }
-
-        options.Credential = serviceProvider.GetRequiredService<TokenCredential>();
-        if (serviceProvider.GetRequiredService<IOptions<EntraIdOptions>>().Value.HasAdministrationIdentity)
-        {
-            options.AdministrationCredential =
-                serviceProvider.GetRequiredKeyedService<TokenCredential>(AdministrationCredentialKey);
-        }
+        busBuilder.AddQueue<InvoiceIssued>(
+            LogicalEntityNames.Queues.Invoices,
+            queue =>
+            {
+                queue.UseNamespace(EntraIdOptions.NamespaceName);
+                queue.Options.Bind(serviceBusEntraId.GetSection("Invoices"));
+                queue.AddConsumer<InvoiceIssuedConsumer>().Bind(serviceBusEntraId.GetSection("Invoices:Consumer"));
+            }
+        );
     }
 
     private static void AddPrices(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
     {
         busBuilder.AddTopic<PriceChanged>(
-                LogicalEntityNames.Topics.Prices,
-                configureMessage: (serviceBusMessage, message) =>
-                {
-                    serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize($"{message.ProductId}-{message.Price}");
-                    serviceBusMessage.ApplicationProperties["productId"] = message.ProductId;
-                }
-            )
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Prices"));
-        busBuilder.AddTopicConsumer<PriceCacheConsumer, PriceChanged>(
-                LogicalEntityNames.Subscriptions.PriceCache,
-                options => options.DeadLetteringOnMessageExpiration = true
-            )
-            .Bind(serviceBus.GetSection("Prices:Cache"));
-        busBuilder.AddTopicConsumer<PriceSearchIndexConsumer, PriceChanged>(
-                LogicalEntityNames.Subscriptions.PriceSearch
-            )
-            .Bind(serviceBus.GetSection("Prices:Search"));
+            LogicalEntityNames.Topics.Prices,
+            topic =>
+            {
+                topic.Options.Bind(serviceBus.GetSection("Prices"));
+                topic.ConfigureMessage(
+                    (serviceBusMessage, message) =>
+                    {
+                        serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(
+                            $"{message.ProductId}-{message.Price}"
+                        );
+                        serviceBusMessage.ApplicationProperties["productId"] = message.ProductId;
+                    }
+                );
+                topic.AddSubscription<PriceCacheConsumer>(
+                    LogicalEntityNames.Subscriptions.PriceCache,
+                    subscription =>
+                    {
+                        subscription.Options.Bind(serviceBus.GetSection("Prices:Cache"));
+                        subscription.ConfigureCreateOptions(
+                            options => options.DeadLetteringOnMessageExpiration = true
+                        );
+                    }
+                );
+                topic.AddSubscription<PriceSearchIndexConsumer>(
+                    LogicalEntityNames.Subscriptions.PriceSearch,
+                    subscription => subscription.Options.Bind(serviceBus.GetSection("Prices:Search"))
+                );
+            }
+        );
     }
 
     private static void AddCacheInvalidation(
@@ -259,22 +316,37 @@ internal static class ServiceBusServiceCollectionExtensions
         IConfigurationSection serviceBus
     )
     {
-        busBuilder.AddTopic<CacheInvalidated>(LogicalEntityNames.Topics.CacheInvalidation)
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("CacheInvalidation"));
-        busBuilder.AddTopicConsumer<CacheInvalidatedConsumer, CacheInvalidated>(
-                LogicalEntityNames.Subscriptions.LocalCache,
-                options => options.AutoDeleteOnIdle = TimeSpan.FromHours(1)
-            )
-            .Bind(serviceBus.GetSection("CacheInvalidation:LocalCache"));
+        busBuilder.AddTopic<CacheInvalidated>(
+            LogicalEntityNames.Topics.CacheInvalidation,
+            topic =>
+            {
+                topic.Options.Bind(serviceBus.GetSection("CacheInvalidation"));
+                topic.AddSubscription<CacheInvalidatedConsumer>(
+                    LogicalEntityNames.Subscriptions.LocalCache,
+                    subscription =>
+                    {
+                        subscription.Options.Bind(serviceBus.GetSection("CacheInvalidation:LocalCache"));
+                        subscription.ConfigureCreateOptions(
+                            options => options.AutoDeleteOnIdle = TimeSpan.FromHours(1)
+                        );
+                    }
+                );
+            }
+        );
     }
 
     private static void AddNotifications(this YetAnotherBusWrapperBuilder busBuilder, IConfigurationSection serviceBus)
     {
-        busBuilder.AddTopic<CustomerNotified>(LogicalEntityNames.Topics.Notifications)
-            .Bind(serviceBus)
-            .Bind(serviceBus.GetSection("Notifications"));
-        busBuilder.AddTopicConsumer<CustomerNotifiedConsumer, CustomerNotified>(LogicalEntityNames.Subscriptions.Email)
-            .Bind(serviceBus.GetSection("Notifications:Email"));
+        busBuilder.AddTopic<CustomerNotified>(
+            LogicalEntityNames.Topics.Notifications,
+            topic =>
+            {
+                topic.Options.Bind(serviceBus.GetSection("Notifications"));
+                topic.AddSubscription<CustomerNotifiedConsumer>(
+                    LogicalEntityNames.Subscriptions.Email,
+                    subscription => subscription.Options.Bind(serviceBus.GetSection("Notifications:Email"))
+                );
+            }
+        );
     }
 }

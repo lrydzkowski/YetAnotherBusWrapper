@@ -11,6 +11,6 @@ internal static class TestCasesGenerator
         yield return new T05OneEntityDisposedAsynchronously();
         yield return new T06OneConsumerForTwoTopics();
         yield return new T07OneConsumerForTwoQueues();
-        yield return new T08UnnamedConsumersForQueueAndTopic();
+        yield return new T08OneConsumerForQueueAndTopic();
     }
 }

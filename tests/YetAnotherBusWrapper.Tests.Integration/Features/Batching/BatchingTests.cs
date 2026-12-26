@@ -52,7 +52,7 @@ public class BatchingTests
             await host.StartAsync(cancellationToken);
             IMessageSender<ReportGenerated> sender =
                 host.Services.GetRequiredService<IMessageSender<ReportGenerated>>();
-            sendResult = await SendAsync(sender, testCase, cancellationToken);
+            sendResult = await SendAsync(sender, testCase, GetSendToken(testCase, cancellationToken));
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -86,6 +86,11 @@ public class BatchingTests
         return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
     }
 
+    private static CancellationToken GetSendToken(IBatchingTestCase testCase, CancellationToken cancellationToken)
+    {
+        return testCase.CancelSend ? new CancellationToken(canceled: true) : cancellationToken;
+    }
+
     private static async Task<SendResult> SendAsync(
         IMessageSender<ReportGenerated> sender,
         IBatchingTestCase testCase,
@@ -97,6 +102,11 @@ public class BatchingTests
             return await sender.SendAsync(testCase.Messages.Single(), testCase.SendOptions, cancellationToken);
         }
 
+        if (testCase.SendWithTokenOnly)
+        {
+            return await sender.SendAsync(testCase.Messages, cancellationToken);
+        }
+
         return await sender.SendAsync(testCase.Messages, testCase.SendOptions, cancellationToken);
     }
 
@@ -105,14 +115,14 @@ public class BatchingTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
-                    .Configure(
-                        options =>
-                        {
-                            options.ConnectionString = scope.ConnectionString;
-                            options.QueueName = queueName;
-                        }
-                    )
+                builder =>
+                {
+                    builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                    builder.AddQueue<ReportGenerated>(
+                        testCase.QueueLogicalName,
+                        queue => queue.Options.Configure(options => options.QueueName = queueName)
+                    );
+                }
             )
         );
     }

@@ -1,0 +1,12 @@
+﻿{
+  TestCaseId: 44,
+  Started: true,
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'invoices' (entity name 'options-validation-t044-invoices') uses namespace 'billing'
+    }
+  ],
+  ThrownException: null
+}

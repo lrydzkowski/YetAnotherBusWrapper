@@ -14,6 +14,8 @@ internal class T03DisabledSubscription : IDisabledEntitiesTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public string BillingSubscriptionName => "billing";
 
     public string ShippingSubscriptionName => "shipping";
@@ -27,6 +29,14 @@ internal class T03DisabledSubscription : IDisabledEntitiesTestCase
     public int ExpectedBillingDeliveries => 0;
 
     public int ExpectedShippingDeliveries => 1;
+
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {

@@ -22,10 +22,10 @@ public static class ServiceBusHostingExtensions
     public static IHostApplicationBuilder AddTestSenders(this IHostApplicationBuilder builder)
     {
         return builder.AddServiceBus(
-            (bus, configuration) =>
+            bus =>
             {
-                bus.AddTestQueue(configuration);
-                bus.AddTestTopic(configuration);
+                bus.AddQueue<QueueTestMessage>(QueueName);
+                bus.AddTopic<TopicTestMessage>(TopicName);
             }
         );
     }
@@ -34,12 +34,11 @@ public static class ServiceBusHostingExtensions
         where TConsumer : class, IMessageConsumer<QueueTestMessage>
     {
         return builder.AddServiceBus(
-            (bus, configuration) =>
-            {
-                bus.AddTestQueue(configuration);
-                bus.AddQueueConsumer<TConsumer, QueueTestMessage>()
-                    .Configure(options => options.MaxConcurrentCalls = MaxConcurrentCalls);
-            }
+            bus => bus.AddQueue<QueueTestMessage>(
+                QueueName,
+                queue => queue.AddConsumer<TConsumer>()
+                    .Configure(options => options.MaxConcurrentCalls = MaxConcurrentCalls)
+            )
         );
     }
 
@@ -47,70 +46,46 @@ public static class ServiceBusHostingExtensions
         where TConsumer : class, IMessageConsumer<TopicTestMessage>
     {
         return builder.AddServiceBus(
-            (bus, configuration) =>
-            {
-                bus.AddTestTopic(configuration);
-                bus.AddTopicConsumer<TConsumer, TopicTestMessage>(SubscriptionName)
-                    .Configure(
-                        options =>
-                        {
-                            options.SubscriptionName = SubscriptionName;
-                            options.CreateOnStartup = true;
-                            options.MaxConcurrentCalls = MaxConcurrentCalls;
-                        }
+            bus => bus.AddTopic<TopicTestMessage>(
+                TopicName,
+                topic => topic.AddSubscription<TConsumer>(
+                    SubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => options.MaxConcurrentCalls = MaxConcurrentCalls
                     )
-                    .Bind(configuration);
-            }
+                )
+            )
         );
     }
 
     private static IHostApplicationBuilder AddServiceBus(
         this IHostApplicationBuilder builder,
-        Action<YetAnotherBusWrapperBuilder, IConfigurationSection> configure
+        Action<YetAnotherBusWrapperBuilder> addEntities
     )
     {
         builder.Services.TryAddSingleton<TokenCredential>(
             _ => new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned)
         );
         builder.Services.AddYetAnotherBusWrapper(
-            bus => configure(bus, builder.Configuration.GetSection(SectionName))
+            bus =>
+            {
+                bus.AddTestNamespace(builder.Configuration.GetSection(SectionName));
+                addEntities(bus);
+            }
         );
         builder.Services.AddHealthChecks().AddYetAnotherBusWrapper();
 
         return builder;
     }
 
-    private static void AddTestQueue(this YetAnotherBusWrapperBuilder bus, IConfigurationSection configuration)
+    private static void AddTestNamespace(this YetAnotherBusWrapperBuilder bus, IConfigurationSection configuration)
     {
-        OptionsBuilder<QueueOptions> queue = bus.AddQueue<QueueTestMessage>(QueueName)
-            .Configure(
-                options =>
-                {
-                    options.QueueName = QueueName;
-                    options.CreateOnStartup = true;
-                }
-            )
+        OptionsBuilder<NamespaceOptions> testNamespace = bus.AddNamespace()
+            .Configure(options => options.CreateOnStartup = true)
             .Bind(configuration);
         if (UsesManagedIdentity(configuration))
         {
-            queue.Configure<TokenCredential>((options, credential) => options.Credential = credential);
-        }
-    }
-
-    private static void AddTestTopic(this YetAnotherBusWrapperBuilder bus, IConfigurationSection configuration)
-    {
-        OptionsBuilder<TopicOptions> topic = bus.AddTopic<TopicTestMessage>(TopicName)
-            .Configure(
-                options =>
-                {
-                    options.TopicName = TopicName;
-                    options.CreateOnStartup = true;
-                }
-            )
-            .Bind(configuration);
-        if (UsesManagedIdentity(configuration))
-        {
-            topic.Configure<TokenCredential>((options, credential) => options.Credential = credential);
+            testNamespace.Configure<TokenCredential>((options, credential) => options.Credential = credential);
         }
     }
 

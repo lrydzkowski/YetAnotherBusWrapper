@@ -1,0 +1,28 @@
+﻿{
+  TestCaseId: 14,
+  Started: true,
+  EntitiesAfterStart: [
+    ns-topic-defaults-t014-orders
+  ],
+  EntitiesAfterStop: [
+    ns-topic-defaults-t014-orders
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'ns-topic-defaults-t014-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'ns-topic-defaults-t014-orders/shipping') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'orders' (entity name 'ns-topic-defaults-t014-orders')
+    }
+  ],
+  ThrownException: null
+}

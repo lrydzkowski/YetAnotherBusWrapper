@@ -44,6 +44,20 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'retries-t010-orders') uses the default namespace,
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'retries-t010-orders/billing') uses the default namespace,
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
       Logger: TopicProvisioner,
       Message: Created topic 'orders' (entity name 'retries-t010-orders'),
       ExceptionType: null,

@@ -16,6 +16,11 @@
   QueuedMessages: [],
   Logs: [
     {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'batching-t011-reports') uses the default namespace
+    },
+    {
       Level: Error,
       Logger: MessageSender,
       Message: Skipped message 'Guid_1' at index 0 sent to 'reports' because it doesn't fit into an empty batch of 262144 bytes

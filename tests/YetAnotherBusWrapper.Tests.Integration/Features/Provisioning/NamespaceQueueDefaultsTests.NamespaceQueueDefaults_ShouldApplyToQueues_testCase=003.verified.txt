@@ -1,0 +1,22 @@
+﻿{
+  TestCaseId: 3,
+  Started: false,
+  QueuesAfterStart: [],
+  QueuesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'ns-queue-defaults-t003-orders') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to create queue 'orders' (entity name 'ns-queue-defaults-t003-orders')
+    }
+  ],
+  ThrownException: {
+    Message: Create options rejected.,
+    TypeName: InvalidOperationException
+  }
+}

@@ -16,6 +16,10 @@ internal class T10SkipAllMessages : IBatchingTestCase
 
     public bool SendAsSingleMessage => false;
 
+    public bool SendWithTokenOnly => false;
+
+    public bool CancelSend => false;
+
     public SendOptions? SendOptions => new() { SkipOversizedMessages = true };
 
     public IReadOnlyList<ReportGenerated> Messages =>

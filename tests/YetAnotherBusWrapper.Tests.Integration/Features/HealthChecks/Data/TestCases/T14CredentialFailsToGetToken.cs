@@ -5,8 +5,8 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.HealthChecks.Data.TestCases;
 
-// Configures the queue with a namespace and a credential that throws when a token is requested, and runs the health
-// checks with the default check kind when no topic or subscription exists.
+// Configures the namespace of the queue with a host name and a credential that throws when a token is requested, and
+// runs the health checks with the default check kind when no topic or subscription exists.
 // Expect: The overall status is Unhealthy, the queue entry carries the exception from the credential, and the other
 // entries report that their entity doesn't exist, without an exception.
 internal class T14CredentialFailsToGetToken : IHealthChecksTestCase
@@ -16,6 +16,8 @@ internal class T14CredentialFailsToGetToken : IHealthChecksTestCase
     public string QueueLogicalName => "reports";
 
     public string TopicLogicalName => "orders";
+
+    public string TopicNamespaceName => "events";
 
     public string BillingSubscriptionName => "billing";
 
@@ -33,7 +35,7 @@ internal class T14CredentialFailsToGetToken : IHealthChecksTestCase
     {
     }
 
-    public void ConfigureQueue(QueueOptions options)
+    public void ConfigureQueueNamespace(NamespaceOptions options)
     {
         TokenCredential credential = Substitute.For<TokenCredential>();
         credential.GetTokenAsync(Arg.Any<TokenRequestContext>(), Arg.Any<CancellationToken>())
@@ -42,6 +44,14 @@ internal class T14CredentialFailsToGetToken : IHealthChecksTestCase
         options.AdministrationConnectionString = null;
         options.FullyQualifiedNamespace = "health-checks.invalid";
         options.Credential = credential;
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureQueue(QueueOptions options)
+    {
     }
 
     public void ConfigureTopic(TopicOptions options)

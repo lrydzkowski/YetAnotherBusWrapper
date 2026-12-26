@@ -15,6 +15,10 @@ internal class T06SanitizedMessageIdLongerThanLimit : ISendingTestCase
 
     public bool QueueExistsBeforeStart => true;
 
+    public bool SendWithTokenOnly => false;
+
+    public bool CancelSend => false;
+
     public OrderPlaced Message => new("ORDER-" + string.Concat(Enumerable.Repeat("Ab1-", 50)), 1, OrderStatus.New);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

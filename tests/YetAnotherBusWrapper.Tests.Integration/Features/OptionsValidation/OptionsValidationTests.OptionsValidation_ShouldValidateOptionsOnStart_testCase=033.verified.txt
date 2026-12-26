@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 33,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Subscription 'orders/billing' has MaxConcurrentCalls 0, which must be at least 1.,
+    TypeName: OptionsValidationException
+  }
+}

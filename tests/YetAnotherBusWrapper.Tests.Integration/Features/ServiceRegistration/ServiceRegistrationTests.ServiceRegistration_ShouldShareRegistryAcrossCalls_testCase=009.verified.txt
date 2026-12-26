@@ -1,0 +1,56 @@
+﻿{
+  TestCaseId: 9,
+  HostedServiceRegistrations: 1,
+  EntitiesAfterRun: [
+    service-registration-t009-orders
+  ],
+  SendOutcomes: [
+    {
+      Result: {
+        Status: Sent,
+        MessageIds: [
+          Guid_1
+        ]
+      },
+      ThrownException: null
+    }
+  ],
+  OrderDeliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: order-001,
+        Quantity: 2,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_2,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  ReportDeliveries: [],
+  RemainingMessages: [
+    {
+      EntityName: service-registration-t009-orders,
+      Messages: []
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'service-registration-t009-orders') uses the default namespace
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ],
+  ThrownException: null
+}

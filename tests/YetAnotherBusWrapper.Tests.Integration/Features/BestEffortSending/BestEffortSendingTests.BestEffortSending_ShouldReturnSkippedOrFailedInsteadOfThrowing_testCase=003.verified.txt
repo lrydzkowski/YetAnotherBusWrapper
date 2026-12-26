@@ -12,6 +12,11 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'best-effort-sending-t003-reports') uses the default namespace
+    },
+    {
+      Level: Information,
       Logger: MessageSender,
       Message: Skipped sending 1 messages to topic 'orders' because it is disabled
     }

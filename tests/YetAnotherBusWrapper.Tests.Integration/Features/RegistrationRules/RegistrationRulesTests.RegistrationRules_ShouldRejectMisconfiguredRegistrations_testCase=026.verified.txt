@@ -1,8 +1,0 @@
-﻿{
-  TestCaseId: 26,
-  Registered: false,
-  ThrownException: {
-    Message: Message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' is registered for topics 'order-events', 'order-events-copy', not a queue. Register a topic consumer instead.,
-    TypeName: InvalidOperationException
-  }
-}

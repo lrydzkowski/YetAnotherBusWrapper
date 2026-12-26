@@ -50,6 +50,16 @@
   ],
   Logs: [
     {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'consumer-processing-t007-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'consumer-processing-t007-orders/billing') uses the default namespace
+    },
+    {
       Level: Debug,
       Logger: MessageSender,
       Message: Sent a batch of 1 messages to 'orders'

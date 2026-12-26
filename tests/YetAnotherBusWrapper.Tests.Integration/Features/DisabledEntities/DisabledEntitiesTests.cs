@@ -142,23 +142,58 @@ public class DisabledEntitiesTests
                 services.AddSingleton(queueRecorder);
                 services.AddKeyedSingleton(BillingConsumer.RecorderKey, billingRecorder);
                 services.AddKeyedSingleton(ShippingConsumer.RecorderKey, shippingRecorder);
-                services.AddYetAnotherBusWrapper(
-                    builder =>
-                    {
-                        builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
-                            .Configure(options => ConfigureQueue(testCase, scope, options));
-                        builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
-                        builder.AddTopic<OrderPlaced>(testCase.TopicLogicalName)
-                            .Configure(options => ConfigureTopic(testCase, scope, options));
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(testCase.BillingSubscriptionName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
-                            );
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(testCase.ShippingSubscriptionName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
-                            );
-                    }
+                services.AddYetAnotherBusWrapper(builder => RegisterEntities(builder, testCase, scope));
+            }
+        );
+    }
+
+    private static void RegisterEntities(
+        YetAnotherBusWrapperBuilder builder,
+        IDisabledEntitiesTestCase testCase,
+        TestCaseScope scope
+    )
+    {
+        builder.AddNamespace()
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    testCase.ConfigureQueueNamespace(options);
+                }
+            );
+        builder.AddNamespace(testCase.TopicNamespaceName)
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    testCase.ConfigureTopicNamespace(options);
+                }
+            );
+        builder.AddQueue<ReportGenerated>(
+            testCase.QueueLogicalName,
+            queue =>
+            {
+                queue.Options.Configure(options => ConfigureQueue(testCase, scope, options));
+                queue.AddConsumer<RecordingConsumer<ReportGenerated>>();
+            }
+        );
+        builder.AddTopic<OrderPlaced>(
+            testCase.TopicLogicalName,
+            topic =>
+            {
+                topic.UseNamespace(testCase.TopicNamespaceName);
+                topic.Options.Configure(options => ConfigureTopic(testCase, scope, options));
+                topic.AddSubscription<BillingConsumer>(
+                    testCase.BillingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
+                    )
+                );
+                topic.AddSubscription<ShippingConsumer>(
+                    testCase.ShippingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
+                    )
                 );
             }
         );
@@ -166,16 +201,12 @@ public class DisabledEntitiesTests
 
     private static void ConfigureQueue(IDisabledEntitiesTestCase testCase, TestCaseScope scope, QueueOptions options)
     {
-        options.ConnectionString = scope.ConnectionString;
-        options.AdministrationConnectionString = scope.AdministrationConnectionString;
         options.QueueName = scope.GetQueueName(testCase.QueueLogicalName);
         testCase.ConfigureQueue(options);
     }
 
     private static void ConfigureTopic(IDisabledEntitiesTestCase testCase, TestCaseScope scope, TopicOptions options)
     {
-        options.ConnectionString = scope.ConnectionString;
-        options.AdministrationConnectionString = scope.AdministrationConnectionString;
         options.TopicName = scope.GetTopicName(testCase.TopicLogicalName);
         testCase.ConfigureTopic(options);
     }

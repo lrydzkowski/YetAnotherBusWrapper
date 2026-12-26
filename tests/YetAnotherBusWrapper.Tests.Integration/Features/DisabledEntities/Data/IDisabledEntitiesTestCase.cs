@@ -8,6 +8,7 @@ public interface IDisabledEntitiesTestCase
     int TestCaseId { get; }
     string QueueLogicalName { get; }
     string TopicLogicalName { get; }
+    string TopicNamespaceName { get; }
     string BillingSubscriptionName { get; }
     string ShippingSubscriptionName { get; }
     ReportGenerated QueueMessage { get; }
@@ -15,6 +16,10 @@ public interface IDisabledEntitiesTestCase
     int ExpectedQueueDeliveries { get; }
     int ExpectedBillingDeliveries { get; }
     int ExpectedShippingDeliveries { get; }
+
+    void ConfigureQueueNamespace(NamespaceOptions options);
+
+    void ConfigureTopicNamespace(NamespaceOptions options);
 
     void ConfigureQueue(QueueOptions options);
 

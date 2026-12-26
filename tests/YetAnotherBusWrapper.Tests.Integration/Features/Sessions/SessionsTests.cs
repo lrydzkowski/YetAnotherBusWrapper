@@ -156,28 +156,33 @@ public class SessionsTests
         string entityName
     )
     {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
         if (testCase.EntityKind == ConsumerEntityKind.Queue)
         {
-            builder.AddQueue<OrderPlaced>(testCase.EntityLogicalName, configureMessage: testCase.ConfigureMessage)
-                .Configure(
-                    options =>
-                    {
-                        options.ConnectionString = scope.ConnectionString;
-                        options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                        options.QueueName = entityName;
-                        options.CreateOnStartup = testCase.CreateOnStartup;
-                        options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
-                    }
-                );
-            builder.AddQueueConsumer<HoldingConsumer, OrderPlaced>()
-                .Configure(
-                    options =>
-                    {
-                        options.SessionsEnabled = testCase.SessionsEnabled;
-                        options.MaxConcurrentSessions = testCase.MaxConcurrentSessions;
-                        options.SessionIdleTimeout = testCase.SessionIdleTimeout;
-                    }
-                );
+            builder.AddQueue<OrderPlaced>(
+                testCase.EntityLogicalName,
+                queue =>
+                {
+                    queue.ConfigureMessage(testCase.ConfigureMessage);
+                    queue.Options.Configure(
+                        options =>
+                        {
+                            options.QueueName = entityName;
+                            options.CreateOnStartup = testCase.CreateOnStartup;
+                            options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
+                        }
+                    );
+                    queue.AddConsumer<HoldingConsumer>()
+                        .Configure(
+                            options =>
+                            {
+                                options.SessionsEnabled = testCase.SessionsEnabled;
+                                options.MaxConcurrentSessions = testCase.MaxConcurrentSessions;
+                                options.SessionIdleTimeout = testCase.SessionIdleTimeout;
+                            }
+                        );
+                }
+            );
 
             return;
         }
@@ -186,27 +191,28 @@ public class SessionsTests
             ?? throw new InvalidOperationException(
                 $"Test case {testCase.TestCaseId} consumes a subscription but has no subscription name."
             );
-        builder.AddTopic<OrderPlaced>(testCase.EntityLogicalName, configureMessage: testCase.ConfigureMessage)
-            .Configure(
-                options =>
-                {
-                    options.ConnectionString = scope.ConnectionString;
-                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                    options.TopicName = entityName;
-                }
-            );
-        builder.AddTopicConsumer<HoldingConsumer, OrderPlaced>(subscriptionName)
-            .Configure(
-                options =>
-                {
-                    options.SubscriptionName = subscriptionName;
-                    options.CreateOnStartup = testCase.CreateOnStartup;
-                    options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
-                    options.SessionsEnabled = testCase.SessionsEnabled;
-                    options.MaxConcurrentSessions = testCase.MaxConcurrentSessions;
-                    options.SessionIdleTimeout = testCase.SessionIdleTimeout;
-                }
-            );
+        builder.AddTopic<OrderPlaced>(
+            testCase.EntityLogicalName,
+            topic =>
+            {
+                topic.ConfigureMessage(testCase.ConfigureMessage);
+                topic.Options.Configure(options => options.TopicName = entityName);
+                topic.AddSubscription<HoldingConsumer>(
+                    subscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options =>
+                        {
+                            options.SubscriptionName = subscriptionName;
+                            options.CreateOnStartup = testCase.CreateOnStartup;
+                            options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
+                            options.SessionsEnabled = testCase.SessionsEnabled;
+                            options.MaxConcurrentSessions = testCase.MaxConcurrentSessions;
+                            options.SessionIdleTimeout = testCase.SessionIdleTimeout;
+                        }
+                    )
+                );
+            }
+        );
     }
 
     private static async Task<List<SendResult>> SendAsync(

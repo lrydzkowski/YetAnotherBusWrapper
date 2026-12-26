@@ -1,0 +1,28 @@
+﻿{
+  TestCaseId: 1,
+  Started: true,
+  QueuesAfterStart: [
+    ns-queue-defaults-t001-orders
+  ],
+  QueuesAfterStop: [
+    ns-queue-defaults-t001-orders
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'ns-queue-defaults-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'invoices' (entity name 'ns-queue-defaults-t001-invoices') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'ns-queue-defaults-t001-orders')
+    }
+  ],
+  ThrownException: null
+}

@@ -13,6 +13,10 @@ internal class T03ReplacedMessageSerializer : ISendingTestCase
 
     public bool QueueExistsBeforeStart => true;
 
+    public bool SendWithTokenOnly => false;
+
+    public bool CancelSend => false;
+
     public OrderPlaced Message => new("order-003", 7, OrderStatus.Paid);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

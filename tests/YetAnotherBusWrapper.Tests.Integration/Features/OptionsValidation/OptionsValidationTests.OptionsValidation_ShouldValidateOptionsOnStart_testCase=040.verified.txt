@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 40,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Topic 'invoice-events' uses namespace 'billing', which isn't registered. Call AddNamespace("billing") to register it.,
+    TypeName: InvalidOperationException
+  }
+}

@@ -155,41 +155,60 @@ public class TopicProvisioningTests
                     builder =>
                     {
                         builder.UseInstanceNameProvider(instanceNameProvider);
-                        builder.AddTopic<OrderPlaced>(
-                                testCase.TopicLogicalName,
-                                createOptionsRecorder.ConfigureTopic
-                            )
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.TopicName = topicName;
-                                    testCase.ConfigureTopic(options);
-                                }
-                            );
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(
+                        RegisterEntities(builder, testCase, scope, topicName, createOptionsRecorder);
+                    }
+                );
+            }
+        );
+    }
+
+    private static void RegisterEntities(
+        YetAnotherBusWrapperBuilder builder,
+        ITopicProvisioningTestCase testCase,
+        TestCaseScope scope,
+        string topicName,
+        CreateOptionsRecorder createOptionsRecorder
+    )
+    {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.AddTopic<OrderPlaced>(
+            testCase.TopicLogicalName,
+            topic =>
+            {
+                topic.ConfigureCreateOptions(createOptionsRecorder.ConfigureTopic);
+                topic.Options.Configure(
+                    options =>
+                    {
+                        options.TopicName = topicName;
+                        testCase.ConfigureTopic(options);
+                    }
+                );
+                topic.AddSubscription<BillingConsumer>(
+                    testCase.BillingSubscriptionLogicalName,
+                    subscription =>
+                    {
+                        subscription.ConfigureCreateOptions(createOptionsRecorder.ConfigureSubscription);
+                        subscription.Options.Configure(
+                            options => ConfigureSubscription(
+                                testCase,
                                 testCase.BillingSubscriptionLogicalName,
-                                createOptionsRecorder.ConfigureSubscription
+                                options
                             )
-                            .Configure(
-                                options => ConfigureSubscription(
-                                    testCase,
-                                    testCase.BillingSubscriptionLogicalName,
-                                    options
-                                )
-                            );
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(
+                        );
+                    }
+                );
+                topic.AddSubscription<ShippingConsumer>(
+                    testCase.ShippingSubscriptionLogicalName,
+                    subscription =>
+                    {
+                        subscription.ConfigureCreateOptions(createOptionsRecorder.ConfigureSubscription);
+                        subscription.Options.Configure(
+                            options => ConfigureSubscription(
+                                testCase,
                                 testCase.ShippingSubscriptionLogicalName,
-                                createOptionsRecorder.ConfigureSubscription
+                                options
                             )
-                            .Configure(
-                                options => ConfigureSubscription(
-                                    testCase,
-                                    testCase.ShippingSubscriptionLogicalName,
-                                    options
-                                )
-                            );
+                        );
                     }
                 );
             }

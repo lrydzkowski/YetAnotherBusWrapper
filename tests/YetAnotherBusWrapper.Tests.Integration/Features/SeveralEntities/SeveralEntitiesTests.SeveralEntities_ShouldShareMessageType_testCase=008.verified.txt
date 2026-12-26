@@ -74,6 +74,21 @@
   ],
   Logs: [
     {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'several-entities-t008-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'order-events' (entity name 'several-entities-t008-order-events') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'order-events/billing' (entity name 'several-entities-t008-order-events/billing') uses the default namespace
+    },
+    {
       Level: Debug,
       Logger: MessageSender,
       Message: Sent a batch of 1 messages to 'orders'

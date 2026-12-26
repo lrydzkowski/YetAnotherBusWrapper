@@ -16,6 +16,8 @@ internal class T08SkipOversizedMessage : IBestEffortSendingTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public bool QueueExistsBeforeStart => true;
 
     public bool QueueRequiresSession => false;
@@ -34,6 +36,14 @@ internal class T08SkipOversizedMessage : IBestEffortSendingTestCase
     ];
 
     public IReadOnlyList<OrderPlaced> TopicMessages => [];
+
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {

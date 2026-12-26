@@ -95,6 +95,11 @@
   ],
   Logs: [
     {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'scheduled-enqueue-t002-orders') uses the default namespace
+    },
+    {
       Level: Debug,
       Logger: MessageSender,
       Message: Sent a batch of 3 messages to 'orders'

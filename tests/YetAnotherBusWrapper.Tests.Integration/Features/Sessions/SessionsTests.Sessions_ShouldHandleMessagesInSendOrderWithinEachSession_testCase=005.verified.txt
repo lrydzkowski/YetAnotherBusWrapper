@@ -126,6 +126,16 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'sessions-t005-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'sessions-t005-orders/billing') uses the default namespace
+    },
+    {
+      Level: Information,
       Logger: SubscriptionProvisioner,
       Message: Created subscription 'orders/billing' (entity name 'sessions-t005-orders/billing')
     },

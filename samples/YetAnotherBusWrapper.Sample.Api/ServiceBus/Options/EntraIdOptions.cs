@@ -4,6 +4,8 @@ internal sealed class EntraIdOptions
 {
     public const string Position = "ServiceBusEntraId";
 
+    public const string NamespaceName = "entra-id";
+
     public string? FullyQualifiedNamespace { get; init; }
 
     public string? TenantId { get; init; }

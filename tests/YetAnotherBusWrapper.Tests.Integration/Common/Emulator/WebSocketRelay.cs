@@ -37,7 +37,9 @@ public sealed class WebSocketRelay : IAsyncDisposable
 
     public string ConnectionString { get; }
 
-    public bool HasAcceptedWebSocket => Volatile.Read(ref _webSocketCount) > 0;
+    public int WebSocketCount => Volatile.Read(ref _webSocketCount);
+
+    public bool HasAcceptedWebSocket => WebSocketCount > 0;
 
     public async ValueTask DisposeAsync()
     {

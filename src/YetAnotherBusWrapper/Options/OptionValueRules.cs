@@ -12,7 +12,7 @@ internal static class OptionValueRules
     private static readonly TimeSpan MinDuplicateDetectionWindow = TimeSpan.FromSeconds(20);
 
     public static IEnumerable<string> GetAuthenticationFailures(
-        string entity,
+        string source,
         string? connectionString,
         string? fullyQualifiedNamespace,
         TokenCredential? credential
@@ -23,35 +23,35 @@ internal static class OptionValueRules
         if (!hasConnectionString && !hasNamespace)
         {
             yield return credential is null
-                ? $"{entity} requires ConnectionString."
-                : $"{entity} requires FullyQualifiedNamespace when Credential is set.";
+                ? $"{source} requires ConnectionString."
+                : $"{source} requires FullyQualifiedNamespace when Credential is set.";
         }
 
         if (hasConnectionString && hasNamespace)
         {
-            yield return $"{entity} sets both ConnectionString and FullyQualifiedNamespace, but only one of them can "
+            yield return $"{source} sets both ConnectionString and FullyQualifiedNamespace, but only one of them can "
                 + "be set.";
         }
 
         if (hasConnectionString && credential is not null)
         {
-            yield return $"{entity} sets Credential, which can't be used with ConnectionString.";
+            yield return $"{source} sets Credential, which can't be used with ConnectionString.";
         }
 
         if (hasNamespace && credential is null)
         {
-            yield return $"{entity} requires Credential when FullyQualifiedNamespace is set.";
+            yield return $"{source} requires Credential when FullyQualifiedNamespace is set.";
         }
 
         if (hasNamespace && (fullyQualifiedNamespace!.Contains("://") || fullyQualifiedNamespace.Contains(';')))
         {
-            yield return $"{entity} has a FullyQualifiedNamespace that isn't a host name. A host name such as "
+            yield return $"{source} has a FullyQualifiedNamespace that isn't a host name. A host name such as "
                 + "example.servicebus.windows.net is expected, not a URI or a connection string.";
         }
     }
 
     public static IEnumerable<string> GetAdministrationAuthenticationFailures(
-        string entity,
+        string source,
         string? fullyQualifiedNamespace,
         string? administrationConnectionString,
         TokenCredential? administrationCredential
@@ -64,13 +64,21 @@ internal static class OptionValueRules
 
         if (string.IsNullOrWhiteSpace(fullyQualifiedNamespace))
         {
-            yield return $"{entity} requires FullyQualifiedNamespace when AdministrationCredential is set.";
+            yield return $"{source} requires FullyQualifiedNamespace when AdministrationCredential is set.";
         }
 
         if (!string.IsNullOrWhiteSpace(administrationConnectionString))
         {
-            yield return $"{entity} sets both AdministrationConnectionString and AdministrationCredential, but only "
+            yield return $"{source} sets both AdministrationConnectionString and AdministrationCredential, but only "
                 + "one of them can be set.";
+        }
+    }
+
+    public static IEnumerable<string> GetEntityNameFailures(string entity, string optionName, string? entityName)
+    {
+        if (entityName is not null && string.IsNullOrWhiteSpace(entityName))
+        {
+            yield return $"{entity} has a blank {optionName}, which must be a name or left unset.";
         }
     }
 
@@ -100,39 +108,39 @@ internal static class OptionValueRules
         }
     }
 
-    public static IEnumerable<string> GetTransportTypeFailures(string entity, ServiceBusTransportType transportType)
+    public static IEnumerable<string> GetTransportTypeFailures(string source, ServiceBusTransportType transportType)
     {
         if (!Enum.IsDefined(transportType))
         {
-            yield return $"{entity} has TransportType {transportType}, which must be one of: "
+            yield return $"{source} has TransportType {transportType}, which must be one of: "
                 + $"{string.Join(", ", Enum.GetNames<ServiceBusTransportType>())}.";
         }
     }
 
-    public static IEnumerable<string> GetClientRetryFailures(string entity, ClientRetryOptions? clientRetry)
+    public static IEnumerable<string> GetClientRetryFailures(string source, ClientRetryOptions? clientRetry)
     {
         if (clientRetry is null)
         {
-            yield return $"{entity} requires ClientRetry.";
+            yield return $"{source} requires ClientRetry.";
 
             yield break;
         }
 
         if (clientRetry.MaxRetries is < 0 or > MaxClientRetries)
         {
-            yield return $"{entity} has ClientRetry.MaxRetries {clientRetry.MaxRetries}, which must be between 0 and "
+            yield return $"{source} has ClientRetry.MaxRetries {clientRetry.MaxRetries}, which must be between 0 and "
                 + $"{MaxClientRetries}.";
         }
 
         if (clientRetry.TryTimeout < TimeSpan.Zero || clientRetry.TryTimeout > MaxTryTimeout)
         {
-            yield return $"{entity} has ClientRetry.TryTimeout {clientRetry.TryTimeout}, which must be between "
+            yield return $"{source} has ClientRetry.TryTimeout {clientRetry.TryTimeout}, which must be between "
                 + $"{TimeSpan.Zero} and {MaxTryTimeout}.";
         }
 
         if (clientRetry.MaxDelay < TimeSpan.Zero)
         {
-            yield return $"{entity} has ClientRetry.MaxDelay {clientRetry.MaxDelay}, which must not be negative.";
+            yield return $"{source} has ClientRetry.MaxDelay {clientRetry.MaxDelay}, which must not be negative.";
         }
     }
 

@@ -17,7 +17,7 @@ internal static class PaymentEndpoints
     )
     {
         PaymentRequested message = new(Guid.NewGuid().ToString(), request.Amount, request.FailuresToSimulate);
-        SendResult result = await sender.SendAsync(message, cancellationToken: cancellationToken);
+        SendResult result = await sender.SendAsync(message, cancellationToken);
 
         return TypedResults.Ok(result);
     }

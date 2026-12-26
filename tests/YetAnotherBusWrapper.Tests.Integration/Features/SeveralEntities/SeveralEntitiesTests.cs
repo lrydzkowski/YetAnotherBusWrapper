@@ -118,13 +118,7 @@ public class SeveralEntitiesTests
             services =>
             {
                 services.AddSingleton(recorder);
-                services.AddYetAnotherBusWrapper(
-                    builder =>
-                    {
-                        RegisterEntities(builder, testCase, scope);
-                        testCase.RegisterConsumers(builder);
-                    }
-                );
+                services.AddYetAnotherBusWrapper(builder => RegisterEntities(builder, testCase, scope));
             }
         );
     }
@@ -135,28 +129,29 @@ public class SeveralEntitiesTests
         TestCaseScope scope
     )
     {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
         foreach (string queueLogicalName in testCase.QueueLogicalNames)
         {
-            builder.AddQueue<OrderPlaced>(queueLogicalName)
-                .Configure(
-                    options =>
-                    {
-                        options.ConnectionString = scope.ConnectionString;
-                        options.QueueName = scope.GetQueueName(queueLogicalName);
-                    }
-                );
+            builder.AddQueue<OrderPlaced>(
+                queueLogicalName,
+                queue =>
+                {
+                    queue.Options.Configure(options => options.QueueName = scope.GetQueueName(queueLogicalName));
+                    testCase.RegisterQueueConsumer(queue);
+                }
+            );
         }
 
         foreach (string topicLogicalName in testCase.TopicLogicalNames)
         {
-            builder.AddTopic<OrderPlaced>(topicLogicalName)
-                .Configure(
-                    options =>
-                    {
-                        options.ConnectionString = scope.ConnectionString;
-                        options.TopicName = scope.GetTopicName(topicLogicalName);
-                    }
-                );
+            builder.AddTopic<OrderPlaced>(
+                topicLogicalName,
+                topic =>
+                {
+                    topic.Options.Configure(options => options.TopicName = scope.GetTopicName(topicLogicalName));
+                    testCase.RegisterTopicConsumer(topic);
+                }
+            );
         }
     }
 

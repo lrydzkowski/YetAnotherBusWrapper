@@ -13,6 +13,6 @@ internal sealed class ServiceBusOrderNotifier : IOrderNotifier
 
     public async Task NotifyOrderPlacedAsync(OrderPlaced order, CancellationToken cancellationToken)
     {
-        await _sender.SendAsync(order, cancellationToken: cancellationToken);
+        await _sender.SendAsync(order, cancellationToken);
     }
 }

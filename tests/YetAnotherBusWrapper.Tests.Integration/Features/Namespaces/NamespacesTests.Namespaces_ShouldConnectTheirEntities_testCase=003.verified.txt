@@ -1,0 +1,107 @@
+﻿{
+  TestCaseId: 3,
+  FirstWebSocketCount: 2,
+  SecondWebSocketCount: 0,
+  EntitiesAfterStart: [
+    namespaces-t003-invoices,
+    namespaces-t003-orders
+  ],
+  SendOutcomes: [
+    {
+      SenderKey: orders,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    },
+    {
+      SenderKey: invoices,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_2
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_3,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    },
+    {
+      ConsumerInstance: 2,
+      Message: {
+        OrderId: order-002,
+        Quantity: 2,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_2,
+        CorrelationId: Guid_4,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  Health: [
+    {
+      Name: yetanotherbuswrapper-queue-invoices,
+      Status: Healthy,
+      Description: The queue 'invoices' (entity name 'namespaces-t003-invoices') exists.
+    },
+    {
+      Name: yetanotherbuswrapper-queue-orders,
+      Status: Healthy,
+      Description: The queue 'orders' (entity name 'namespaces-t003-orders') exists.
+    }
+  ],
+  EntitiesAfterStop: [
+    namespaces-t003-invoices,
+    namespaces-t003-orders
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'namespaces-t003-orders') uses namespace 'orders'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'invoices' (entity name 'namespaces-t003-invoices') uses namespace 'billing'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'invoices'
+    }
+  ]
+}

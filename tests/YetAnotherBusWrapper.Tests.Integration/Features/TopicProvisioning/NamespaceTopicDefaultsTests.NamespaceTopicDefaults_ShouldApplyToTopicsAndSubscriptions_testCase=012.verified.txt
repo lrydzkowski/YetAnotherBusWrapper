@@ -1,0 +1,40 @@
+﻿{
+  TestCaseId: 12,
+  Started: true,
+  EntitiesAfterStart: [
+    ns-topic-defaults-t012-invoices,
+    ns-topic-defaults-t012-invoices/audit
+  ],
+  EntitiesAfterStop: [
+    ns-topic-defaults-t012-invoices,
+    ns-topic-defaults-t012-invoices/audit
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'ns-topic-defaults-t012-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'invoices' (entity name 'ns-topic-defaults-t012-invoices') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'invoices/audit' (entity name 'ns-topic-defaults-t012-invoices/audit') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'invoices' (entity name 'ns-topic-defaults-t012-invoices')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'invoices/audit' (entity name 'ns-topic-defaults-t012-invoices/audit')
+    }
+  ],
+  ThrownException: null
+}

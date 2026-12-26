@@ -1,8 +1,0 @@
-﻿{
-  TestCaseId: 18,
-  Registered: false,
-  ThrownException: {
-    Message: A consumer of message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' can't be registered for queue 'reports' because it is registered for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.ReportGenerated'.,
-    TypeName: InvalidOperationException
-  }
-}

@@ -2,7 +2,6 @@ using Azure.Messaging.ServiceBus;
 using Azure.Messaging.ServiceBus.Administration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using YetAnotherBusWrapper.Clients;
-using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Registration;
@@ -11,13 +10,13 @@ namespace YetAnotherBusWrapper.HealthChecks;
 
 internal sealed class EntityHealthChecker
 {
-    private readonly ServiceBusClientProvider _clientProvider;
+    private readonly EntityClientProvider _clientProvider;
     private readonly EntityNameResolver _entityNameResolver;
     private readonly EntityOptionsStore _optionsStore;
 
     public EntityHealthChecker(
         EntityOptionsStore optionsStore,
-        ServiceBusClientProvider clientProvider,
+        EntityClientProvider clientProvider,
         EntityNameResolver entityNameResolver
     )
     {
@@ -95,20 +94,14 @@ internal sealed class EntityHealthChecker
         string queueName = _entityNameResolver.ResolveQueueName(options);
         if (options.HealthCheck == HealthCheckKind.Peek)
         {
-            ServiceBusClient client = _clientProvider.GetClient(
-                EntityConnectionResolver.Resolve(options).Main,
-                options.ClientRetry,
-                options.TransportType
-            );
+            ServiceBusClient client = _clientProvider.GetQueueClient(logicalEntityName);
             await PeekAsync(client.CreateReceiver(queueName), cancellationToken);
 
             return EntityState.Found(queueName, true);
         }
 
-        ServiceBusAdministrationClient administrationClient = _clientProvider.GetAdministrationClient(
-            EntityConnectionResolver.Resolve(options).Administration,
-            options.ClientRetry
-        );
+        ServiceBusAdministrationClient administrationClient =
+            _clientProvider.GetQueueAdministrationClient(logicalEntityName);
 
         return EntityState.Found(queueName, await administrationClient.QueueExistsAsync(queueName, cancellationToken));
     }
@@ -122,10 +115,8 @@ internal sealed class EntityHealthChecker
         }
 
         string topicName = _entityNameResolver.ResolveTopicName(options);
-        ServiceBusAdministrationClient administrationClient = _clientProvider.GetAdministrationClient(
-            EntityConnectionResolver.Resolve(options).Administration,
-            options.ClientRetry
-        );
+        ServiceBusAdministrationClient administrationClient =
+            _clientProvider.GetTopicAdministrationClient(logicalEntityName);
 
         return EntityState.Found(topicName, await administrationClient.TopicExistsAsync(topicName, cancellationToken));
     }
@@ -147,20 +138,14 @@ internal sealed class EntityHealthChecker
         string entityName = $"{topicName}/{subscriptionName}";
         if (options.HealthCheck == HealthCheckKind.Peek)
         {
-            ServiceBusClient client = _clientProvider.GetClient(
-                EntityConnectionResolver.Resolve(topicOptions).Main,
-                topicOptions.ClientRetry,
-                topicOptions.TransportType
-            );
+            ServiceBusClient client = _clientProvider.GetTopicClient(registration.TopicLogicalEntityName);
             await PeekAsync(client.CreateReceiver(topicName, subscriptionName), cancellationToken);
 
             return EntityState.Found(entityName, true);
         }
 
-        ServiceBusAdministrationClient administrationClient = _clientProvider.GetAdministrationClient(
-            EntityConnectionResolver.Resolve(topicOptions).Administration,
-            topicOptions.ClientRetry
-        );
+        ServiceBusAdministrationClient administrationClient =
+            _clientProvider.GetTopicAdministrationClient(registration.TopicLogicalEntityName);
         bool exists = await administrationClient.SubscriptionExistsAsync(
             topicName,
             subscriptionName,

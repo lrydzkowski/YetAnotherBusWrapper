@@ -5,7 +5,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TransportType.Data.TestCases;
 
-// Registers a queue with AmqpWebSockets on an endpoint that accepts only WebSockets, then sends one order.
+// Registers the default namespace with AmqpWebSockets on an endpoint that accepts only WebSockets and a queue that uses
+// it, then sends one order.
 // Expect: the send returns Sent over a WebSocket, and the queue holds one message.
 internal class T01SendToQueue : ITransportTypeTestCase
 {
@@ -23,15 +24,18 @@ internal class T01SendToQueue : ITransportTypeTestCase
 
     public void Configure(YetAnotherBusWrapperBuilder builder, TestCaseScope scope, string webSocketConnectionString)
     {
-        builder.AddQueue<OrderPlaced>(LogicalName)
+        builder.AddNamespace()
             .Configure(
                 options =>
                 {
                     options.ConnectionString = webSocketConnectionString;
                     options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                    options.QueueName = scope.GetQueueName(LogicalName);
                     options.TransportType = ServiceBusTransportType.AmqpWebSockets;
                 }
             );
+        builder.AddQueue<OrderPlaced>(
+            LogicalName,
+            queue => queue.Options.Configure(options => options.QueueName = scope.GetQueueName(LogicalName))
+        );
     }
 }

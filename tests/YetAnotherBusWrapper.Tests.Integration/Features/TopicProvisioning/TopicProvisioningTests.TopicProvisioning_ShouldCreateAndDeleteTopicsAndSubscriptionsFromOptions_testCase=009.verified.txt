@@ -73,8 +73,8 @@
   Logs: [
     {
       Level: Information,
-      Logger: TopicProvisioner,
-      Message: Created topic 'orders' (entity name 'topic-provisioning-t009-orders')
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'topic-provisioning-t009-orders') uses the default namespace
     },
     {
       Level: Warning,
@@ -83,13 +83,28 @@
     },
     {
       Level: Information,
-      Logger: SubscriptionProvisioner,
-      Message: Created subscription 'orders/billing' (entity name 'topic-provisioning-t009-orders/billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'topic-provisioning-t009-orders/billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') uses the default namespace
     },
     {
       Level: Warning,
       Logger: EntityNameResolver,
       Message: Subscription name 'shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' is longer than 50 characters and was cut to 'shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'topic-provisioning-t009-orders/shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'orders' (entity name 'topic-provisioning-t009-orders')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/billing' (entity name 'topic-provisioning-t009-orders/billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
     },
     {
       Level: Information,

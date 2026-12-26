@@ -53,6 +53,21 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'topic-provisioning-t007-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'topic-provisioning-t007-orders/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'topic-provisioning-t007-orders/shipping') uses the default namespace
+    },
+    {
+      Level: Information,
       Logger: TopicProvisioner,
       Message: Topic 'orders' already exists (entity name 'topic-provisioning-t007-orders')
     },

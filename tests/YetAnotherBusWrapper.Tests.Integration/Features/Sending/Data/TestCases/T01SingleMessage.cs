@@ -14,6 +14,10 @@ internal class T01SingleMessage : ISendingTestCase
 
     public bool QueueExistsBeforeStart => true;
 
+    public bool SendWithTokenOnly => false;
+
+    public bool CancelSend => false;
+
     public OrderPlaced Message => new("order-001", 3, OrderStatus.Paid);
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)

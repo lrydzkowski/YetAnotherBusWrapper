@@ -6,7 +6,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TransportType.Data.TestCases;
 
-// Registers a queue with AmqpWebSockets and a Peek health check on an endpoint that accepts only WebSockets.
+// Registers the default namespace with AmqpWebSockets on an endpoint that accepts only WebSockets and a queue with a
+// Peek health check that uses it.
 // Expect: the health check of the queue reports Healthy over a WebSocket.
 internal class T05PeekQueue : ITransportTypeTestCase
 {
@@ -24,16 +25,24 @@ internal class T05PeekQueue : ITransportTypeTestCase
 
     public void Configure(YetAnotherBusWrapperBuilder builder, TestCaseScope scope, string webSocketConnectionString)
     {
-        builder.AddQueue<OrderPlaced>(LogicalName)
+        builder.AddNamespace()
             .Configure(
                 options =>
                 {
                     options.ConnectionString = webSocketConnectionString;
                     options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                    options.QueueName = scope.GetQueueName(LogicalName);
-                    options.HealthCheck = HealthCheckKind.Peek;
                     options.TransportType = ServiceBusTransportType.AmqpWebSockets;
                 }
             );
+        builder.AddQueue<OrderPlaced>(
+            LogicalName,
+            queue => queue.Options.Configure(
+                options =>
+                {
+                    options.QueueName = scope.GetQueueName(LogicalName);
+                    options.HealthCheck = HealthCheckKind.Peek;
+                }
+            )
+        );
     }
 }

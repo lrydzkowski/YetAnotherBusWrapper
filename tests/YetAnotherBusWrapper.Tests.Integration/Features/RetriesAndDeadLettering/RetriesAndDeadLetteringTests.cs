@@ -124,7 +124,8 @@ public class RetriesAndDeadLetteringTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        AddEntityAndConsumer(builder, testCase, scope, entityName);
+                        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                        AddEntityAndConsumer(builder, testCase, entityName);
                         testCase.ConfigureBus(builder);
                     }
                 );
@@ -135,86 +136,109 @@ public class RetriesAndDeadLetteringTests
     private static void AddEntityAndConsumer(
         YetAnotherBusWrapperBuilder builder,
         IRetriesAndDeadLetteringTestCase testCase,
-        TestCaseScope scope,
         string entityName
     )
     {
         if (testCase.EntityKind == ConsumerEntityKind.Queue)
         {
-            AddQueueAndConsumer(builder, testCase, scope, entityName);
+            AddQueueAndConsumer(builder, testCase, entityName);
 
             return;
         }
 
-        AddTopicAndConsumer(builder, testCase, scope, entityName);
+        AddTopicAndConsumer(builder, testCase, entityName);
     }
 
     private static void AddQueueAndConsumer(
         YetAnotherBusWrapperBuilder builder,
         IRetriesAndDeadLetteringTestCase testCase,
-        TestCaseScope scope,
         string queueName
     )
     {
         builder.AddQueue<OrderPlaced>(
-                testCase.EntityLogicalName,
-                options => options.LockDuration = testCase.LockDuration ?? options.LockDuration,
-                testCase.ConfigureMessage
-            )
-            .Configure(
-                options =>
+            testCase.EntityLogicalName,
+            queue =>
+            {
+                if (testCase.ConfigureMessage is not null)
                 {
-                    options.ConnectionString = scope.ConnectionString;
-                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                    options.QueueName = queueName;
-                    options.MaxDeliveryCount = testCase.MaxDeliveryCount;
-                    testCase.ConfigureQueue(options);
+                    queue.ConfigureMessage(testCase.ConfigureMessage);
                 }
-            );
-        builder.AddQueueConsumer<FailingConsumer, OrderPlaced>()
-            .Configure(
-                options =>
-                {
-                    options.SessionsEnabled = testCase.SessionsEnabled;
-                    options.MaxAutoLockRenewalDuration =
-                        testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
-                }
-            );
+
+                queue.ConfigureCreateOptions(
+                    options => options.LockDuration = testCase.LockDuration ?? options.LockDuration
+                );
+                queue.Options.Configure(
+                    options =>
+                    {
+                        options.QueueName = queueName;
+                        options.MaxDeliveryCount = testCase.MaxDeliveryCount;
+                        testCase.ConfigureQueue(options);
+                    }
+                );
+                queue.AddConsumer<FailingConsumer>()
+                    .Configure(
+                        options =>
+                        {
+                            options.SessionsEnabled = testCase.SessionsEnabled;
+                            options.MaxAutoLockRenewalDuration =
+                                testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
+                        }
+                    );
+            }
+        );
     }
 
     private static void AddTopicAndConsumer(
         YetAnotherBusWrapperBuilder builder,
         IRetriesAndDeadLetteringTestCase testCase,
-        TestCaseScope scope,
         string topicName
     )
     {
         string subscriptionName = GetSubscriptionName(testCase);
-        builder.AddTopic<OrderPlaced>(testCase.EntityLogicalName, configureMessage: testCase.ConfigureMessage)
-            .Configure(
-                options =>
+        builder.AddTopic<OrderPlaced>(
+            testCase.EntityLogicalName,
+            topic =>
+            {
+                if (testCase.ConfigureMessage is not null)
                 {
-                    options.ConnectionString = scope.ConnectionString;
-                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                    options.TopicName = topicName;
-                    testCase.ConfigureTopic(options);
+                    topic.ConfigureMessage(testCase.ConfigureMessage);
                 }
-            );
-        builder.AddTopicConsumer<FailingConsumer, OrderPlaced>(
-                subscriptionName,
-                options => options.LockDuration = testCase.LockDuration ?? options.LockDuration
-            )
-            .Configure(
-                options =>
-                {
-                    options.SubscriptionName = subscriptionName;
-                    options.MaxDeliveryCount = testCase.MaxDeliveryCount;
-                    options.SessionsEnabled = testCase.SessionsEnabled;
-                    options.MaxAutoLockRenewalDuration =
-                        testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
-                    testCase.ConfigureSubscription(options);
-                }
-            );
+
+                topic.Options.Configure(
+                    options =>
+                    {
+                        options.TopicName = topicName;
+                        testCase.ConfigureTopic(options);
+                    }
+                );
+                topic.AddSubscription<FailingConsumer>(
+                    subscriptionName,
+                    subscription => ConfigureSubscription(subscription, testCase, subscriptionName)
+                );
+            }
+        );
+    }
+
+    private static void ConfigureSubscription(
+        SubscriptionBuilder subscription,
+        IRetriesAndDeadLetteringTestCase testCase,
+        string subscriptionName
+    )
+    {
+        subscription.ConfigureCreateOptions(
+            options => options.LockDuration = testCase.LockDuration ?? options.LockDuration
+        );
+        subscription.Options.Configure(
+            options =>
+            {
+                options.SubscriptionName = subscriptionName;
+                options.MaxDeliveryCount = testCase.MaxDeliveryCount;
+                options.SessionsEnabled = testCase.SessionsEnabled;
+                options.MaxAutoLockRenewalDuration =
+                    testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
+                testCase.ConfigureSubscription(options);
+            }
+        );
     }
 
     private static async Task SendMessagesAsync(

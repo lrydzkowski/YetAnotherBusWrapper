@@ -144,7 +144,7 @@ public class SerializationTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => ConfigureBus(builder, testCase, scope, queueName)
+                builder => ConfigureBus(builder, testCase, scope, queueName, registerConsumer: false)
             )
         );
     }
@@ -162,11 +162,7 @@ public class SerializationTests
             {
                 services.AddSingleton(recorder);
                 services.AddYetAnotherBusWrapper(
-                    builder =>
-                    {
-                        ConfigureBus(builder, testCase, scope, queueName);
-                        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>();
-                    }
+                    builder => ConfigureBus(builder, testCase, scope, queueName, registerConsumer: true)
                 );
             }
         );
@@ -176,17 +172,22 @@ public class SerializationTests
         YetAnotherBusWrapperBuilder builder,
         ISerializationTestCase testCase,
         TestCaseScope scope,
-        string queueName
+        string queueName,
+        bool registerConsumer
     )
     {
-        builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName)
-            .Configure(
-                options =>
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.AddQueue<OrderPlaced>(
+            testCase.QueueLogicalName,
+            queue =>
+            {
+                queue.Options.Configure(options => options.QueueName = queueName);
+                if (registerConsumer)
                 {
-                    options.ConnectionString = scope.ConnectionString;
-                    options.QueueName = queueName;
+                    queue.AddConsumer<RecordingConsumer<OrderPlaced>>();
                 }
-            );
+            }
+        );
         testCase.ConfigureBus(builder);
     }
 }

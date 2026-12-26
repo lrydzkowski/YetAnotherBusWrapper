@@ -7,8 +7,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TransportType.Data.TestCases;
 
-// Registers a queue whose TransportType is bound from configuration as AmqpWebSockets, with a consumer, on an endpoint
-// that accepts only WebSockets. The queue already holds one order.
+// Registers the default namespace, whose TransportType is bound from configuration as AmqpWebSockets, on an endpoint
+// that accepts only WebSockets and a queue with a consumer that uses it. The queue already holds one order.
 // Expect: the consumer gets the order over a WebSocket, and the queue is empty.
 internal class T03ReceiveFromQueue : ITransportTypeTestCase
 {
@@ -29,16 +29,22 @@ internal class T03ReceiveFromQueue : ITransportTypeTestCase
         IConfiguration configuration = new ConfigurationBuilder()
             .AddInMemoryCollection([new KeyValuePair<string, string?>("TransportType", "AmqpWebSockets")])
             .Build();
-        builder.AddQueue<OrderPlaced>(LogicalName)
+        builder.AddNamespace()
             .Bind(configuration)
             .Configure(
                 options =>
                 {
                     options.ConnectionString = webSocketConnectionString;
                     options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                    options.QueueName = scope.GetQueueName(LogicalName);
                 }
             );
-        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>();
+        builder.AddQueue<OrderPlaced>(
+            LogicalName,
+            queue =>
+            {
+                queue.Options.Configure(options => options.QueueName = scope.GetQueueName(LogicalName));
+                queue.AddConsumer<RecordingConsumer<OrderPlaced>>();
+            }
+        );
     }
 }

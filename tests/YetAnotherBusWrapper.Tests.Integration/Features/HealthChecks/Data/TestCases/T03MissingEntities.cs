@@ -13,6 +13,8 @@ internal class T03MissingEntities : IHealthChecksTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public string BillingSubscriptionName => "billing";
 
     public string ShippingSubscriptionName => "shipping";
@@ -26,6 +28,14 @@ internal class T03MissingEntities : IHealthChecksTestCase
     public bool RegistersBus => true;
 
     public void ConfigureBus(YetAnotherBusWrapperBuilder builder)
+    {
+    }
+
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
     {
     }
 

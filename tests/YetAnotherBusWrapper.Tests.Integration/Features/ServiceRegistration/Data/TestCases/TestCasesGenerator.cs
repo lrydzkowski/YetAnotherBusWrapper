@@ -9,6 +9,8 @@ internal static class TestCasesGenerator
         yield return new T03SameMessageTypeInBothCalls();
         yield return new T04SameQueueInBothCalls();
         yield return new T05TopicWithNameOfQueueInSecondCall();
-        yield return new T06AmbiguousConsumerInSecondCall();
+        yield return new T07DefaultNamespaceInBothCalls();
+        yield return new T08NamedNamespaceInBothCalls();
+        yield return new T09NamespaceInSecondCall();
     }
 }

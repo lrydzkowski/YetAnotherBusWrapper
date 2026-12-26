@@ -16,6 +16,8 @@ internal class T09FailedSendAfterSkippedMessage : IBestEffortSendingTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public bool QueueExistsBeforeStart => true;
 
     public bool QueueRequiresSession => true;
@@ -33,6 +35,14 @@ internal class T09FailedSendAfterSkippedMessage : IBestEffortSendingTestCase
     ];
 
     public IReadOnlyList<OrderPlaced> TopicMessages => [];
+
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {

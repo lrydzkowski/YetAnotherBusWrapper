@@ -16,6 +16,10 @@ internal class T01SmallCollection : IBatchingTestCase
 
     public bool SendAsSingleMessage => false;
 
+    public bool SendWithTokenOnly => false;
+
+    public bool CancelSend => false;
+
     public SendOptions? SendOptions => null;
 
     public IReadOnlyList<ReportGenerated> Messages =>

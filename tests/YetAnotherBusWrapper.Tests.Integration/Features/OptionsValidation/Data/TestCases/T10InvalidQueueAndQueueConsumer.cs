@@ -13,16 +13,21 @@ internal class T10InvalidQueueAndQueueConsumer : IOptionsValidationTestCase
 
     public void Configure(YetAnotherBusWrapperBuilder builder, TestCaseScope scope)
     {
-        builder.AddQueue<OrderPlaced>("orders")
-            .Configure(
-                options =>
-                {
-                    options.ConnectionString = scope.ConnectionString;
-                    options.QueueName = scope.GetQueueName("orders");
-                    options.MaxDeliveryCount = 0;
-                }
-            );
-        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>()
-            .Configure(options => options.MaxConcurrentCalls = 0);
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.AddQueue<OrderPlaced>(
+            "orders",
+            queue =>
+            {
+                queue.Options.Configure(
+                    options =>
+                    {
+                        options.QueueName = scope.GetQueueName("orders");
+                        options.MaxDeliveryCount = 0;
+                    }
+                );
+                queue.AddConsumer<RecordingConsumer<OrderPlaced>>()
+                    .Configure(options => options.MaxConcurrentCalls = 0);
+            }
+        );
     }
 }

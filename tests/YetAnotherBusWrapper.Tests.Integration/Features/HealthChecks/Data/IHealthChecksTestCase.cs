@@ -7,6 +7,7 @@ public interface IHealthChecksTestCase
     int TestCaseId { get; }
     string QueueLogicalName { get; }
     string TopicLogicalName { get; }
+    string TopicNamespaceName { get; }
     string BillingSubscriptionName { get; }
     string ShippingSubscriptionName { get; }
     IReadOnlyList<ExistingQueue> ExistingQueues { get; }
@@ -15,6 +16,10 @@ public interface IHealthChecksTestCase
     bool RegistersBus { get; }
 
     void ConfigureBus(YetAnotherBusWrapperBuilder builder);
+
+    void ConfigureQueueNamespace(NamespaceOptions options);
+
+    void ConfigureTopicNamespace(NamespaceOptions options);
 
     void ConfigureQueue(QueueOptions options);
 

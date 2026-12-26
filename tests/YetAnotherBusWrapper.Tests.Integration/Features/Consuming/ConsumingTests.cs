@@ -109,15 +109,15 @@ public class ConsumingTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.QueueName = queueName;
-                                }
-                            );
-                        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>();
+                        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                        builder.AddQueue<OrderPlaced>(
+                            testCase.QueueLogicalName,
+                            queue =>
+                            {
+                                queue.Options.Configure(options => options.QueueName = queueName);
+                                queue.AddConsumer<RecordingConsumer<OrderPlaced>>();
+                            }
+                        );
                     }
                 );
             }

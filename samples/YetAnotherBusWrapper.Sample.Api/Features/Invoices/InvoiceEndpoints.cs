@@ -20,7 +20,7 @@ internal static class InvoiceEndpoints
         {
             SendResult result = await sender.SendAsync(
                 new InvoiceIssued(Guid.NewGuid().ToString(), request.CustomerId, request.Total),
-                cancellationToken: cancellationToken
+                cancellationToken
             );
 
             return TypedResults.Ok(result);

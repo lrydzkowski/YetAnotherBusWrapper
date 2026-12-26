@@ -1,76 +1,74 @@
+using System.Net.WebSockets;
 using Azure.Core;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using NSubstitute;
-using YetAnotherBusWrapper.Clients;
-using YetAnotherBusWrapper.Connections;
+using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Options;
-using YetAnotherBusWrapper.Sending;
+using YetAnotherBusWrapper.Tests.Integration.Common.Host;
+using YetAnotherBusWrapper.Tests.Integration.Common.Logging;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TransportType;
 
 public class CredentialTransportTypeTests
 {
-    private const string FullyQualifiedNamespace = "transport-type.invalid";
     private const string LogicalName = "orders";
 
-    private readonly TokenCredential _credential = Substitute.For<TokenCredential>();
-
     [Fact]
-    public async Task TransportType_ShouldApplyToQueueClientWithCredential()
+    public async Task TransportType_ShouldApplyToQueueInNamespaceWithCredential()
     {
-        await using ServiceProvider serviceProvider = BuildServiceProvider(
-            builder => builder.AddQueue<OrderPlaced>(LogicalName)
-                .Configure(
-                    options =>
-                    {
-                        options.FullyQualifiedNamespace = FullyQualifiedNamespace;
-                        options.Credential = _credential;
-                        options.QueueName = LogicalName;
-                        options.TransportType = ServiceBusTransportType.AmqpWebSockets;
-                    }
-                )
+        await AssertSendUsesWebSocketAsync(
+            builder => builder.AddQueue<OrderPlaced>(LogicalName),
+            TestContext.Current.CancellationToken
         );
-
-        serviceProvider.GetRequiredService<ServiceBusSenderFactory>().CreateQueueSender(LogicalName);
-
-        Assert.Equal(ServiceBusTransportType.AmqpWebSockets, GetExistingClient(serviceProvider).TransportType);
     }
 
     [Fact]
-    public async Task TransportType_ShouldApplyToTopicClientWithCredential()
+    public async Task TransportType_ShouldApplyToTopicInNamespaceWithCredential()
     {
-        await using ServiceProvider serviceProvider = BuildServiceProvider(
-            builder => builder.AddTopic<OrderPlaced>(LogicalName)
-                .Configure(
-                    options =>
-                    {
-                        options.FullyQualifiedNamespace = FullyQualifiedNamespace;
-                        options.Credential = _credential;
-                        options.TopicName = LogicalName;
-                        options.TransportType = ServiceBusTransportType.AmqpWebSockets;
-                    }
-                )
+        await AssertSendUsesWebSocketAsync(
+            builder => builder.AddTopic<OrderPlaced>(LogicalName),
+            TestContext.Current.CancellationToken
+        );
+    }
+
+    private static async Task AssertSendUsesWebSocketAsync(
+        Action<YetAnotherBusWrapperBuilder> addEntity,
+        CancellationToken cancellationToken
+    )
+    {
+        using IHost host = BuildHost(addEntity);
+        await host.StartAsync(cancellationToken);
+        IMessageSender<OrderPlaced> sender = host.Services.GetRequiredService<IMessageSender<OrderPlaced>>();
+
+        await Assert.ThrowsAsync<WebSocketException>(
+            () => sender.SendAsync(new OrderPlaced("order-001", 2, OrderStatus.New), cancellationToken)
         );
 
-        serviceProvider.GetRequiredService<ServiceBusSenderFactory>().CreateTopicSender(LogicalName);
-
-        Assert.Equal(ServiceBusTransportType.AmqpWebSockets, GetExistingClient(serviceProvider).TransportType);
+        await host.StopAsync(cancellationToken);
     }
 
-    private static ServiceProvider BuildServiceProvider(Action<YetAnotherBusWrapperBuilder> configure)
+    private static IHost BuildHost(Action<YetAnotherBusWrapperBuilder> addEntity)
     {
-        return new ServiceCollection().AddLogging().AddYetAnotherBusWrapper(configure).BuildServiceProvider();
+        return TestHostBuilder.Build(
+            new LogCollector(),
+            services => services.AddYetAnotherBusWrapper(
+                builder =>
+                {
+                    builder.AddNamespace().Configure(ConfigureUnreachableNamespace);
+                    addEntity(builder);
+                }
+            )
+        );
     }
 
-    private ServiceBusClient GetExistingClient(ServiceProvider serviceProvider)
+    private static void ConfigureUnreachableNamespace(NamespaceOptions options)
     {
-        return serviceProvider.GetRequiredService<ServiceBusClientProvider>()
-            .GetClient(
-                new TokenCredentialConnection(FullyQualifiedNamespace, _credential),
-                new ClientRetryOptions(),
-                ServiceBusTransportType.AmqpTcp
-            );
+        options.FullyQualifiedNamespace = "transport-type.invalid";
+        options.Credential = Substitute.For<TokenCredential>();
+        options.TransportType = ServiceBusTransportType.AmqpWebSockets;
+        options.ClientRetry.MaxRetries = 0;
     }
 }

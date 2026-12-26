@@ -108,16 +108,24 @@ public class ProvisioningTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName, createOptionsRecorder.Configure)
-                    .Configure(
-                        options =>
+                builder =>
+                {
+                    builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                    builder.AddQueue<OrderPlaced>(
+                        testCase.QueueLogicalName,
+                        queue =>
                         {
-                            options.ConnectionString = scope.ConnectionString;
-                            options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                            options.QueueName = queueName;
-                            testCase.ConfigureQueue(options);
+                            queue.ConfigureCreateOptions(createOptionsRecorder.Configure);
+                            queue.Options.Configure(
+                                options =>
+                                {
+                                    options.QueueName = queueName;
+                                    testCase.ConfigureQueue(options);
+                                }
+                            );
                         }
-                    )
+                    );
+                }
             )
         );
     }

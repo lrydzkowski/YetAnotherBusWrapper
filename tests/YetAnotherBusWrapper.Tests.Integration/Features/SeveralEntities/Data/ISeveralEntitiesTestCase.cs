@@ -1,3 +1,5 @@
+using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
+
 namespace YetAnotherBusWrapper.Tests.Integration.Features.SeveralEntities.Data;
 
 public interface ISeveralEntitiesTestCase
@@ -9,5 +11,6 @@ public interface ISeveralEntitiesTestCase
     IReadOnlyList<SenderMessage> Messages { get; }
     bool MessagesAreConsumed { get; }
     bool DisposeAsynchronously { get; }
-    void RegisterConsumers(YetAnotherBusWrapperBuilder builder);
+    void RegisterQueueConsumer(QueueBuilder<OrderPlaced> queue);
+    void RegisterTopicConsumer(TopicBuilder<OrderPlaced> topic);
 }

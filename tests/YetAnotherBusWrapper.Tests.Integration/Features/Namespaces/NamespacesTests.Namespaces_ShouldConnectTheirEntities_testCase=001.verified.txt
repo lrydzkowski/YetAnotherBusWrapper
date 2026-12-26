@@ -1,0 +1,145 @@
+﻿{
+  TestCaseId: 1,
+  FirstWebSocketCount: 1,
+  SecondWebSocketCount: 0,
+  EntitiesAfterStart: [
+    namespaces-t001-orders,
+    namespaces-t001-order-events,
+    namespaces-t001-order-events/audit
+  ],
+  SendOutcomes: [
+    {
+      SenderKey: orders,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    },
+    {
+      SenderKey: order-events,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_2
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_3,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    },
+    {
+      ConsumerInstance: 2,
+      Message: {
+        OrderId: order-002,
+        Quantity: 2,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_2,
+        CorrelationId: Guid_4,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  Health: [
+    {
+      Name: yetanotherbuswrapper-queue-orders,
+      Status: Healthy,
+      Description: The queue 'orders' (entity name 'namespaces-t001-orders') exists.
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-order-events/audit,
+      Status: Healthy,
+      Description: The subscription 'order-events/audit' (entity name 'namespaces-t001-order-events/audit') exists.
+    },
+    {
+      Name: yetanotherbuswrapper-topic-order-events,
+      Status: Healthy,
+      Description: The topic 'order-events' (entity name 'namespaces-t001-order-events') exists.
+    }
+  ],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'namespaces-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'order-events' (entity name 'namespaces-t001-order-events') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'order-events/audit' (entity name 'namespaces-t001-order-events/audit') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'namespaces-t001-orders')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'order-events' (entity name 'namespaces-t001-order-events')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'order-events/audit' (entity name 'namespaces-t001-order-events/audit')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'order-events'
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Deleted subscription 'order-events/audit' (entity name 'namespaces-t001-order-events/audit')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Deleted topic 'order-events' (entity name 'namespaces-t001-order-events')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'orders' (entity name 'namespaces-t001-orders')
+    }
+  ]
+}

@@ -18,8 +18,8 @@ A queue, topic, or subscription in a Service Bus namespace.
 _Avoid_: resource, channel, endpoint
 
 **Logical entity name**:
-The name an application uses to refer to an entity in its own options,
-independent of the actual name in the namespace.
+The name an application uses to refer to an entity in its own options. The
+entity name is built from it unless the options set a different name.
 _Avoid_: key, alias
 
 **Entity name**:

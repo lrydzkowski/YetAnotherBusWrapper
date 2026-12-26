@@ -1,6 +1,12 @@
 ﻿{
   TestCaseId: 4,
   Started: true,
-  Logs: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'options-validation-t004-orders') uses the default namespace
+    }
+  ],
   ThrownException: null
 }

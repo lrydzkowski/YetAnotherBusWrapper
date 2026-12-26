@@ -28,6 +28,7 @@ one entity, so the common case needs no keys.
   an error that lists the keys. Adding a second entity therefore breaks code
   that injects the unkeyed sender for that type. The error appears when the
   sender is resolved, not at startup.
-- Consumer registrations name their entity when the message type has several.
+- A consumer is registered in the callback of its queue or topic, so it never has
+  to find its entity by message type.
 - A queue and a topic with the same message type can't share a logical entity
   name, because their sender keys would collide.

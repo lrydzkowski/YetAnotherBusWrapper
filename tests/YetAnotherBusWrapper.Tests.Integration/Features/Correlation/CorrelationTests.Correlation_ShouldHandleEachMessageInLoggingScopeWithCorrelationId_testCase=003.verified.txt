@@ -48,6 +48,13 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'correlation-t003-orders') uses the default namespace,
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
       Logger: FailingConsumer,
       Message: Consuming order 'order-001' on delivery 1,
       ExceptionType: null,

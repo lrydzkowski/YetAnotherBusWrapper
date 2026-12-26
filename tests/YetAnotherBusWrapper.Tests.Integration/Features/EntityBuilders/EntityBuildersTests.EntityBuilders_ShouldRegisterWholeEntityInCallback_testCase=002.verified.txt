@@ -1,0 +1,131 @@
+﻿{
+  TestCaseId: 2,
+  Queues: [],
+  Topics: [
+    {
+      Topic: {
+        Name: entity-builders-t002-order-events,
+        RequiresDuplicateDetection: true,
+        DuplicateDetectionHistoryTimeWindow: 00:01:00
+      },
+      Subscriptions: [
+        {
+          TopicName: entity-builders-t002-order-events,
+          SubscriptionName: billing,
+          MaxDeliveryCount: 10,
+          LockDuration: 00:00:45
+        },
+        {
+          TopicName: entity-builders-t002-order-events,
+          SubscriptionName: shipping,
+          MaxDeliveryCount: 10,
+          LockDuration: 00:00:50
+        }
+      ]
+    }
+  ],
+  SendOutcomes: [
+    {
+      SenderKey: null,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [
+    {
+      Consumer: RecordingConsumer,
+      Deliveries: []
+    },
+    {
+      Consumer: BillingConsumer,
+      Deliveries: [
+        {
+          ConsumerInstance: 1,
+          Message: {
+            OrderId: order-001,
+            Quantity: 1,
+            Status: New
+          },
+          Context: {
+            MessageId: Guid_1,
+            CorrelationId: Guid_2,
+            DeliveryCount: 1,
+            SessionId: null,
+            EnqueuedTime: {Scrubbed},
+            ApplicationProperties: {
+              order-id: order-001
+            }
+          }
+        }
+      ]
+    },
+    {
+      Consumer: ShippingConsumer,
+      Deliveries: [
+        {
+          ConsumerInstance: 1,
+          Message: {
+            OrderId: order-001,
+            Quantity: 1,
+            Status: New
+          },
+          Context: {
+            MessageId: Guid_1,
+            CorrelationId: Guid_3,
+            DeliveryCount: 1,
+            SessionId: null,
+            EnqueuedTime: {Scrubbed},
+            ApplicationProperties: {
+              order-id: order-001
+            }
+          }
+        }
+      ]
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'order-events' (entity name 'entity-builders-t002-order-events') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'order-events/billing' (entity name 'entity-builders-t002-order-events/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'order-events/shipping' (entity name 'entity-builders-t002-order-events/shipping') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'order-events' (entity name 'entity-builders-t002-order-events')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'order-events/billing' (entity name 'entity-builders-t002-order-events/billing')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'order-events/shipping' (entity name 'entity-builders-t002-order-events/shipping')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'order-events'
+    }
+  ],
+  ThrownException: null
+}

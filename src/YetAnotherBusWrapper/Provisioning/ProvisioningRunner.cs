@@ -13,18 +13,21 @@ internal sealed partial class ProvisioningRunner
         _logger = logger;
     }
 
-    public async Task CreateAsync(IProvisionedEntity entity, CancellationToken cancellationToken)
+    public async Task CreateAsync(
+        IProvisionedEntity entity,
+        bool failStartupOnError,
+        CancellationToken cancellationToken
+    )
     {
-        string entityName = entity.ConfiguredName;
+        string entityName = entity.ResolveEntityName();
         try
         {
-            entityName = entity.ResolveEntityName();
             await CreateIfMissingAsync(entity, entityName, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             LogCreationFailed(_logger, exception, entity.Kind.ToLogName(), entity.LogicalEntityName, entityName);
-            if (entity.FailStartupOnProvisioningError)
+            if (failStartupOnError)
             {
                 throw;
             }
@@ -33,10 +36,9 @@ internal sealed partial class ProvisioningRunner
 
     public async Task DeleteAsync(IProvisionedEntity entity, CancellationToken cancellationToken)
     {
-        string entityName = entity.ConfiguredName;
+        string entityName = entity.ResolveEntityName();
         try
         {
-            entityName = entity.ResolveEntityName();
             await entity.DeleteAsync(cancellationToken);
             LogDeleted(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entityName);
         }

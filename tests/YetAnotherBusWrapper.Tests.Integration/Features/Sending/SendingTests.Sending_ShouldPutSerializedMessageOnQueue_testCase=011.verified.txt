@@ -1,0 +1,21 @@
+﻿{
+  TestCaseId: 11,
+  SentMessage: {
+    OrderId: order-001,
+    Quantity: 3,
+    Status: Paid
+  },
+  SendResult: null,
+  QueuedMessages: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'sending-t011-orders') uses the default namespace
+    }
+  ],
+  ThrownException: {
+    Message: A task was canceled.,
+    TypeName: TaskCanceledException
+  }
+}

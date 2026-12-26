@@ -127,21 +127,27 @@ public class TopicConsumingTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
+                        builder.AddNamespace().Configure(scope.ConfigureNamespace);
                         builder.AddTopic<OrderPlaced>(
-                                testCase.TopicLogicalName,
-                                configureMessage: testCase.ConfigureMessage
-                            )
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.TopicName = topicName;
-                                }
-                            );
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(testCase.BillingSubscriptionName)
-                            .Configure(options => options.SubscriptionName = testCase.BillingSubscriptionName);
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(testCase.ShippingSubscriptionName)
-                            .Configure(options => options.SubscriptionName = testCase.ShippingSubscriptionName);
+                            testCase.TopicLogicalName,
+                            topic =>
+                            {
+                                topic.ConfigureMessage(testCase.ConfigureMessage);
+                                topic.Options.Configure(options => options.TopicName = topicName);
+                                topic.AddSubscription<BillingConsumer>(
+                                    testCase.BillingSubscriptionName,
+                                    subscription => subscription.Options.Configure(
+                                        options => options.SubscriptionName = testCase.BillingSubscriptionName
+                                    )
+                                );
+                                topic.AddSubscription<ShippingConsumer>(
+                                    testCase.ShippingSubscriptionName,
+                                    subscription => subscription.Options.Configure(
+                                        options => options.SubscriptionName = testCase.ShippingSubscriptionName
+                                    )
+                                );
+                            }
+                        );
                     }
                 );
             }

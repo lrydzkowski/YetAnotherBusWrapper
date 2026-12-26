@@ -8,10 +8,6 @@ internal interface IProvisionedEntity
 
     string LogicalEntityName { get; }
 
-    string ConfiguredName { get; }
-
-    bool FailStartupOnProvisioningError { get; }
-
     string ResolveEntityName();
 
     Task<bool> ExistsAsync(CancellationToken cancellationToken);

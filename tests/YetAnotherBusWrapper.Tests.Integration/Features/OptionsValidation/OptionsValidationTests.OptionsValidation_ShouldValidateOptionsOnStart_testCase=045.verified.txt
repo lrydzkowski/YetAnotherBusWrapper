@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 45,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Queue 'orders' uses the default namespace, which isn't registered. Call AddNamespace() to register it.,
+    TypeName: InvalidOperationException
+  }
+}

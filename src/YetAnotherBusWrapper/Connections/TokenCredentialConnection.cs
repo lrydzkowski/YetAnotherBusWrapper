@@ -1,39 +1,29 @@
-using System.Runtime.CompilerServices;
 using Azure.Core;
 using Azure.Messaging.ServiceBus;
 using Azure.Messaging.ServiceBus.Administration;
 
 namespace YetAnotherBusWrapper.Connections;
 
-internal sealed record TokenCredentialConnection(string FullyQualifiedNamespace, TokenCredential Credential)
-    : ServiceBusConnection
+internal sealed class TokenCredentialConnection : ServiceBusConnection
 {
-    public override string Description => "namespace and credential instance";
+    private readonly TokenCredential _credential;
+    private readonly string _fullyQualifiedNamespace;
 
-    public bool Equals(TokenCredentialConnection? other)
+    public TokenCredentialConnection(string fullyQualifiedNamespace, TokenCredential credential)
     {
-        return other is not null
-            && string.Equals(FullyQualifiedNamespace, other.FullyQualifiedNamespace, StringComparison.OrdinalIgnoreCase)
-            && ReferenceEquals(Credential, other.Credential);
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(
-            StringComparer.OrdinalIgnoreCase.GetHashCode(FullyQualifiedNamespace),
-            RuntimeHelpers.GetHashCode(Credential)
-        );
+        _fullyQualifiedNamespace = fullyQualifiedNamespace;
+        _credential = credential;
     }
 
     public override ServiceBusClient CreateClient(ServiceBusClientOptions options)
     {
-        return new ServiceBusClient(FullyQualifiedNamespace, Credential, options);
+        return new ServiceBusClient(_fullyQualifiedNamespace, _credential, options);
     }
 
     public override ServiceBusAdministrationClient CreateAdministrationClient(
         ServiceBusAdministrationClientOptions options
     )
     {
-        return new ServiceBusAdministrationClient(FullyQualifiedNamespace, Credential, options);
+        return new ServiceBusAdministrationClient(_fullyQualifiedNamespace, _credential, options);
     }
 }

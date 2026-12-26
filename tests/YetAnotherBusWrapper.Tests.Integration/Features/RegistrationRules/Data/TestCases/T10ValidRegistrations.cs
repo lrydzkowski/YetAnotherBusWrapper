@@ -12,10 +12,14 @@ internal class T10ValidRegistrations : IRegistrationRulesTestCase
 
     public void Register(YetAnotherBusWrapperBuilder builder)
     {
-        builder.AddQueue<ReportGenerated>("reports");
-        builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
-        builder.AddTopic<OrderPlaced>("order-events");
-        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>("billing");
-        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>("shipping");
+        builder.AddQueue<ReportGenerated>("reports", queue => queue.AddConsumer<RecordingConsumer<ReportGenerated>>());
+        builder.AddTopic<OrderPlaced>(
+            "order-events",
+            topic =>
+            {
+                topic.AddSubscription<BillingConsumer>("billing");
+                topic.AddSubscription<ShippingConsumer>("shipping");
+            }
+        );
     }
 }

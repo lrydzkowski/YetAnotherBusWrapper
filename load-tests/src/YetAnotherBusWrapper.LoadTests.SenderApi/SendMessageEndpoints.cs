@@ -24,7 +24,7 @@ public static class SendMessageEndpoints
     )
     {
         QueueTestMessage message = new(timeProvider.GetUtcNow(), CreatePayload(request));
-        await sender.SendAsync(message, cancellationToken: cancellationToken);
+        await sender.SendAsync(message, cancellationToken);
 
         return TypedResults.Accepted((string?)null);
     }
@@ -37,7 +37,7 @@ public static class SendMessageEndpoints
     )
     {
         TopicTestMessage message = new(timeProvider.GetUtcNow(), CreatePayload(request));
-        await sender.SendAsync(message, cancellationToken: cancellationToken);
+        await sender.SendAsync(message, cancellationToken);
 
         return TypedResults.Accepted((string?)null);
     }

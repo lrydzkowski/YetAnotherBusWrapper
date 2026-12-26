@@ -35,7 +35,7 @@ internal static class StockEndpoints
 
         SendResult result = await sender.SendAsync(
             new StockChanged(region, request.ProductId, request.QuantityChange, request.Reason),
-            cancellationToken: cancellationToken
+            cancellationToken
         );
 
         return TypedResults.Ok(result);

@@ -93,28 +93,41 @@ public class ShutdownTests
             {
                 services.AddSingleton(billingSignal);
                 services.AddKeyedSingleton(ShippingConsumer.RecorderKey, shippingRecorder);
-                services.AddYetAnotherBusWrapper(
-                    builder =>
+                services.AddYetAnotherBusWrapper(builder => RegisterEntities(builder, testCase, scope, topicName));
+            }
+        );
+    }
+
+    private static void RegisterEntities(
+        YetAnotherBusWrapperBuilder builder,
+        IShutdownTestCase testCase,
+        TestCaseScope scope,
+        string topicName
+    )
+    {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.AddTopic<OrderPlaced>(
+            testCase.TopicLogicalName,
+            topic =>
+            {
+                topic.Options.Configure(
+                    options =>
                     {
-                        builder.AddTopic<OrderPlaced>(testCase.TopicLogicalName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.TopicName = topicName;
-                                    testCase.ConfigureTopic(options);
-                                }
-                            );
-                        builder.AddTopicConsumer<BusyConsumer, OrderPlaced>(testCase.BillingSubscriptionName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
-                            );
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(testCase.ShippingSubscriptionName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
-                            );
+                        options.TopicName = topicName;
+                        testCase.ConfigureTopic(options);
                     }
+                );
+                topic.AddSubscription<BusyConsumer>(
+                    testCase.BillingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
+                    )
+                );
+                topic.AddSubscription<ShippingConsumer>(
+                    testCase.ShippingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
+                    )
                 );
             }
         );

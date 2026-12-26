@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 37,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Namespace 'billing' sets both ConnectionString and FullyQualifiedNamespace, but only one of them can be set.; Namespace 'billing' sets Credential, which can't be used with ConnectionString.; Namespace 'billing' has a FullyQualifiedNamespace that isn't a host name. A host name such as example.servicebus.windows.net is expected, not a URI or a connection string.; Namespace 'billing' sets both AdministrationConnectionString and AdministrationCredential, but only one of them can be set.,
+    TypeName: OptionsValidationException
+  }
+}

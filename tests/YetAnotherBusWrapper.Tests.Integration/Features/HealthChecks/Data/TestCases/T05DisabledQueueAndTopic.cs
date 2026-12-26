@@ -2,7 +2,8 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.HealthChecks.Data.TestCases;
 
-// Disables the queue and the topic (empty connection strings) and runs the health checks without creating any entity.
+// Disables the queue and the topic, whose namespaces have empty connection strings, and runs the health checks without
+// creating any entity.
 // Expect: The overall status is Degraded and all four entries are Degraded, reporting the queue, the topic and both of
 // its subscriptions as disabled.
 internal class T05DisabledQueueAndTopic : IHealthChecksTestCase
@@ -12,6 +13,8 @@ internal class T05DisabledQueueAndTopic : IHealthChecksTestCase
     public string QueueLogicalName => "reports";
 
     public string TopicLogicalName => "orders";
+
+    public string TopicNamespaceName => "events";
 
     public string BillingSubscriptionName => "billing";
 
@@ -29,16 +32,24 @@ internal class T05DisabledQueueAndTopic : IHealthChecksTestCase
     {
     }
 
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+        options.ConnectionString = "";
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+        options.ConnectionString = "";
+    }
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.Enabled = false;
-        options.ConnectionString = "";
     }
 
     public void ConfigureTopic(TopicOptions options)
     {
         options.Enabled = false;
-        options.ConnectionString = "";
     }
 
     public void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)

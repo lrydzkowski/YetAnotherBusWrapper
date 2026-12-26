@@ -19,6 +19,8 @@ internal class T09InstanceSuffix : IHealthChecksTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public string BillingSubscriptionName => "billing";
 
     public string ShippingSubscriptionName => "shipping";
@@ -36,6 +38,14 @@ internal class T09InstanceSuffix : IHealthChecksTestCase
         IInstanceNameProvider instanceNameProvider = Substitute.For<IInstanceNameProvider>();
         instanceNameProvider.GetInstanceName().Returns(InstanceName);
         builder.UseInstanceNameProvider(instanceNameProvider);
+    }
+
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
     }
 
     public void ConfigureQueue(QueueOptions options)

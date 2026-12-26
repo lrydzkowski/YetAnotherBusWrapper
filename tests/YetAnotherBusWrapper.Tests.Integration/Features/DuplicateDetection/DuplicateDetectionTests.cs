@@ -206,21 +206,26 @@ public class DuplicateDetectionTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddQueue<OrderPlaced>(
+                builder =>
+                {
+                    builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                    builder.AddQueue<OrderPlaced>(
                         testCase.EntityLogicalName,
-                        configureMessage: testCase.ConfigureMessage
-                    )
-                    .Configure(
-                        options =>
+                        queue =>
                         {
-                            options.ConnectionString = scope.ConnectionString;
-                            options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                            options.QueueName = queueName;
-                            options.CreateOnStartup = testCase.CreateOnStartup;
-                            options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
-                            options.DuplicateDetectionWindow = testCase.DuplicateDetectionWindow;
+                            queue.ConfigureMessage(testCase.ConfigureMessage);
+                            queue.Options.Configure(
+                                options =>
+                                {
+                                    options.QueueName = queueName;
+                                    options.CreateOnStartup = testCase.CreateOnStartup;
+                                    options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
+                                    options.DuplicateDetectionWindow = testCase.DuplicateDetectionWindow;
+                                }
+                            );
                         }
-                    )
+                    );
+                }
             )
         );
     }
@@ -230,21 +235,26 @@ public class DuplicateDetectionTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddTopic<OrderPlaced>(
+                builder =>
+                {
+                    builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                    builder.AddTopic<OrderPlaced>(
                         testCase.EntityLogicalName,
-                        configureMessage: testCase.ConfigureMessage
-                    )
-                    .Configure(
-                        options =>
+                        topic =>
                         {
-                            options.ConnectionString = scope.ConnectionString;
-                            options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                            options.TopicName = topicName;
-                            options.CreateOnStartup = testCase.CreateOnStartup;
-                            options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
-                            options.DuplicateDetectionWindow = testCase.DuplicateDetectionWindow;
+                            topic.ConfigureMessage(testCase.ConfigureMessage);
+                            topic.Options.Configure(
+                                options =>
+                                {
+                                    options.TopicName = topicName;
+                                    options.CreateOnStartup = testCase.CreateOnStartup;
+                                    options.FailStartupOnProvisioningError = testCase.FailStartupOnProvisioningError;
+                                    options.DuplicateDetectionWindow = testCase.DuplicateDetectionWindow;
+                                }
+                            );
                         }
-                    )
+                    );
+                }
             )
         );
     }

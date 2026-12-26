@@ -16,5 +16,7 @@ internal static class TestCasesGenerator
         yield return new T10SkipAllMessages();
         yield return new T11SkipSingleMessage();
         yield return new T12SkipOptionWithoutOversizedMessages();
+        yield return new T13SendWithTokenOnly();
+        yield return new T14CancelledSendWithTokenOnly();
     }
 }

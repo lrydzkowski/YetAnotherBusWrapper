@@ -3,7 +3,7 @@
   Started: false,
   Logs: [],
   ThrownException: {
-    Message: Topic 'orders' sets Credential, which can't be used with ConnectionString.,
+    Message: Default namespace sets Credential, which can't be used with ConnectionString.,
     TypeName: OptionsValidationException
   }
 }

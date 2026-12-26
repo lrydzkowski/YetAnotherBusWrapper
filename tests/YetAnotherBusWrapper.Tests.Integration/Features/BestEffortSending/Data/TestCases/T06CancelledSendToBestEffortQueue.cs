@@ -15,6 +15,8 @@ internal class T06CancelledSendToBestEffortQueue : IBestEffortSendingTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public bool QueueExistsBeforeStart => true;
 
     public bool QueueRequiresSession => false;
@@ -28,6 +30,14 @@ internal class T06CancelledSendToBestEffortQueue : IBestEffortSendingTestCase
     public IReadOnlyList<ReportGenerated> QueueMessages => [new(1, "report-1")];
 
     public IReadOnlyList<OrderPlaced> TopicMessages => [];
+
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {

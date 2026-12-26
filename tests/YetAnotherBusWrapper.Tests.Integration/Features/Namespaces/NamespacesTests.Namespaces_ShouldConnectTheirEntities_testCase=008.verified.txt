@@ -1,0 +1,43 @@
+﻿{
+  TestCaseId: 8,
+  FirstWebSocketCount: 0,
+  SecondWebSocketCount: 0,
+  EntitiesAfterStart: [],
+  SendOutcomes: [
+    {
+      SenderKey: orders,
+      Outcome: {
+        Result: null,
+        ThrownException: {
+          Message: Queue 'orders' uses the default namespace, which isn't registered. Call AddNamespace() to register it.,
+          TypeName: InvalidOperationException
+        }
+      }
+    },
+    {
+      SenderKey: order-events,
+      Outcome: {
+        Result: null,
+        ThrownException: {
+          Message: Topic 'order-events' uses the default namespace, which isn't registered. Call AddNamespace() to register it.,
+          TypeName: InvalidOperationException
+        }
+      }
+    }
+  ],
+  Deliveries: [],
+  Health: [
+    {
+      Name: yetanotherbuswrapper-queue-orders,
+      Status: Unhealthy,
+      Description: Queue 'orders' uses the default namespace, which isn't registered. Call AddNamespace() to register it.
+    },
+    {
+      Name: yetanotherbuswrapper-topic-order-events,
+      Status: Unhealthy,
+      Description: Topic 'order-events' uses the default namespace, which isn't registered. Call AddNamespace() to register it.
+    }
+  ],
+  EntitiesAfterStop: [],
+  Logs: []
+}

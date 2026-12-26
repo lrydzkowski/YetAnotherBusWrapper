@@ -9,6 +9,7 @@ public interface IBestEffortSendingTestCase
     int TestCaseId { get; }
     string QueueLogicalName { get; }
     string TopicLogicalName { get; }
+    string TopicNamespaceName { get; }
     bool QueueExistsBeforeStart { get; }
     bool QueueRequiresSession { get; }
     bool TopicExistsBeforeStart { get; }
@@ -16,6 +17,8 @@ public interface IBestEffortSendingTestCase
     SendOptions? QueueSendOptions { get; }
     IReadOnlyList<ReportGenerated> QueueMessages { get; }
     IReadOnlyList<OrderPlaced> TopicMessages { get; }
+    void ConfigureQueueNamespace(NamespaceOptions options);
+    void ConfigureTopicNamespace(NamespaceOptions options);
     void ConfigureQueue(QueueOptions options);
     void ConfigureTopic(TopicOptions options);
 }

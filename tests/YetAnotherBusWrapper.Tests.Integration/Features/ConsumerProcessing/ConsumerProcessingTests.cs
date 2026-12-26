@@ -150,48 +150,49 @@ public class ConsumerProcessingTests
         string entityName
     )
     {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
         if (testCase.EntityKind == ConsumerEntityKind.Queue)
         {
-            builder.AddQueue<OrderPlaced>(testCase.EntityLogicalName)
-                .Configure(
-                    options =>
-                    {
-                        options.ConnectionString = scope.ConnectionString;
-                        options.QueueName = entityName;
-                    }
-                );
-            builder.AddQueueConsumer<HoldingConsumer, OrderPlaced>()
-                .Configure(
-                    options =>
-                    {
-                        options.MaxConcurrentCalls = testCase.MaxConcurrentCalls ?? options.MaxConcurrentCalls;
-                        options.MaxAutoLockRenewalDuration =
-                            testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
-                    }
-                );
+            builder.AddQueue<OrderPlaced>(
+                testCase.EntityLogicalName,
+                queue =>
+                {
+                    queue.Options.Configure(options => options.QueueName = entityName);
+                    queue.AddConsumer<HoldingConsumer>()
+                        .Configure(
+                            options =>
+                            {
+                                options.MaxConcurrentCalls = testCase.MaxConcurrentCalls ?? options.MaxConcurrentCalls;
+                                options.MaxAutoLockRenewalDuration =
+                                    testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
+                            }
+                        );
+                }
+            );
 
             return;
         }
 
         string subscriptionName = GetSubscriptionName(testCase);
-        builder.AddTopic<OrderPlaced>(testCase.EntityLogicalName)
-            .Configure(
-                options =>
-                {
-                    options.ConnectionString = scope.ConnectionString;
-                    options.TopicName = entityName;
-                }
-            );
-        builder.AddTopicConsumer<HoldingConsumer, OrderPlaced>(subscriptionName)
-            .Configure(
-                options =>
-                {
-                    options.SubscriptionName = subscriptionName;
-                    options.MaxConcurrentCalls = testCase.MaxConcurrentCalls ?? options.MaxConcurrentCalls;
-                    options.MaxAutoLockRenewalDuration =
-                        testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
-                }
-            );
+        builder.AddTopic<OrderPlaced>(
+            testCase.EntityLogicalName,
+            topic =>
+            {
+                topic.Options.Configure(options => options.TopicName = entityName);
+                topic.AddSubscription<HoldingConsumer>(
+                    subscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options =>
+                        {
+                            options.SubscriptionName = subscriptionName;
+                            options.MaxConcurrentCalls = testCase.MaxConcurrentCalls ?? options.MaxConcurrentCalls;
+                            options.MaxAutoLockRenewalDuration =
+                                testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
+                        }
+                    )
+                );
+            }
+        );
     }
 
     private static async Task<List<SendResult>> SendAsync(

@@ -15,6 +15,8 @@ internal class T07MissingTopic : IBestEffortSendingTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public bool QueueExistsBeforeStart => true;
 
     public bool QueueRequiresSession => false;
@@ -28,6 +30,14 @@ internal class T07MissingTopic : IBestEffortSendingTestCase
     public IReadOnlyList<ReportGenerated> QueueMessages => [];
 
     public IReadOnlyList<OrderPlaced> TopicMessages => [new("order-001", 2, OrderStatus.New)];
+
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {

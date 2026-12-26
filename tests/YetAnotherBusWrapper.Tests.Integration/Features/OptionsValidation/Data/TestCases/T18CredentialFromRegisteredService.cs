@@ -6,35 +6,31 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data.TestCases;
 
-// Registers a queue and a topic that read their Credential from a TokenCredential registered in the service collection,
-// with a FullyQualifiedNamespace.
+// Registers the default namespace with a FullyQualifiedNamespace and a Credential read from a TokenCredential
+// registered in the service collection, and a queue and a topic that use it.
 // Expect: Host starts without errors because the credential resolved from the registered service passes validation.
 internal class T18CredentialFromRegisteredService : IOptionsValidationTestCase
 {
-    private const string FullyQualifiedNamespace = "options-validation.invalid";
-
     public int TestCaseId => 18;
 
     public void Configure(YetAnotherBusWrapperBuilder builder, TestCaseScope scope)
     {
         builder.Services.AddSingleton(Substitute.For<TokenCredential>());
-        builder.AddQueue<OrderPlaced>("orders")
+        builder.AddNamespace()
             .Configure<TokenCredential>(
                 (options, credential) =>
                 {
-                    options.FullyQualifiedNamespace = FullyQualifiedNamespace;
+                    options.FullyQualifiedNamespace = "options-validation.invalid";
                     options.Credential = credential;
-                    options.QueueName = scope.GetQueueName("orders");
                 }
             );
-        builder.AddTopic<ReportGenerated>("reports")
-            .Configure<TokenCredential>(
-                (options, credential) =>
-                {
-                    options.FullyQualifiedNamespace = FullyQualifiedNamespace;
-                    options.Credential = credential;
-                    options.TopicName = scope.GetTopicName("reports");
-                }
-            );
+        builder.AddQueue<OrderPlaced>(
+            "orders",
+            queue => queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders"))
+        );
+        builder.AddTopic<ReportGenerated>(
+            "reports",
+            topic => topic.Options.Configure(options => options.TopicName = scope.GetTopicName("reports"))
+        );
     }
 }

@@ -7,8 +7,9 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TransportType.Data.TestCases;
 
-// Registers a topic with AmqpWebSockets and a subscription with a Peek health check on an endpoint that accepts only
-// WebSockets. Hosted services are disabled, so only the health check opens a connection.
+// Registers the default namespace with AmqpWebSockets on an endpoint that accepts only WebSockets and a topic that uses
+// it, with a subscription that has a Peek health check. Hosted services are disabled, so only the health check opens a
+// connection.
 // Expect: the health check of the subscription reports Healthy over a WebSocket.
 internal class T06PeekSubscription : ITransportTypeTestCase
 {
@@ -27,23 +28,31 @@ internal class T06PeekSubscription : ITransportTypeTestCase
     public void Configure(YetAnotherBusWrapperBuilder builder, TestCaseScope scope, string webSocketConnectionString)
     {
         builder.DisableHostedServices();
-        builder.AddTopic<OrderPlaced>(LogicalName)
+        builder.AddNamespace()
             .Configure(
                 options =>
                 {
                     options.ConnectionString = webSocketConnectionString;
                     options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                    options.TopicName = scope.GetTopicName(LogicalName);
                     options.TransportType = ServiceBusTransportType.AmqpWebSockets;
                 }
             );
-        builder.AddTopicConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>(SubscriptionName)
-            .Configure(
-                options =>
-                {
-                    options.SubscriptionName = SubscriptionName;
-                    options.HealthCheck = HealthCheckKind.Peek;
-                }
-            );
+        builder.AddTopic<OrderPlaced>(
+            LogicalName,
+            topic =>
+            {
+                topic.Options.Configure(options => options.TopicName = scope.GetTopicName(LogicalName));
+                topic.AddSubscription<RecordingConsumer<OrderPlaced>>(
+                    SubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options =>
+                        {
+                            options.SubscriptionName = SubscriptionName;
+                            options.HealthCheck = HealthCheckKind.Peek;
+                        }
+                    )
+                );
+            }
+        );
     }
 }

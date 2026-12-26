@@ -32,10 +32,6 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
 
     public string LogicalEntityName => _registration.LogicalEntityName;
 
-    public string ConfiguredName => _options.QueueName!;
-
-    public bool FailStartupOnProvisioningError => _options.FailStartupOnProvisioningError;
-
     public string ResolveEntityName()
     {
         return _entityNameResolver.ResolveQueueName(_options);
@@ -69,7 +65,7 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
             createOptions.DuplicateDetectionHistoryTimeWindow = _options.DuplicateDetectionWindow;
         }
 
-        _registration.ConfigureCreateOptions?.Invoke(createOptions);
+        _registration.ConfigureCreateOptions(createOptions);
 
         return createOptions;
     }

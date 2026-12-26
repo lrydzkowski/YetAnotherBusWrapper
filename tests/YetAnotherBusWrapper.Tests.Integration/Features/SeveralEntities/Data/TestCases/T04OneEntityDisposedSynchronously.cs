@@ -24,7 +24,11 @@ internal class T04OneEntityDisposedSynchronously : ISeveralEntitiesTestCase
 
     public bool DisposeAsynchronously => false;
 
-    public void RegisterConsumers(YetAnotherBusWrapperBuilder builder)
+    public void RegisterQueueConsumer(QueueBuilder<OrderPlaced> queue)
+    {
+    }
+
+    public void RegisterTopicConsumer(TopicBuilder<OrderPlaced> topic)
     {
     }
 }

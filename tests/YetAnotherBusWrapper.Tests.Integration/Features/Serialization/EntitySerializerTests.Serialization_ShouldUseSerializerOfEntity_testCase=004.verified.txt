@@ -70,6 +70,16 @@
   ],
   Logs: [
     {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'serialization-t004-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders-copy' (entity name 'serialization-t004-orders-copy') uses the default namespace
+    },
+    {
       Level: Debug,
       Logger: MessageSender,
       Message: Sent a batch of 1 messages to 'orders'
@@ -78,6 +88,16 @@
       Level: Debug,
       Logger: MessageSender,
       Message: Sent a batch of 1 messages to 'orders-copy'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'serialization-t004-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders-copy' (entity name 'serialization-t004-orders-copy') uses the default namespace
     }
   ],
   ThrownException: null

@@ -1,0 +1,40 @@
+﻿{
+  TestCaseId: 1,
+  Started: true,
+  EntitiesAfterStart: [
+    ns-topic-defaults-t001-orders,
+    ns-topic-defaults-t001-orders/billing
+  ],
+  EntitiesAfterStop: [
+    ns-topic-defaults-t001-orders,
+    ns-topic-defaults-t001-orders/billing
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'ns-topic-defaults-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'refunds' (entity name 'ns-topic-defaults-t001-refunds') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'ns-topic-defaults-t001-orders/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'orders' (entity name 'ns-topic-defaults-t001-orders')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/billing' (entity name 'ns-topic-defaults-t001-orders/billing')
+    }
+  ],
+  ThrownException: null
+}

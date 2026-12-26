@@ -6,8 +6,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsValidation.Data
 
 // Configures SubscriptionOptions named 'orders/archive' without registering a consumer for that subscription, and
 // validates them on start without a SubscriptionName.
-// Expect: Host start fails with OptionsValidationException saying subscription 'orders/archive' requires
-// SubscriptionName.
+// Expect: Host starts, because a missing SubscriptionName is valid.
 internal class T31SubscriptionOptionsWithoutConsumer : IOptionsValidationTestCase
 {
     public int TestCaseId => 31;

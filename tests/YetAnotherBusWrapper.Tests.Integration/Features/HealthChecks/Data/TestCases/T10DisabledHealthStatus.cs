@@ -16,6 +16,8 @@ internal class T10DisabledHealthStatus : IHealthChecksTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public string BillingSubscriptionName => "billing";
 
     public string ShippingSubscriptionName => "shipping";
@@ -32,17 +34,25 @@ internal class T10DisabledHealthStatus : IHealthChecksTestCase
     {
     }
 
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+        options.ConnectionString = "";
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+        options.ConnectionString = "";
+    }
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.Enabled = false;
-        options.ConnectionString = "";
         options.DisabledHealthStatus = HealthStatus.Healthy;
     }
 
     public void ConfigureTopic(TopicOptions options)
     {
         options.Enabled = false;
-        options.ConnectionString = "";
         options.DisabledHealthStatus = HealthStatus.Unhealthy;
     }
 

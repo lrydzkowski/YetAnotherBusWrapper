@@ -108,17 +108,21 @@ public class LifecycleTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<OrderPlaced>(testCase.QueueLogicalName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.QueueName = queueName;
-                                    testCase.ConfigureQueue(options);
-                                }
-                            );
-                        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>();
+                        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                        builder.AddQueue<OrderPlaced>(
+                            testCase.QueueLogicalName,
+                            queue =>
+                            {
+                                queue.Options.Configure(
+                                    options =>
+                                    {
+                                        options.QueueName = queueName;
+                                        testCase.ConfigureQueue(options);
+                                    }
+                                );
+                                queue.AddConsumer<RecordingConsumer<OrderPlaced>>();
+                            }
+                        );
                         testCase.Configure(builder);
                     }
                 );

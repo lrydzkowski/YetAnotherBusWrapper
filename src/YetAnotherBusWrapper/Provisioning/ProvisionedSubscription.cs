@@ -32,10 +32,6 @@ internal sealed class ProvisionedSubscription : IProvisionedEntity
 
     public string LogicalEntityName => _registration.LogicalEntityName;
 
-    public string ConfiguredName => $"{_topicOptions.TopicName}/{_options.SubscriptionName}";
-
-    public bool FailStartupOnProvisioningError => _options.FailStartupOnProvisioningError;
-
     public string ResolveEntityName()
     {
         return $"{ResolveTopicName()}/{ResolveSubscriptionName()}";
@@ -73,7 +69,7 @@ internal sealed class ProvisionedSubscription : IProvisionedEntity
             MaxDeliveryCount = _options.MaxDeliveryCount,
             RequiresSession = _options.SessionsEnabled
         };
-        _registration.ConfigureCreateOptions?.Invoke(createOptions);
+        _registration.ConfigureCreateOptions(createOptions);
 
         return createOptions;
     }

@@ -1,0 +1,8 @@
+﻿{
+  TestCaseId: 35,
+  Registered: false,
+  ThrownException: {
+    Message: The value cannot be an empty string or composed entirely of whitespace. (Parameter 'name'),
+    TypeName: ArgumentException
+  }
+}

@@ -4,7 +4,7 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending.Data.TestCases;
 
-// Sends one order to a best-effort topic that is disabled and has an empty connection string.
+// Sends one order to a best-effort topic that is disabled and whose namespace has an empty connection string.
 // Expect: SendAsync returns Skipped without throwing and an Information log says sending to the disabled topic 'orders'
 // was skipped.
 internal class T03DisabledTopic : IBestEffortSendingTestCase
@@ -14,6 +14,8 @@ internal class T03DisabledTopic : IBestEffortSendingTestCase
     public string QueueLogicalName => "reports";
 
     public string TopicLogicalName => "orders";
+
+    public string TopicNamespaceName => "events";
 
     public bool QueueExistsBeforeStart => true;
 
@@ -29,6 +31,15 @@ internal class T03DisabledTopic : IBestEffortSendingTestCase
 
     public IReadOnlyList<OrderPlaced> TopicMessages => [new("order-001", 2, OrderStatus.New)];
 
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+        options.ConnectionString = "";
+    }
+
     public void ConfigureQueue(QueueOptions options)
     {
         options.BestEffort = true;
@@ -38,6 +49,5 @@ internal class T03DisabledTopic : IBestEffortSendingTestCase
     {
         options.BestEffort = true;
         options.Enabled = false;
-        options.ConnectionString = "";
     }
 }

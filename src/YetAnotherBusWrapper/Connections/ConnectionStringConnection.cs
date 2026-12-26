@@ -3,19 +3,24 @@ using Azure.Messaging.ServiceBus.Administration;
 
 namespace YetAnotherBusWrapper.Connections;
 
-internal sealed record ConnectionStringConnection(string ConnectionString) : ServiceBusConnection
+internal sealed class ConnectionStringConnection : ServiceBusConnection
 {
-    public override string Description => "connection string";
+    private readonly string _connectionString;
+
+    public ConnectionStringConnection(string connectionString)
+    {
+        _connectionString = connectionString;
+    }
 
     public override ServiceBusClient CreateClient(ServiceBusClientOptions options)
     {
-        return new ServiceBusClient(ConnectionString, options);
+        return new ServiceBusClient(_connectionString, options);
     }
 
     public override ServiceBusAdministrationClient CreateAdministrationClient(
         ServiceBusAdministrationClientOptions options
     )
     {
-        return new ServiceBusAdministrationClient(ConnectionString, options);
+        return new ServiceBusAdministrationClient(_connectionString, options);
     }
 }

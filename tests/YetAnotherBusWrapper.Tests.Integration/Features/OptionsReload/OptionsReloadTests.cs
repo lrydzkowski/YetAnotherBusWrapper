@@ -20,6 +20,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsReload;
 public class OptionsReloadTests
 {
     private const string Feature = "options-reload";
+    private const string NamespaceSectionName = "Namespace";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -103,22 +104,18 @@ public class OptionsReloadTests
 
     private static IConfigurationRoot BuildConfiguration(IOptionsReloadTestCase testCase, TestCaseScope scope)
     {
-        Dictionary<string, string?> options = new()
+        Dictionary<string, string?> settings = new()
         {
-            ["ConnectionString"] = scope.ConnectionString,
-            ["AdministrationConnectionString"] = scope.AdministrationConnectionString,
-            ["QueueName"] = scope.GetQueueName(testCase.QueueLogicalName)
+            [$"{NamespaceSectionName}:ConnectionString"] = scope.ConnectionString,
+            [$"{NamespaceSectionName}:AdministrationConnectionString"] = scope.AdministrationConnectionString,
+            [GetKey(testCase, "QueueName")] = scope.GetQueueName(testCase.QueueLogicalName)
         };
         foreach ((string key, string? value) in testCase.GetInitialOptions(scope))
         {
-            options[key] = value;
+            settings[GetKey(testCase, key)] = value;
         }
 
-        return new ConfigurationBuilder()
-            .AddInMemoryCollection(
-                options.Select(option => KeyValuePair.Create(GetKey(testCase, option.Key), option.Value))
-            )
-            .Build();
+        return new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
     }
 
     private static void ReloadConfiguration(
@@ -155,9 +152,15 @@ public class OptionsReloadTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<ReportGenerated>(testCase.QueueLogicalName)
-                            .Bind(configuration.GetSection(testCase.QueueLogicalName));
-                        builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
+                        builder.AddNamespace().Bind(configuration.GetSection(NamespaceSectionName));
+                        builder.AddQueue<ReportGenerated>(
+                            testCase.QueueLogicalName,
+                            queue =>
+                            {
+                                queue.Options.Bind(configuration.GetSection(testCase.QueueLogicalName));
+                                queue.AddConsumer<RecordingConsumer<ReportGenerated>>();
+                            }
+                        );
                     }
                 );
             }

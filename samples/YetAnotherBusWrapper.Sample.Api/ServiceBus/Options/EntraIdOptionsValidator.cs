@@ -19,7 +19,7 @@ internal sealed class EntraIdOptionsValidator : IValidateOptions<EntraIdOptions>
             yield break;
         }
 
-        yield return $"Queue '{LogicalEntityNames.Queues.Invoices}' requires these missing settings: "
+        yield return $"Namespace '{EntraIdOptions.NamespaceName}' requires these missing settings: "
             + $"{string.Join(", ", missingSettings)}. Set them, or set {EntraIdOptions.Position}:Invoices:Enabled to "
             + "false.";
     }
@@ -37,7 +37,7 @@ internal sealed class EntraIdOptionsValidator : IValidateOptions<EntraIdOptions>
             ? (nameof(EntraIdOptions.AdministrationClientId), nameof(EntraIdOptions.AdministrationClientSecret))
             : (nameof(EntraIdOptions.AdministrationClientSecret), nameof(EntraIdOptions.AdministrationClientId));
 
-        yield return $"Queue '{LogicalEntityNames.Queues.Invoices}' requires "
+        yield return $"Namespace '{EntraIdOptions.NamespaceName}' requires "
             + $"{EntraIdOptions.Position}:{missingSetting} when {EntraIdOptions.Position}:{presentSetting} is set. "
             + "Set both, or leave both empty to use the runtime identity for administration.";
     }

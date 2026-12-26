@@ -1,9 +1,12 @@
 ﻿{
   TestCaseId: 2,
-  Started: false,
-  Logs: [],
-  ThrownException: {
-    Message: Queue 'orders' requires QueueName.,
-    TypeName: OptionsValidationException
-  }
+  Started: true,
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'orders') uses the default namespace
+    }
+  ],
+  ThrownException: null
 }

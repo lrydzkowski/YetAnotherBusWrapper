@@ -14,6 +14,8 @@ internal class T01EnabledQueue : IBestEffortSendingTestCase
 
     public string TopicLogicalName => "orders";
 
+    public string TopicNamespaceName => "events";
+
     public bool QueueExistsBeforeStart => true;
 
     public bool QueueRequiresSession => false;
@@ -27,6 +29,14 @@ internal class T01EnabledQueue : IBestEffortSendingTestCase
     public IReadOnlyList<ReportGenerated> QueueMessages => [new(1, "report-1"), new(2, "report-2")];
 
     public IReadOnlyList<OrderPlaced> TopicMessages => [];
+
+    public void ConfigureQueueNamespace(NamespaceOptions options)
+    {
+    }
+
+    public void ConfigureTopicNamespace(NamespaceOptions options)
+    {
+    }
 
     public void ConfigureQueue(QueueOptions options)
     {

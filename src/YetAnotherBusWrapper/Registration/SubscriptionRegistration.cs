@@ -5,7 +5,8 @@ namespace YetAnotherBusWrapper.Registration;
 internal sealed record SubscriptionRegistration(
     string TopicLogicalEntityName,
     string SubscriptionLogicalName,
-    Action<CreateSubscriptionOptions>? ConfigureCreateOptions
+    Func<string> GetNamespaceName,
+    Action<CreateSubscriptionOptions> ConfigureCreateOptions
 )
 {
     public string LogicalEntityName { get; } = GetLogicalEntityName(TopicLogicalEntityName, SubscriptionLogicalName);
