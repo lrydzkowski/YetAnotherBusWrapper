@@ -21,6 +21,8 @@ public sealed class TopicOptions
 
     public bool BestEffort { get; set; }
 
+    public bool HealthCheckEnabled { get; set; } = true;
+
     public HealthStatus DisabledHealthStatus { get; set; } = HealthStatus.Degraded;
 
     public IMessageSerializer? MessageSerializer { get; set; }

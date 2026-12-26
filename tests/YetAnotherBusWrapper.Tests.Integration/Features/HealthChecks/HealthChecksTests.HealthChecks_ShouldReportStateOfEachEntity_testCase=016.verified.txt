@@ -1,0 +1,32 @@
+﻿{
+  TestCaseId: 16,
+  OverallStatus: Unhealthy,
+  Entries: [
+    {
+      Name: yetanotherbuswrapper-queue-reports,
+      Status: Healthy,
+      Description: The queue 'reports' (entity name 'health-checks-t016-reports') exists.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-orders/billing,
+      Status: Unhealthy,
+      Description: Topic 'orders' has DuplicateDetectionWindow -00:01:00, which must be zero or between 00:00:20 and 7.00:00:00.,
+      ExceptionType: OptionsValidationException
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-orders/shipping,
+      Status: Unhealthy,
+      Description: Topic 'orders' has DuplicateDetectionWindow -00:01:00, which must be zero or between 00:00:20 and 7.00:00:00.,
+      ExceptionType: OptionsValidationException
+    },
+    {
+      Name: yetanotherbuswrapper-topic-orders,
+      Status: Unhealthy,
+      Description: Topic 'orders' has DuplicateDetectionWindow -00:01:00, which must be zero or between 00:00:20 and 7.00:00:00.,
+      ExceptionType: OptionsValidationException
+    }
+  ],
+  Logs: [],
+  ThrownException: null
+}

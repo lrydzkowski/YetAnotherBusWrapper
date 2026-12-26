@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using YetAnotherBusWrapper.Naming;
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Registration;
 
 namespace YetAnotherBusWrapper.HealthChecks;
@@ -35,8 +36,14 @@ internal sealed class EntityHealthCheckRegistrations : IConfigureOptions<HealthC
             );
         }
 
+        EntityOptionsStore optionsStore = _serviceProvider.GetRequiredService<EntityOptionsStore>();
         foreach (TopicRegistration topic in registry.Topics)
         {
+            if (!IsTopicHealthCheckEnabled(optionsStore, topic.LogicalEntityName))
+            {
+                continue;
+            }
+
             options.Registrations.Add(
                 CreateRegistration(
                     EntityKind.Topic,
@@ -55,6 +62,18 @@ internal sealed class EntityHealthCheckRegistrations : IConfigureOptions<HealthC
                     (checker, cancellationToken) => checker.CheckSubscriptionAsync(subscription, cancellationToken)
                 )
             );
+        }
+    }
+
+    private static bool IsTopicHealthCheckEnabled(EntityOptionsStore optionsStore, string logicalEntityName)
+    {
+        try
+        {
+            return optionsStore.GetTopic(logicalEntityName).HealthCheckEnabled;
+        }
+        catch (OptionsValidationException)
+        {
+            return true;
         }
     }
 

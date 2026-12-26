@@ -443,8 +443,12 @@ of them.
 
 `TopicOptions` has the same options as `QueueOptions`, with `TopicName`
 instead of `QueueName`, and without `MaxDeliveryCount` and `HealthCheck`.
-A topic health check always checks existence. Subscriptions use the
-`MessageSerializer` of their topic.
+Subscriptions use the `MessageSerializer` of their topic. A topic health check
+always checks existence. `TopicOptions` also has:
+
+- `HealthCheckEnabled` (default `true`). Set it to `false` to leave the topic
+  out of the health report. It doesn't affect the health checks of the topic's
+  subscriptions. See [Health checks](#health-checks).
 
 `SubscriptionOptions`:
 
@@ -1203,7 +1207,8 @@ builder.Services.AddYetAnotherBusWrapper(bus =>
 
 ## Health checks
 
-Add one health check per registered queue, topic, and subscription:
+Add one health check per registered queue, topic, and subscription, except
+topics with `HealthCheckEnabled` set to `false`:
 
 ```csharp
 builder.Services.AddHealthChecks().AddYetAnotherBusWrapper();
@@ -1225,6 +1230,29 @@ example `yetanotherbuswrapper-queue-orders` and
 - A missing entity reports `Unhealthy` with a description that names the
   entity.
 - A check that throws reports `Unhealthy` with the exception message.
+
+A topic can't be peeked, so its health check always needs manage rights. When
+the connection string has only listen rights, turn the topic check off and use
+`Peek` on the subscription:
+
+```csharp
+bus.AddTopic<PriceChanged>(
+    "prices",
+    topic =>
+    {
+        topic.Options.Configure(options => options.HealthCheckEnabled = false);
+        topic.AddSubscription<PriceChangedConsumer>(
+            "cache",
+            subscription => subscription.Options.Configure(options =>
+                options.HealthCheck = HealthCheckKind.Peek
+            )
+        );
+    }
+);
+```
+
+The report then has no entry for the topic. The subscription check reports
+`Unhealthy` when the topic or the subscription doesn't exist.
 
 ## Per-instance broadcast subscriptions
 

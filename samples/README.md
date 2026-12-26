@@ -43,9 +43,10 @@ connection string.
 
 To run the other entities with a Send and Listen connection string, create them
 yourself and change these settings: set `ServiceBus:CreateOnStartup` to `false`,
-set `DeleteOnShutdown` to `false` on the `local-cache` subscription, and set
-`HealthCheck` to `Peek` on queues and subscriptions. Topic health checks always
-check existence, so they report `Unhealthy` without Manage rights. Alternatively,
+set `DeleteOnShutdown` to `false` on the `local-cache` subscription, set
+`HealthCheck` to `Peek` on queues and subscriptions, and set
+`HealthCheckEnabled` to `false` on topics. Topic health checks always check
+existence, so they report `Unhealthy` without Manage rights. Alternatively,
 keep a Send and Listen connection string in `ServiceBus:ConnectionString`
 and put a Manage connection string in
 `ServiceBus:AdministrationConnectionString`, which provisioning and
