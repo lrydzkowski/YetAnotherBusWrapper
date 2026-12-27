@@ -4,9 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry.Logs;
-using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
-using OpenTelemetry.Trace;
 using YetAnotherBusWrapper.LoadTests.Common.Consumers;
 
 namespace YetAnotherBusWrapper.LoadTests.Common.Telemetry;
@@ -36,7 +34,7 @@ public static class TelemetryHostingExtensions
         }
 
         AppContext.SetSwitch(AzureSdkActivitySourceSwitchName, true);
-        builder.Logging.AddFilter<OpenTelemetryLoggerProvider>(category: null, LogLevel.Warning);
+        builder.Logging.AddFilter<OpenTelemetryLoggerProvider>(null, LogLevel.Warning);
         builder.Services.AddOpenTelemetry()
             .UseAzureMonitor(options => ConfigureAzureMonitor(options, connectionString))
             .ConfigureResource(

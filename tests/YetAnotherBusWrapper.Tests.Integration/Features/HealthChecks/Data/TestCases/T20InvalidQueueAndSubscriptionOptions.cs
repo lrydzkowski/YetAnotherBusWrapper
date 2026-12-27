@@ -20,14 +20,14 @@ internal class T20InvalidQueueAndSubscriptionOptions : IHealthChecksTestCase
 
     public string ShippingSubscriptionName => "shipping";
 
-    public IReadOnlyList<ExistingQueue> ExistingQueues => [new ExistingQueue("reports", RequiresSession: false)];
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [new("reports", false)];
 
     public IReadOnlyList<string> ExistingTopics => ["orders"];
 
     public IReadOnlyList<ExistingSubscription> ExistingSubscriptions =>
     [
-        new ExistingSubscription("orders", "billing", RequiresSession: false),
-        new ExistingSubscription("orders", "shipping", RequiresSession: false)
+        new("orders", "billing", false),
+        new("orders", "shipping", false)
     ];
 
     public bool RegistersBus => true;

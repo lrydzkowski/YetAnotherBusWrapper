@@ -54,5 +54,7 @@ internal static class TestCasesGenerator
         yield return new T49BlankTopicName();
         yield return new T50BlankSubscriptionName();
         yield return new T51BlankSubscriptionNameWithoutConsumer();
+        yield return new T52InvalidShutdownTimeouts();
+        yield return new T53InfiniteShutdownTimeouts();
     }
 }

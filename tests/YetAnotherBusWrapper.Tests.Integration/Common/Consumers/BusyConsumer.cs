@@ -17,6 +17,13 @@ public sealed class BusyConsumer : IMessageConsumer<OrderPlaced>
         _signal.MarkStarted();
         CancellationToken delayCancellationToken =
             _signal.ObservesCancellation ? cancellationToken : CancellationToken.None;
-        await Task.Delay(_signal.BusyDuration, delayCancellationToken);
+        try
+        {
+            await Task.Delay(_signal.BusyDuration, delayCancellationToken);
+        }
+        finally
+        {
+            _signal.MarkFinished();
+        }
     }
 }

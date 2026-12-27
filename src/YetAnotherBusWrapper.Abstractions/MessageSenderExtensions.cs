@@ -10,7 +10,7 @@ public static class MessageSenderExtensions
     {
         ArgumentNullException.ThrowIfNull(sender);
 
-        return sender.SendAsync(message, options: null, cancellationToken);
+        return sender.SendAsync(message, null, cancellationToken);
     }
 
     public static Task<SendResult> SendAsync<TMessage>(
@@ -21,6 +21,6 @@ public static class MessageSenderExtensions
     {
         ArgumentNullException.ThrowIfNull(sender);
 
-        return sender.SendAsync(messages, options: null, cancellationToken);
+        return sender.SendAsync(messages, null, cancellationToken);
     }
 }

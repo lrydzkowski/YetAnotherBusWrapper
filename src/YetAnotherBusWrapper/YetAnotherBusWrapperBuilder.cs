@@ -23,6 +23,8 @@ public sealed class YetAnotherBusWrapperBuilder
 
     public IServiceCollection Services { get; }
 
+    public OptionsBuilder<ShutdownOptions> Shutdown => Services.AddOptions<ShutdownOptions>();
+
     public OptionsBuilder<NamespaceOptions> AddNamespace()
     {
         return _registrar.AddNamespace(NamespaceNames.Default);

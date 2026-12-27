@@ -87,7 +87,7 @@ public class SendingTests
 
     private static CancellationToken GetSendToken(ISendingTestCase testCase, CancellationToken cancellationToken)
     {
-        return testCase.CancelSend ? new CancellationToken(canceled: true) : cancellationToken;
+        return testCase.CancelSend ? new CancellationToken(true) : cancellationToken;
     }
 
     private static async Task<SendResult> SendAsync(

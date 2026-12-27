@@ -15,10 +15,7 @@ internal class T41UnusedNamespaceWithInvalidSettings : IOptionsValidationTestCas
         builder.AddNamespace("billing");
         builder.AddQueue<OrderPlaced>(
             "orders",
-            queue =>
-            {
-                queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders"));
-            }
+            queue => { queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders")); }
         );
     }
 }

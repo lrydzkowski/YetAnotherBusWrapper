@@ -69,8 +69,11 @@ internal class T02WithInstanceSuffix : IDefaultEntityNamesTestCase
     {
         return
         [
-            new(scope.GetQueueName("orders"), new OrderPlaced("order-001", 1, OrderStatus.New)),
-            new(scope.GetTopicName("order-events"), new OrderPlaced("order-002", 2, OrderStatus.New))
+            new DefaultEntityNamesOrder(scope.GetQueueName("orders"), new OrderPlaced("order-001", 1, OrderStatus.New)),
+            new DefaultEntityNamesOrder(
+                scope.GetTopicName("order-events"),
+                new OrderPlaced("order-002", 2, OrderStatus.New)
+            )
         ];
     }
 }

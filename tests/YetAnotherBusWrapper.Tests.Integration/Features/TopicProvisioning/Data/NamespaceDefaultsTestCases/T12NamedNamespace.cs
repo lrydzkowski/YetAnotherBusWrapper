@@ -34,10 +34,7 @@ internal class T12NamedNamespace : INamespaceTopicDefaultsTestCase
             );
         builder.AddTopic<OrderPlaced>(
             "orders",
-            topic =>
-            {
-                topic.Options.Configure(options => options.TopicName = scope.GetTopicName("orders"));
-            }
+            topic => { topic.Options.Configure(options => options.TopicName = scope.GetTopicName("orders")); }
         );
         builder.AddTopic<OrderPlaced>(
             "invoices",

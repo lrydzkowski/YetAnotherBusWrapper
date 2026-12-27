@@ -4,5 +4,5 @@ public enum InstanceNameProviderSource
 {
     Instance,
     Generic,
-    Default,
+    Default
 }

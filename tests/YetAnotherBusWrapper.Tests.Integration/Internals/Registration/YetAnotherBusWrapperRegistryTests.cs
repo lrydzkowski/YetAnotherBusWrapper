@@ -9,8 +9,9 @@ public class YetAnotherBusWrapperRegistryTests
     {
         YetAnotherBusWrapperRegistry registry = new();
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() =>
-            registry.GetQueue("orders")
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+            () =>
+                registry.GetQueue("orders")
         );
 
         Assert.Equal("Queue 'orders' isn't registered.", exception.Message);
@@ -21,8 +22,9 @@ public class YetAnotherBusWrapperRegistryTests
     {
         YetAnotherBusWrapperRegistry registry = new();
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() =>
-            registry.GetTopic("prices")
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+            () =>
+                registry.GetTopic("prices")
         );
 
         Assert.Equal("Topic 'prices' isn't registered.", exception.Message);
@@ -33,8 +35,9 @@ public class YetAnotherBusWrapperRegistryTests
     {
         YetAnotherBusWrapperRegistry registry = new();
 
-        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() =>
-            registry.GetSubscription("prices/cache")
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
+            () =>
+                registry.GetSubscription("prices/cache")
         );
 
         Assert.Equal("Subscription 'prices/cache' isn't registered.", exception.Message);

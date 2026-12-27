@@ -18,7 +18,8 @@ internal sealed class QueueConsumerOptionsValidator : IValidateOptions<QueueCons
             return ValidateOptionsResult.Skip;
         }
 
-        List<string> failures = [.. OptionValueRules.GetConsumerProcessingFailures($"Queue consumer '{name}'", options)];
+        List<string> failures =
+            [.. OptionValueRules.GetConsumerProcessingFailures($"Queue consumer '{name}'", options)];
 
         return OptionValueRules.ToValidationResult(failures);
     }

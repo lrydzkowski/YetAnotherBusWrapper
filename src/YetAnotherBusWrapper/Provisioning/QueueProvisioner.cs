@@ -65,7 +65,7 @@ internal sealed class QueueProvisioner
             registration,
             options,
             _optionsStore.GetQueueConsumer(registration.LogicalEntityName),
-            _clientProvider.GetQueueAdministrationClient(registration.LogicalEntityName),
+            () => _clientProvider.GetQueueAdministrationClient(registration.LogicalEntityName),
             _entityNameResolver.ResolveQueueName(options)
         );
     }

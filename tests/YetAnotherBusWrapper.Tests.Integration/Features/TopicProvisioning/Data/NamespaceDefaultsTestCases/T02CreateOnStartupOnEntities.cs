@@ -42,10 +42,7 @@ internal class T02CreateOnStartupOnEntities : INamespaceTopicDefaultsTestCase
         );
         builder.AddTopic<OrderPlaced>(
             "refunds",
-            topic =>
-            {
-                topic.Options.Configure(options => options.TopicName = scope.GetTopicName("refunds"));
-            }
+            topic => { topic.Options.Configure(options => options.TopicName = scope.GetTopicName("refunds")); }
         );
     }
 }

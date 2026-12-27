@@ -1,0 +1,76 @@
+﻿{
+  TestCaseId: 4,
+  Stopped: false,
+  ConsumerBusyAfterDispose: true,
+  SubscriptionsAfterStart: [
+    {
+      TopicName: shutdown-t004-orders,
+      SubscriptionName: billing,
+      MaxDeliveryCount: 10,
+      LockDuration: 00:01:00
+    },
+    {
+      TopicName: shutdown-t004-orders,
+      SubscriptionName: shipping,
+      MaxDeliveryCount: 10,
+      LockDuration: 00:01:00
+    }
+  ],
+  SubscriptionsAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'shutdown-t004-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'shutdown-t004-orders/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'shutdown-t004-orders/shipping') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'orders' (entity name 'shutdown-t004-orders')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/billing' (entity name 'shutdown-t004-orders/billing')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/shipping' (entity name 'shutdown-t004-orders/shipping')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Warning,
+      Logger: ConsumerProcessor,
+      Message: Consumer of subscription 'orders/billing' did not stop in time. Shutdown continues without waiting for it
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Deleted subscription 'orders/billing' (entity name 'shutdown-t004-orders/billing')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Deleted subscription 'orders/shipping' (entity name 'shutdown-t004-orders/shipping')
+    }
+  ],
+  ThrownException: {
+    Message: Consumers did not stop within 00:00:01.,
+    TypeName: TimeoutException
+  }
+}

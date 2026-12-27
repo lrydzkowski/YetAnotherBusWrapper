@@ -5,9 +5,9 @@ namespace YetAnotherBusWrapper.LoadTests.Common.Consumers;
 public sealed class ReceivedMessageRecorder
 {
     public const string MeterName = "YetAnotherBusWrapper.LoadTests";
+    private readonly Histogram<double> _endToEndLatency;
 
     private readonly Counter<long> _receivedMessages;
-    private readonly Histogram<double> _endToEndLatency;
     private readonly TimeProvider _timeProvider;
     private long _count;
 

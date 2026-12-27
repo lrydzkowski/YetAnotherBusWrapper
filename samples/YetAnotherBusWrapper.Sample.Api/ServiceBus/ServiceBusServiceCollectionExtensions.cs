@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 using Azure.Core;
 using Azure.Identity;
 using Microsoft.Extensions.Options;
-using YetAnotherBusWrapper.Sample.Api.ServiceBus.Options;
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Sample.Api.Features.Audit;
 using YetAnotherBusWrapper.Sample.Api.Features.Invoices;
 using YetAnotherBusWrapper.Sample.Api.Features.Notifications;
@@ -13,7 +13,7 @@ using YetAnotherBusWrapper.Sample.Api.Features.Prices;
 using YetAnotherBusWrapper.Sample.Api.Features.Reports;
 using YetAnotherBusWrapper.Sample.Api.Features.Shipments;
 using YetAnotherBusWrapper.Sample.Api.Features.Stock;
-using YetAnotherBusWrapper.Options;
+using YetAnotherBusWrapper.Sample.Api.ServiceBus.Options;
 using YetAnotherBusWrapper.Sending;
 using YetAnotherBusWrapper.Serialization;
 
@@ -115,7 +115,10 @@ internal static class ServiceBusServiceCollectionExtensions
         busBuilder.UseInstanceNameProvider<ConfiguredInstanceNameProvider>();
     }
 
-    private static void ConfigureHostedServices(this YetAnotherBusWrapperBuilder busBuilder, SampleOptions sampleOptions)
+    private static void ConfigureHostedServices(
+        this YetAnotherBusWrapperBuilder busBuilder,
+        SampleOptions sampleOptions
+    )
     {
         if (sampleOptions.DisableHostedServices)
         {

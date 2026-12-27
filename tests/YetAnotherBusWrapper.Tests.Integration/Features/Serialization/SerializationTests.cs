@@ -144,7 +144,7 @@ public class SerializationTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => ConfigureBus(builder, testCase, scope, queueName, registerConsumer: false)
+                builder => ConfigureBus(builder, testCase, scope, queueName, false)
             )
         );
     }
@@ -162,7 +162,7 @@ public class SerializationTests
             {
                 services.AddSingleton(recorder);
                 services.AddYetAnotherBusWrapper(
-                    builder => ConfigureBus(builder, testCase, scope, queueName, registerConsumer: true)
+                    builder => ConfigureBus(builder, testCase, scope, queueName, true)
                 );
             }
         );

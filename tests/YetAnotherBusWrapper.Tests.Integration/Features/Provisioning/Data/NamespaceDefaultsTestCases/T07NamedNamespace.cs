@@ -31,10 +31,7 @@ internal class T07NamedNamespace : INamespaceQueueDefaultsTestCase
             );
         builder.AddQueue<OrderPlaced>(
             "orders",
-            queue =>
-            {
-                queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders"));
-            }
+            queue => { queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders")); }
         );
         builder.AddQueue<OrderPlaced>(
             "invoices",

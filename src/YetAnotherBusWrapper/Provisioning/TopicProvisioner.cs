@@ -64,7 +64,7 @@ internal sealed class TopicProvisioner
         return new ProvisionedTopic(
             registration,
             options,
-            _clientProvider.GetTopicAdministrationClient(registration.LogicalEntityName),
+            () => _clientProvider.GetTopicAdministrationClient(registration.LogicalEntityName),
             _entityNameResolver.ResolveTopicName(options)
         );
     }

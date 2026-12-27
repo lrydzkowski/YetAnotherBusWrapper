@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Provisioning;
@@ -13,6 +14,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
     private readonly ILogger<YetAnotherBusWrapperHostedService> _logger;
     private readonly IReadOnlyList<IConsumerProcessor> _processors;
     private readonly QueueProvisioner _queueProvisioner;
+    private readonly IOptions<ShutdownOptions> _shutdownOptions;
     private readonly StartupEntityLogger _startupEntityLogger;
     private readonly SubscriptionProvisioner _subscriptionProvisioner;
     private readonly TopicProvisioner _topicProvisioner;
@@ -28,6 +30,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         UsedNamespaceValidator usedNamespaceValidator,
         EntityNameCollisionValidator entityNameCollisionValidator,
         StartupEntityLogger startupEntityLogger,
+        IOptions<ShutdownOptions> shutdownOptions,
         ILogger<YetAnotherBusWrapperHostedService> logger
     )
     {
@@ -38,6 +41,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         _usedNamespaceValidator = usedNamespaceValidator;
         _entityNameCollisionValidator = entityNameCollisionValidator;
         _startupEntityLogger = startupEntityLogger;
+        _shutdownOptions = shutdownOptions;
         _logger = logger;
     }
 
@@ -147,16 +151,18 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
     {
         try
         {
-            await StopConsumersAsync(CancellationToken.None);
+            await StopConsumersAsync(_shutdownOptions.Value.ConsumerStopTimeout);
         }
         finally
         {
-            await DeleteEntitiesAsync(CancellationToken.None);
+            await DeleteEntitiesAsync(_shutdownOptions.Value.EntityDeletionTimeout);
         }
     }
 
-    private async Task StopConsumersAsync(CancellationToken cancellationToken)
+    private async Task StopConsumersAsync(TimeSpan timeout)
     {
+        using CancellationTokenSource timeoutSource = new(timeout);
+        CancellationToken cancellationToken = timeoutSource.Token;
         Task stopTask = Task.WhenAll(_processors.Select(processor => processor.StopAsync(cancellationToken)));
         try
         {
@@ -166,10 +172,16 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         {
             throw new AggregateException("More than one consumer failed to stop.", stopExceptions.InnerExceptions);
         }
+        catch (OperationCanceledException exception) when (timeoutSource.IsCancellationRequested)
+        {
+            throw new TimeoutException($"Consumers did not stop within {timeout}.", exception);
+        }
     }
 
-    private async Task DeleteEntitiesAsync(CancellationToken cancellationToken)
+    private async Task DeleteEntitiesAsync(TimeSpan timeout)
     {
+        using CancellationTokenSource timeoutSource = new(timeout);
+        CancellationToken cancellationToken = timeoutSource.Token;
         await _subscriptionProvisioner.DeleteSubscriptionsAsync(cancellationToken);
         await _topicProvisioner.DeleteTopicsAsync(cancellationToken);
         await _queueProvisioner.DeleteQueuesAsync(cancellationToken);

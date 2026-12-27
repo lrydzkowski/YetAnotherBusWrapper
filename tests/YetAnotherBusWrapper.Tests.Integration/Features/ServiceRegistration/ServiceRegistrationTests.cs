@@ -60,10 +60,23 @@ public class ServiceRegistrationTests
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(testCase, scope, entities, orderRecorder, reportRecorder, hostedServiceCounter);
+            using IHost host = BuildHost(
+                testCase,
+                scope,
+                entities,
+                orderRecorder,
+                reportRecorder,
+                hostedServiceCounter
+            );
             await host.StartAsync(cancellationToken);
             sendOutcomes.AddRange(await SendAsync(host, testCase, cancellationToken));
-            await WaitForDeliveriesAsync(testCase, hostedServiceCounter, orderRecorder, reportRecorder, cancellationToken);
+            await WaitForDeliveriesAsync(
+                testCase,
+                hostedServiceCounter,
+                orderRecorder,
+                reportRecorder,
+                cancellationToken
+            );
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)

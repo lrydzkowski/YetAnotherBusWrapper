@@ -25,6 +25,10 @@ internal class T02ConsumerCancelledOnStop : IShutdownTestCase
 
     public TimeSpan StopTimeout => TimeSpan.FromSeconds(30);
 
+    public void ConfigureShutdown(ShutdownOptions options)
+    {
+    }
+
     public void ConfigureTopic(TopicOptions options)
     {
         options.CreateOnStartup = true;

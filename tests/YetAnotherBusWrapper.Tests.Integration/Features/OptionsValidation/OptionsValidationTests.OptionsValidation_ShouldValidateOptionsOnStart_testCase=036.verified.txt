@@ -3,7 +3,7 @@
   Started: false,
   Logs: [],
   ThrownException: {
-    Message: Default namespace requires ConnectionString.,
+    Message: Default namespace requires ConnectionString, or FullyQualifiedNamespace with Credential.,
     TypeName: OptionsValidationException
   }
 }

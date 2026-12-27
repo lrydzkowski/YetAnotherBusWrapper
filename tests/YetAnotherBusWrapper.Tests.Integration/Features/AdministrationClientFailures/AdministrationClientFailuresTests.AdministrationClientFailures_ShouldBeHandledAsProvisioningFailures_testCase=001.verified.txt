@@ -1,0 +1,43 @@
+﻿{
+  TestCaseId: 1,
+  Started: true,
+  Stopped: true,
+  QueuesAfterStop: [],
+  TopicsAndSubscriptionsAfterStop: [
+    admin-client-failures-t001-orders,
+    admin-client-failures-t001-orders/billing
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'admin-client-failures-t001-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'admin-client-failures-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'admin-client-failures-t001-orders/billing') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to create queue 'reports' (entity name 'admin-client-failures-t001-reports')
+    },
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'orders' (entity name 'admin-client-failures-t001-orders')
+    },
+    {
+      Level: Error,
+      Logger: SubscriptionProvisioner,
+      Message: Failed to create subscription 'orders/billing' (entity name 'admin-client-failures-t001-orders/billing')
+    }
+  ],
+  ThrownException: null
+}

@@ -1,0 +1,45 @@
+﻿{
+  TestCaseId: 4,
+  Started: true,
+  Stopped: true,
+  QueuesAfterStop: [
+    admin-client-failures-t004-reports
+  ],
+  TopicsAndSubscriptionsAfterStop: [
+    admin-client-failures-t004-orders,
+    admin-client-failures-t004-orders/billing
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'admin-client-failures-t004-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'admin-client-failures-t004-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'admin-client-failures-t004-orders/billing') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: SubscriptionProvisioner,
+      Message: Failed to delete subscription 'orders/billing' (entity name 'admin-client-failures-t004-orders/billing')
+    },
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to delete topic 'orders' (entity name 'admin-client-failures-t004-orders')
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to delete queue 'reports' (entity name 'admin-client-failures-t004-reports')
+    }
+  ],
+  ThrownException: null
+}

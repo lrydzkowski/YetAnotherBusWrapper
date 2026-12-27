@@ -1,0 +1,32 @@
+﻿{
+  TestCaseId: 5,
+  Started: true,
+  Stopped: true,
+  QueuesAfterStop: [
+    admin-client-failures-t005-reports
+  ],
+  TopicsAndSubscriptionsAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'admin-client-failures-t005-reports') uses namespace 'broken'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'admin-client-failures-t005-orders') uses namespace 'valid'
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to delete queue 'reports' (entity name 'admin-client-failures-t005-reports')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'orders' (entity name 'admin-client-failures-t005-orders')
+    }
+  ],
+  ThrownException: null
+}

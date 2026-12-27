@@ -1,0 +1,33 @@
+﻿{
+  TestCaseId: 3,
+  Started: false,
+  Stopped: false,
+  QueuesAfterStop: [],
+  TopicsAndSubscriptionsAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'admin-client-failures-t003-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'admin-client-failures-t003-orders') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to create queue 'reports' (entity name 'admin-client-failures-t003-reports')
+    },
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'orders' (entity name 'admin-client-failures-t003-orders')
+    }
+  ],
+  ThrownException: {
+    Message: The connection string could not be parsed; either it was malformed or contains no well-known tokens.,
+    TypeName: FormatException
+  }
+}

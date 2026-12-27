@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Sample.Api.Features.Received;
 

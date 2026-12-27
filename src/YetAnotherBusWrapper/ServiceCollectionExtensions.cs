@@ -34,6 +34,7 @@ public static class ServiceCollectionExtensions
     private static void AddCoreServices(this IServiceCollection services)
     {
         services.AddOptions();
+        services.AddOptions<ShutdownOptions>().ValidateOnStart();
         services.TryAddSingleton<EntityOptionsStore>();
         services.TryAddSingleton<UsedNamespaceValidator>();
         services.TryAddSingleton<NamespaceClientProvider>();
@@ -62,6 +63,9 @@ public static class ServiceCollectionExtensions
         );
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<SubscriptionOptions>, SubscriptionOptionsValidator>()
+        );
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IValidateOptions<ShutdownOptions>, ShutdownOptionsValidator>()
         );
     }
 

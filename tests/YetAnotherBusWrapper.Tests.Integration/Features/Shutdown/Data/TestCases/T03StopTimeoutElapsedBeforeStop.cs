@@ -26,6 +26,10 @@ internal class T03StopTimeoutElapsedBeforeStop : IShutdownTestCase
 
     public TimeSpan StopTimeout => TimeSpan.Zero;
 
+    public void ConfigureShutdown(ShutdownOptions options)
+    {
+    }
+
     public void ConfigureTopic(TopicOptions options)
     {
         options.CreateOnStartup = true;

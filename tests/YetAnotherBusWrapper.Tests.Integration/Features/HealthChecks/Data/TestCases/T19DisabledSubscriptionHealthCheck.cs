@@ -20,13 +20,13 @@ internal class T19DisabledSubscriptionHealthCheck : IHealthChecksTestCase
 
     public string ShippingSubscriptionName => "shipping";
 
-    public IReadOnlyList<ExistingQueue> ExistingQueues => [new ExistingQueue("reports", RequiresSession: false)];
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [new("reports", false)];
 
     public IReadOnlyList<string> ExistingTopics => ["orders"];
 
     public IReadOnlyList<ExistingSubscription> ExistingSubscriptions =>
     [
-        new ExistingSubscription("orders", "shipping", RequiresSession: false)
+        new("orders", "shipping", false)
     ];
 
     public bool RegistersBus => true;

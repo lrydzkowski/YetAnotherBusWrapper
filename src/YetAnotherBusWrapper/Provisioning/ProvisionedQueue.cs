@@ -7,8 +7,8 @@ namespace YetAnotherBusWrapper.Provisioning;
 
 internal sealed class ProvisionedQueue : IProvisionedEntity
 {
-    private readonly ServiceBusAdministrationClient _client;
     private readonly QueueConsumerOptions _consumerOptions;
+    private readonly Func<ServiceBusAdministrationClient> _getAdministrationClient;
     private readonly QueueOptions _options;
     private readonly QueueRegistration _registration;
 
@@ -16,14 +16,14 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
         QueueRegistration registration,
         QueueOptions options,
         QueueConsumerOptions consumerOptions,
-        ServiceBusAdministrationClient client,
+        Func<ServiceBusAdministrationClient> getAdministrationClient,
         string entityName
     )
     {
         _registration = registration;
         _options = options;
         _consumerOptions = consumerOptions;
-        _client = client;
+        _getAdministrationClient = getAdministrationClient;
         EntityName = entityName;
     }
 
@@ -35,17 +35,17 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
 
     public async Task<bool> ExistsAsync(CancellationToken cancellationToken)
     {
-        return await _client.QueueExistsAsync(EntityName, cancellationToken);
+        return await _getAdministrationClient().QueueExistsAsync(EntityName, cancellationToken);
     }
 
     public async Task CreateAsync(CancellationToken cancellationToken)
     {
-        await _client.CreateQueueAsync(BuildCreateOptions(), cancellationToken);
+        await _getAdministrationClient().CreateQueueAsync(BuildCreateOptions(), cancellationToken);
     }
 
     public async Task DeleteAsync(CancellationToken cancellationToken)
     {
-        await _client.DeleteQueueAsync(EntityName, cancellationToken);
+        await _getAdministrationClient().DeleteQueueAsync(EntityName, cancellationToken);
     }
 
     private CreateQueueOptions BuildCreateOptions()

@@ -27,7 +27,6 @@ options in whatever way it wants.
 - [Health checks](#health-checks)
 - [Per-instance broadcast subscriptions](#per-instance-broadcast-subscriptions)
 - [Keeping core code independent of Service Bus](#keeping-core-code-independent-of-service-bus)
-- [Upgrading from a release candidate](#upgrading-from-a-release-candidate)
 - [Sample application](#sample-application)
 - [Load tests](#load-tests)
 - [Test coverage](#test-coverage)
@@ -472,6 +471,17 @@ doesn't affect the health checks of its subscriptions.
 
 `QueueConsumerOptions`, returned by `AddConsumer`, holds the consumer
 processing options for a queue consumer.
+
+`ShutdownOptions`, configured through `bus.Shutdown`, applies to all consumers
+and entities:
+
+- `ConsumerStopTimeout` (default 15 seconds): how long shutdown waits for all
+  consumers to stop.
+- `EntityDeletionTimeout` (default 10 seconds): how long shutdown spends
+  deleting all `DeleteOnShutdown` entities.
+
+Each value must be greater than zero and at most one day, or
+`Timeout.InfiniteTimeSpan` for no limit. See [Provisioning](#provisioning).
 
 ### Registration rules
 
@@ -1046,10 +1056,29 @@ shutdown token, so both still run when the host shutdown timeout has elapsed,
 even if it elapsed before the library started to stop. Deletion failures are
 logged and never stop shutdown.
 
+`ShutdownOptions` limits both steps instead:
+
+```csharp
+bus.Shutdown.Configure(options =>
+{
+    options.ConsumerStopTimeout = TimeSpan.FromSeconds(30);
+    options.EntityDeletionTimeout = TimeSpan.FromSeconds(10);
+});
+```
+
+The cancellation token of a consumer is cancelled as soon as shutdown starts.
+If a consumer is still running after `ConsumerStopTimeout`, the library logs a
+warning, deletes the entities, and then throws a `TimeoutException` from the
+stop of the hosted service. The consumer keeps running in the background until
+it finishes or the process exits, and its message may be delivered again.
+Entities not deleted within `EntityDeletionTimeout` are logged as deletion
+failures and can stay in the namespace. Keep the sum of both timeouts below the
+time your platform allows before it kills the process.
+
 If startup fails after provisioning has begun, the library stops the
 consumers it started and deletes the `DeleteOnShutdown` entities before it
-rethrows the startup error. If this rollback fails, the library logs the
-rollback failure and still rethrows the startup error.
+rethrows the startup error. The same timeouts apply. If this rollback fails,
+the library logs the rollback failure and still rethrows the startup error.
 
 ## Entity names and the instance suffix
 
@@ -1427,82 +1456,6 @@ builder.Services.AddSingleton<IOrderNotifier, ServiceBusOrderNotifier>();
 ```
 
 Senders are singletons, so the port implementation can be a singleton too.
-
-## Upgrading from a release candidate
-
-The registration methods of the earlier release candidates were replaced.
-Connection settings move from entities to a registered namespace, and everything
-that belongs to an entity moves into its callback. Consumers, senders, message
-contexts, and health check registration don't change.
-
-| Release candidate | Now |
-| --- | --- |
-| `AddQueue<M>(name)`, then options calls | `queue.Options` in the callback |
-| `AddTopic<M>(name)`, then options calls | `topic.Options` in the callback |
-| `configureMessage` parameter | `ConfigureMessage` on the builder |
-| `configureCreateOptions` parameter | `ConfigureCreateOptions` on the builder |
-| `AddQueueConsumer<C, M>()` | `queue.AddConsumer<C>()` |
-| `AddTopicConsumer<C, M>(name)` | `topic.AddSubscription<C>(name)` |
-| `queueLogicalEntityName` parameter | Not needed |
-| `topicLogicalEntityName` parameter | Not needed |
-| Connection options on an entity | The same options on a namespace |
-| An entity with its own connection | `UseNamespace(name)` on the entity |
-
-Register a namespace with `AddNamespace()` or `AddNamespace(name)`. Its connection
-options are `ConnectionString`, `AdministrationConnectionString`,
-`FullyQualifiedNamespace`, `Credential`, `AdministrationCredential`,
-`ClientRetry`, and `TransportType`.
-
-This registration uses the old methods:
-
-```csharp
-bus.AddQueue<OrderPlaced>(
-        "orders",
-        configureMessage: (serviceBusMessage, message) =>
-            serviceBusMessage.CorrelationId = message.OrderId
-    )
-    .Configure(options =>
-    {
-        options.ConnectionString = connectionString;
-        options.QueueName = "orders";
-        options.CreateOnStartup = true;
-    });
-bus.AddQueueConsumer<OrderPlacedConsumer, OrderPlaced>()
-    .Configure(options => options.MaxConcurrentCalls = 4);
-```
-
-This one does the same with the new methods:
-
-```csharp
-bus.AddNamespace()
-    .Configure(options =>
-    {
-        options.ConnectionString = connectionString;
-        options.CreateOnStartup = true;
-    });
-bus.AddQueue<OrderPlaced>("orders", queue =>
-{
-    queue.ConfigureMessage((serviceBusMessage, message) =>
-        serviceBusMessage.CorrelationId = message.OrderId
-    );
-    queue.AddConsumer<OrderPlacedConsumer>()
-        .Configure(options => options.MaxConcurrentCalls = 4);
-});
-```
-
-The compiler reports the removed methods and options. It can't report these two
-changes, so check them yourself:
-
-- Connection settings left in the configuration section of an entity are ignored,
-  and the entity uses the default namespace. If the entity had its own
-  connection, register that namespace by name and call `UseNamespace`. Otherwise,
-  the entity moves to another namespace without an error.
-- A missing `QueueName`, `TopicName`, or `SubscriptionName` no longer fails
-  startup. The logical entity name is used instead. With `CreateOnStartup` on,
-  the library creates an entity with that name.
-
-After the upgrade, compare the entity names and namespaces in the
-[startup log](#startup-log) with the ones you expect.
 
 ## Sample application
 

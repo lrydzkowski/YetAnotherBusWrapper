@@ -84,9 +84,14 @@ dotnet run
 
 The application listens on `http://localhost:5180`. Without a connection
 string, startup fails with one error for the namespace, however many entities use
-it: `Default namespace requires ConnectionString.` When a required
-`ServiceBusEntraId` value is missing, startup fails with an error that names every
-missing required setting.
+it:
+
+```text
+Default namespace requires ConnectionString, or FullyQualifiedNamespace with Credential.
+```
+
+When a required `ServiceBusEntraId` value is missing, startup fails with an error
+that names every missing required setting.
 
 ### Use a separate administration identity
 
