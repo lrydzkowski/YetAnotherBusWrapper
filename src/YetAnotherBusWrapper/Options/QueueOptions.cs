@@ -26,6 +26,8 @@ public sealed class QueueOptions
 
     public HealthCheckKind HealthCheck { get; set; } = HealthCheckKind.Existence;
 
+    public bool HealthCheckEnabled { get; set; } = true;
+
     public HealthStatus DisabledHealthStatus { get; set; } = HealthStatus.Degraded;
 
     public IMessageSerializer? MessageSerializer { get; set; }

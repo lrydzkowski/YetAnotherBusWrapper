@@ -432,6 +432,8 @@ of them.
   off). Applied when the library creates the queue.
 - `BestEffort` (default `false`).
 - `HealthCheck`: `Existence` (default) or `Peek`.
+- `HealthCheckEnabled` (default `true`). Set it to `false` to leave the queue
+  out of the health report. See [Health checks](#health-checks).
 - `DisabledHealthStatus`: the `HealthStatus` that the health check reports while
   the queue is disabled, either `Healthy`, `Degraded` (default), or `Unhealthy`.
   It can be bound from configuration by name. See
@@ -444,11 +446,8 @@ of them.
 `TopicOptions` has the same options as `QueueOptions`, with `TopicName`
 instead of `QueueName`, and without `MaxDeliveryCount` and `HealthCheck`.
 Subscriptions use the `MessageSerializer` of their topic. A topic health check
-always checks existence. `TopicOptions` also has:
-
-- `HealthCheckEnabled` (default `true`). Set it to `false` to leave the topic
-  out of the health report. It doesn't affect the health checks of the topic's
-  subscriptions. See [Health checks](#health-checks).
+always checks existence. Setting `HealthCheckEnabled` to `false` on a topic
+doesn't affect the health checks of its subscriptions.
 
 `SubscriptionOptions`:
 
@@ -461,6 +460,8 @@ always checks existence. `TopicOptions` also has:
 - `MaxDeliveryCount` (default `10`). Applied when the library creates the
   subscription.
 - `HealthCheck`: `Existence` (default) or `Peek`.
+- `HealthCheckEnabled` (default `true`). Set it to `false` to leave the
+  subscription out of the health report. See [Health checks](#health-checks).
 - `DisabledHealthStatus`: the `HealthStatus` that the health check reports while
   the subscription is disabled, either `Healthy`, `Degraded` (default), or
   `Unhealthy`. It can be bound from configuration by name. A subscription
@@ -1208,7 +1209,7 @@ builder.Services.AddYetAnotherBusWrapper(bus =>
 ## Health checks
 
 Add one health check per registered queue, topic, and subscription, except
-topics with `HealthCheckEnabled` set to `false`:
+entities with `HealthCheckEnabled` set to `false`:
 
 ```csharp
 builder.Services.AddHealthChecks().AddYetAnotherBusWrapper();

@@ -21,5 +21,8 @@ internal static class TestCasesGenerator
         yield return new T15DisabledTopicHealthCheck();
         yield return new T16InvalidTopicOptions();
         yield return new T17HealthChecksAddedTwice();
+        yield return new T18DisabledQueueHealthCheck();
+        yield return new T19DisabledSubscriptionHealthCheck();
+        yield return new T20InvalidQueueAndSubscriptionOptions();
     }
 }

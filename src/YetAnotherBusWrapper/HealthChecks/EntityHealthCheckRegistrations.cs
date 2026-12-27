@@ -25,8 +25,14 @@ internal sealed class EntityHealthCheckRegistrations : IConfigureOptions<HealthC
                 "YetAnotherBusWrapper health checks require AddYetAnotherBusWrapper to be called on the service collection."
             );
 
+        EntityOptionsStore optionsStore = _serviceProvider.GetRequiredService<EntityOptionsStore>();
         foreach (QueueRegistration queue in registry.Queues)
         {
+            if (!IsHealthCheckEnabled(() => optionsStore.GetQueue(queue.LogicalEntityName).HealthCheckEnabled))
+            {
+                continue;
+            }
+
             options.Registrations.Add(
                 CreateRegistration(
                     EntityKind.Queue,
@@ -36,10 +42,9 @@ internal sealed class EntityHealthCheckRegistrations : IConfigureOptions<HealthC
             );
         }
 
-        EntityOptionsStore optionsStore = _serviceProvider.GetRequiredService<EntityOptionsStore>();
         foreach (TopicRegistration topic in registry.Topics)
         {
-            if (!IsTopicHealthCheckEnabled(optionsStore, topic.LogicalEntityName))
+            if (!IsHealthCheckEnabled(() => optionsStore.GetTopic(topic.LogicalEntityName).HealthCheckEnabled))
             {
                 continue;
             }
@@ -55,6 +60,13 @@ internal sealed class EntityHealthCheckRegistrations : IConfigureOptions<HealthC
 
         foreach (SubscriptionRegistration subscription in registry.Subscriptions)
         {
+            if (!IsHealthCheckEnabled(
+                    () => optionsStore.GetSubscription(subscription.LogicalEntityName).HealthCheckEnabled
+                ))
+            {
+                continue;
+            }
+
             options.Registrations.Add(
                 CreateRegistration(
                     EntityKind.Subscription,
@@ -65,11 +77,11 @@ internal sealed class EntityHealthCheckRegistrations : IConfigureOptions<HealthC
         }
     }
 
-    private static bool IsTopicHealthCheckEnabled(EntityOptionsStore optionsStore, string logicalEntityName)
+    private static bool IsHealthCheckEnabled(Func<bool> getHealthCheckEnabled)
     {
         try
         {
-            return optionsStore.GetTopic(logicalEntityName).HealthCheckEnabled;
+            return getHealthCheckEnabled();
         }
         catch (OptionsValidationException)
         {

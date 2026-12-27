@@ -21,6 +21,8 @@ public sealed class SubscriptionOptions : IConsumerProcessingOptions
 
     public HealthCheckKind HealthCheck { get; set; } = HealthCheckKind.Existence;
 
+    public bool HealthCheckEnabled { get; set; } = true;
+
     public HealthStatus DisabledHealthStatus { get; set; } = HealthStatus.Degraded;
 
     public int MaxConcurrentCalls { get; set; } = 1;
