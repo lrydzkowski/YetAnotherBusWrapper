@@ -69,7 +69,7 @@ internal sealed class SubscriptionProvisioner
         return new ProvisionedSubscription(
             registration,
             options,
-            _clientProvider.GetTopicAdministrationClient(registration.TopicLogicalEntityName),
+            () => _clientProvider.GetTopicAdministrationClient(registration.TopicLogicalEntityName),
             _entityNameResolver.ResolveTopicName(topicOptions),
             _entityNameResolver.ResolveSubscriptionName(options)
         );
