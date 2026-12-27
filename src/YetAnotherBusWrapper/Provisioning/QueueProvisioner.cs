@@ -13,14 +13,12 @@ internal sealed class QueueProvisioner
     private readonly EntityOptionsStore _optionsStore;
     private readonly YetAnotherBusWrapperRegistry _registry;
     private readonly ProvisioningRunner _runner;
-    private readonly ProvisioningSettingsResolver _settingsResolver;
 
     public QueueProvisioner(
         YetAnotherBusWrapperRegistry registry,
         EntityOptionsStore optionsStore,
         EntityClientProvider clientProvider,
         EntityNameResolver entityNameResolver,
-        ProvisioningSettingsResolver settingsResolver,
         ILogger<QueueProvisioner> logger
     )
     {
@@ -28,11 +26,20 @@ internal sealed class QueueProvisioner
         _optionsStore = optionsStore;
         _clientProvider = clientProvider;
         _entityNameResolver = entityNameResolver;
-        _settingsResolver = settingsResolver;
-        _runner = new ProvisioningRunner(logger);
+        _runner = new ProvisioningRunner(optionsStore, logger);
     }
 
-    public async Task CreateQueuesAsync(CancellationToken cancellationToken)
+    public Task CreateQueuesAsync(CancellationToken cancellationToken)
+    {
+        return _runner.CreateAsync(GetCandidates(), cancellationToken);
+    }
+
+    public Task DeleteQueuesAsync(CancellationToken cancellationToken)
+    {
+        return _runner.DeleteAsync(GetCandidates(), cancellationToken);
+    }
+
+    private IEnumerable<ProvisioningCandidate> GetCandidates()
     {
         foreach (QueueRegistration registration in _registry.Queues)
         {
@@ -42,31 +49,13 @@ internal sealed class QueueProvisioner
                 continue;
             }
 
-            ProvisioningSettings settings = _settingsResolver.Resolve(registration, options);
-            if (!settings.CreateOnStartup)
-            {
-                continue;
-            }
-
-            await _runner.CreateAsync(
-                CreateEntity(registration, options),
-                settings.FailStartupOnProvisioningError,
-                cancellationToken
+            yield return new ProvisioningCandidate(
+                options.CreateOnStartup,
+                options.FailStartupOnProvisioningError,
+                options.DeleteOnShutdown,
+                registration.GetNamespaceName(),
+                () => CreateEntity(registration, options)
             );
-        }
-    }
-
-    public async Task DeleteQueuesAsync(CancellationToken cancellationToken)
-    {
-        foreach (QueueRegistration registration in _registry.Queues)
-        {
-            QueueOptions options = _optionsStore.GetQueue(registration.LogicalEntityName);
-            if (!options.Enabled || !options.DeleteOnShutdown)
-            {
-                continue;
-            }
-
-            await _runner.DeleteAsync(CreateEntity(registration, options), cancellationToken);
         }
     }
 
@@ -77,7 +66,7 @@ internal sealed class QueueProvisioner
             options,
             _optionsStore.GetQueueConsumer(registration.LogicalEntityName),
             _clientProvider.GetQueueAdministrationClient(registration.LogicalEntityName),
-            _entityNameResolver
+            _entityNameResolver.ResolveQueueName(options)
         );
     }
 }

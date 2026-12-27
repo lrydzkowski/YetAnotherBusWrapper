@@ -44,7 +44,6 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<StartupEntityLogger>();
         services.TryAddSingleton<ServiceBusSenderFactory>();
         services.TryAddSingleton<ServiceBusProcessorFactory>();
-        services.TryAddSingleton<ProvisioningSettingsResolver>();
         services.TryAddSingleton<QueueProvisioner>();
         services.TryAddSingleton<TopicProvisioner>();
         services.TryAddSingleton<SubscriptionProvisioner>();

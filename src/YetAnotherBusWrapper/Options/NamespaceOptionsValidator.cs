@@ -50,31 +50,25 @@ internal sealed class NamespaceOptionsValidator : IValidateOptions<NamespaceOpti
             .. OptionValueRules.GetClientRetryFailures(description, options.ClientRetry)
         ];
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        return OptionValueRules.ToValidationResult(failures);
     }
 
     private bool IsUsedByEnabledEntity(string namespaceName)
     {
-        return _registry.Queues.Any(queue => IsUsedByEnabledQueue(namespaceName, queue))
-            || _registry.Topics.Any(topic => IsUsedByEnabledTopic(namespaceName, topic));
-    }
-
-    private bool IsUsedByEnabledQueue(string namespaceName, QueueRegistration registration)
-    {
-        return IsUsedByEnabledEntity(
-            namespaceName,
-            registration,
-            () => _queueOptionsFactory.Create(registration.LogicalEntityName).Enabled
-        );
-    }
-
-    private bool IsUsedByEnabledTopic(string namespaceName, TopicRegistration registration)
-    {
-        return IsUsedByEnabledEntity(
-            namespaceName,
-            registration,
-            () => _topicOptionsFactory.Create(registration.LogicalEntityName).Enabled
-        );
+        return _registry.Queues.Any(
+                queue => IsUsedByEnabledEntity(
+                    namespaceName,
+                    queue,
+                    () => _queueOptionsFactory.Create(queue.LogicalEntityName).Enabled
+                )
+            )
+            || _registry.Topics.Any(
+                topic => IsUsedByEnabledEntity(
+                    namespaceName,
+                    topic,
+                    () => _topicOptionsFactory.Create(topic.LogicalEntityName).Enabled
+                )
+            );
     }
 
     private static bool IsUsedByEnabledEntity(

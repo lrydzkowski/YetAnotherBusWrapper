@@ -1,5 +1,6 @@
 using Azure.Core;
 using Azure.Messaging.ServiceBus;
+using Microsoft.Extensions.Options;
 
 namespace YetAnotherBusWrapper.Options;
 
@@ -10,6 +11,11 @@ internal static class OptionValueRules
     private static readonly TimeSpan MaxDuplicateDetectionWindow = TimeSpan.FromDays(7);
     private static readonly TimeSpan MaxTryTimeout = TimeSpan.FromHours(1);
     private static readonly TimeSpan MinDuplicateDetectionWindow = TimeSpan.FromSeconds(20);
+
+    public static ValidateOptionsResult ToValidationResult(IReadOnlyCollection<string> failures)
+    {
+        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+    }
 
     public static IEnumerable<string> GetAuthenticationFailures(
         string source,

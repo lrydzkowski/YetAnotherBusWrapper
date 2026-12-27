@@ -182,7 +182,6 @@ internal sealed class EntityRegistrar
     )
         where TConsumer : class, IMessageConsumer<TMessage>
     {
-        ConsumerRegistration registration = new(typeof(TMessage), typeof(TConsumer), logicalEntityName);
         _services.TryAddScoped<TConsumer>();
         _services.AddSingleton<IConsumerProcessor>(
             serviceProvider => new ConsumerProcessor(
@@ -191,7 +190,8 @@ internal sealed class EntityRegistrar
                 () => isEntityEnabled(serviceProvider.GetRequiredService<ServiceBusProcessorFactory>()),
                 handlers => createProcessor(serviceProvider.GetRequiredService<ServiceBusProcessorFactory>(), handlers),
                 new ReceivedMessageDispatcher<TMessage>(
-                    registration,
+                    typeof(TConsumer),
+                    logicalEntityName,
                     () => getEntitySerializer(serviceProvider.GetRequiredService<ServiceBusProcessorFactory>()),
                     serviceProvider.GetRequiredService<IMessageSerializer>(),
                     serviceProvider.GetRequiredService<ILogger<ReceivedMessageDispatcher<TMessage>>>()

@@ -8,7 +8,7 @@ internal interface IProvisionedEntity
 
     string LogicalEntityName { get; }
 
-    string ResolveEntityName();
+    string EntityName { get; }
 
     Task<bool> ExistsAsync(CancellationToken cancellationToken);
 

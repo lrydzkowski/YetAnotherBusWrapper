@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
 using Azure.Messaging.ServiceBus;
 using Azure.Messaging.ServiceBus.Administration;
-using YetAnotherBusWrapper.Connections;
 using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Clients;
@@ -54,22 +53,11 @@ internal sealed class NamespaceClientProvider : IDisposable, IAsyncDisposable
 
     private ServiceBusClient CreateClient(string namespaceName)
     {
-        NamespaceOptions options = _optionsStore.GetNamespace(namespaceName);
-
-        return ServiceBusClientFactory.CreateClient(
-            NamespaceConnectionResolver.Resolve(options).Main,
-            options.ClientRetry,
-            options.TransportType
-        );
+        return ServiceBusClientFactory.CreateClient(_optionsStore.GetNamespace(namespaceName));
     }
 
     private ServiceBusAdministrationClient CreateAdministrationClient(string namespaceName)
     {
-        NamespaceOptions options = _optionsStore.GetNamespace(namespaceName);
-
-        return ServiceBusClientFactory.CreateAdministrationClient(
-            NamespaceConnectionResolver.Resolve(options).Administration,
-            options.ClientRetry
-        );
+        return ServiceBusClientFactory.CreateAdministrationClient(_optionsStore.GetNamespace(namespaceName));
     }
 }

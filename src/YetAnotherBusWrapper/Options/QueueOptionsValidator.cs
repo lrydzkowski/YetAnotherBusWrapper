@@ -12,15 +12,13 @@ internal sealed class QueueOptionsValidator : IValidateOptions<QueueOptions>
         }
 
         string entity = $"Queue '{name}'";
-        List<string> failures = [];
-        failures.AddRange(
-            OptionValueRules.GetEntityNameFailures(entity, nameof(QueueOptions.QueueName), options.QueueName)
-        );
-        failures.AddRange(OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount));
-        failures.AddRange(
-            OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
-        );
+        List<string> failures =
+        [
+            .. OptionValueRules.GetEntityNameFailures(entity, nameof(QueueOptions.QueueName), options.QueueName),
+            .. OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount),
+            .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
+        ];
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        return OptionValueRules.ToValidationResult(failures);
     }
 }

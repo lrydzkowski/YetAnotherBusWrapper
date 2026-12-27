@@ -12,14 +12,12 @@ internal sealed class TopicOptionsValidator : IValidateOptions<TopicOptions>
         }
 
         string entity = $"Topic '{name}'";
-        List<string> failures = [];
-        failures.AddRange(
-            OptionValueRules.GetEntityNameFailures(entity, nameof(TopicOptions.TopicName), options.TopicName)
-        );
-        failures.AddRange(
-            OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
-        );
+        List<string> failures =
+        [
+            .. OptionValueRules.GetEntityNameFailures(entity, nameof(TopicOptions.TopicName), options.TopicName),
+            .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
+        ];
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        return OptionValueRules.ToValidationResult(failures);
     }
 }

@@ -25,18 +25,18 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
         }
 
         string entity = $"Subscription '{name}'";
-        List<string> failures = [];
-        failures.AddRange(
-            OptionValueRules.GetEntityNameFailures(
+        List<string> failures =
+        [
+            .. OptionValueRules.GetEntityNameFailures(
                 entity,
                 nameof(SubscriptionOptions.SubscriptionName),
                 options.SubscriptionName
-            )
-        );
-        failures.AddRange(OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount));
-        failures.AddRange(OptionValueRules.GetConsumerProcessingFailures(entity, options));
+            ),
+            .. OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount),
+            .. OptionValueRules.GetConsumerProcessingFailures(entity, options)
+        ];
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        return OptionValueRules.ToValidationResult(failures);
     }
 
     private bool IsTopicDisabled(string? name)

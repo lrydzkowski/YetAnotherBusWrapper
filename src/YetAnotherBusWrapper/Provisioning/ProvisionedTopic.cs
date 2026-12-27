@@ -8,7 +8,6 @@ namespace YetAnotherBusWrapper.Provisioning;
 internal sealed class ProvisionedTopic : IProvisionedEntity
 {
     private readonly ServiceBusAdministrationClient _client;
-    private readonly EntityNameResolver _entityNameResolver;
     private readonly TopicOptions _options;
     private readonly TopicRegistration _registration;
 
@@ -16,27 +15,24 @@ internal sealed class ProvisionedTopic : IProvisionedEntity
         TopicRegistration registration,
         TopicOptions options,
         ServiceBusAdministrationClient client,
-        EntityNameResolver entityNameResolver
+        string entityName
     )
     {
         _registration = registration;
         _options = options;
         _client = client;
-        _entityNameResolver = entityNameResolver;
+        EntityName = entityName;
     }
 
     public EntityKind Kind => EntityKind.Topic;
 
     public string LogicalEntityName => _registration.LogicalEntityName;
 
-    public string ResolveEntityName()
-    {
-        return _entityNameResolver.ResolveTopicName(_options);
-    }
+    public string EntityName { get; }
 
     public async Task<bool> ExistsAsync(CancellationToken cancellationToken)
     {
-        return await _client.TopicExistsAsync(ResolveEntityName(), cancellationToken);
+        return await _client.TopicExistsAsync(EntityName, cancellationToken);
     }
 
     public async Task CreateAsync(CancellationToken cancellationToken)
@@ -46,12 +42,12 @@ internal sealed class ProvisionedTopic : IProvisionedEntity
 
     public async Task DeleteAsync(CancellationToken cancellationToken)
     {
-        await _client.DeleteTopicAsync(ResolveEntityName(), cancellationToken);
+        await _client.DeleteTopicAsync(EntityName, cancellationToken);
     }
 
     private CreateTopicOptions BuildCreateOptions()
     {
-        CreateTopicOptions createOptions = new(ResolveEntityName());
+        CreateTopicOptions createOptions = new(EntityName);
         if (_options.DuplicateDetectionWindow > TimeSpan.Zero)
         {
             createOptions.RequiresDuplicateDetection = true;

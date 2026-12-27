@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Consuming;
-using YetAnotherBusWrapper.Registration;
 using YetAnotherBusWrapper.Serialization;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
@@ -51,7 +50,8 @@ public class ReceivedMessageDispatcherTests
             .BuildServiceProvider();
         await using AsyncServiceScope scope = services.CreateAsyncScope();
         ReceivedMessageDispatcher<OrderPlaced> dispatcher = new(
-            new ConsumerRegistration(typeof(OrderPlaced), typeof(RecordingConsumer<OrderPlaced>), QueueLogicalName),
+            typeof(RecordingConsumer<OrderPlaced>),
+            QueueLogicalName,
             () => null,
             new JsonMessageSerializer(JsonMessageSerializer.CreateDefaultOptions()),
             NullLogger<ReceivedMessageDispatcher<OrderPlaced>>.Instance

@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Extensions;
-using YetAnotherBusWrapper.Registration;
 using YetAnotherBusWrapper.Serialization;
 
 namespace YetAnotherBusWrapper.Consuming;
@@ -19,14 +18,15 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
     private readonly string _logicalEntityName;
 
     public ReceivedMessageDispatcher(
-        ConsumerRegistration consumer,
+        Type consumerType,
+        string logicalEntityName,
         Func<IMessageSerializer?> getEntitySerializer,
         IMessageSerializer applicationSerializer,
         ILogger<ReceivedMessageDispatcher<TMessage>> logger
     )
     {
-        _logicalEntityName = consumer.LogicalEntityName;
-        _consumerType = consumer.ConsumerType;
+        _logicalEntityName = logicalEntityName;
+        _consumerType = consumerType;
         _getEntitySerializer = getEntitySerializer;
         _applicationSerializer = applicationSerializer;
         _logger = logger;

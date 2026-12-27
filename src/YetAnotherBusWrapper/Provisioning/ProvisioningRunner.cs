@@ -1,32 +1,60 @@
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Logging;
 using YetAnotherBusWrapper.Naming;
+using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Provisioning;
 
 internal sealed partial class ProvisioningRunner
 {
     private readonly ILogger _logger;
+    private readonly EntityOptionsStore _optionsStore;
 
-    public ProvisioningRunner(ILogger logger)
+    public ProvisioningRunner(EntityOptionsStore optionsStore, ILogger logger)
     {
+        _optionsStore = optionsStore;
         _logger = logger;
     }
 
-    public async Task CreateAsync(
+    public async Task CreateAsync(IEnumerable<ProvisioningCandidate> candidates, CancellationToken cancellationToken)
+    {
+        foreach (ProvisioningCandidate candidate in candidates)
+        {
+            NamespaceOptions namespaceOptions = _optionsStore.GetNamespace(candidate.NamespaceName);
+            if (!(candidate.CreateOnStartup ?? namespaceOptions.CreateOnStartup))
+            {
+                continue;
+            }
+
+            await CreateAsync(
+                candidate.CreateEntity(),
+                candidate.FailStartupOnProvisioningError ?? namespaceOptions.FailStartupOnProvisioningError,
+                cancellationToken
+            );
+        }
+    }
+
+    public async Task DeleteAsync(IEnumerable<ProvisioningCandidate> candidates, CancellationToken cancellationToken)
+    {
+        foreach (ProvisioningCandidate candidate in candidates.Where(candidate => candidate.DeleteOnShutdown))
+        {
+            await DeleteAsync(candidate.CreateEntity(), cancellationToken);
+        }
+    }
+
+    private async Task CreateAsync(
         IProvisionedEntity entity,
         bool failStartupOnError,
         CancellationToken cancellationToken
     )
     {
-        string entityName = entity.ResolveEntityName();
         try
         {
-            await CreateIfMissingAsync(entity, entityName, cancellationToken);
+            await CreateIfMissingAsync(entity, cancellationToken);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
-            LogCreationFailed(_logger, exception, entity.Kind.ToLogName(), entity.LogicalEntityName, entityName);
+            LogCreationFailed(_logger, exception, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
             if (failStartupOnError)
             {
                 throw;
@@ -34,29 +62,24 @@ internal sealed partial class ProvisioningRunner
         }
     }
 
-    public async Task DeleteAsync(IProvisionedEntity entity, CancellationToken cancellationToken)
+    private async Task DeleteAsync(IProvisionedEntity entity, CancellationToken cancellationToken)
     {
-        string entityName = entity.ResolveEntityName();
         try
         {
             await entity.DeleteAsync(cancellationToken);
-            LogDeleted(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entityName);
+            LogDeleted(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
         }
         catch (Exception exception)
         {
-            LogDeletionFailed(_logger, exception, entity.Kind.ToLogName(), entity.LogicalEntityName, entityName);
+            LogDeletionFailed(_logger, exception, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
         }
     }
 
-    private async Task CreateIfMissingAsync(
-        IProvisionedEntity entity,
-        string entityName,
-        CancellationToken cancellationToken
-    )
+    private async Task CreateIfMissingAsync(IProvisionedEntity entity, CancellationToken cancellationToken)
     {
         if (await entity.ExistsAsync(cancellationToken))
         {
-            LogAlreadyExists(_logger, entity.Kind, entity.LogicalEntityName, entityName);
+            LogAlreadyExists(_logger, entity.Kind, entity.LogicalEntityName, entity.EntityName);
 
             return;
         }
@@ -68,12 +91,12 @@ internal sealed partial class ProvisioningRunner
         catch (ServiceBusException exception)
             when (exception.Reason == ServiceBusFailureReason.MessagingEntityAlreadyExists)
         {
-            LogAlreadyExists(_logger, entity.Kind, entity.LogicalEntityName, entityName);
+            LogAlreadyExists(_logger, entity.Kind, entity.LogicalEntityName, entity.EntityName);
 
             return;
         }
 
-        LogCreated(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entityName);
+        LogCreated(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
     }
 
     [LoggerMessage(
