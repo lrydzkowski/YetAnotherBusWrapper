@@ -1024,12 +1024,13 @@ application with only send and listen rights still runs. Set
 `FailStartupOnProvisioningError` on a namespace to make a provisioning failure
 of any of its entities stop startup. An entity can override this value too.
 
-When the host stops, all consumers stop in parallel first. Then the library
-deletes the entities whose options set `DeleteOnShutdown`, subscriptions
-first. This option exists only on entities, so one namespace setting can't delete
-every entity. Deletion also runs when a consumer fails to stop or the host shutdown
-timeout elapses, and it does not observe the shutdown token. Deletion
-failures are logged and never stop shutdown.
+When the host stops, all consumers stop in parallel first and close their
+receivers. Then the library deletes the entities whose options set
+`DeleteOnShutdown`, subscriptions first. This option exists only on entities,
+so one namespace setting can't delete every entity. Deletion also runs when a
+consumer fails to stop or the host shutdown timeout elapses, and it does not
+observe the shutdown token. Deletion failures are logged and never stop
+shutdown.
 
 If startup fails after provisioning has begun, the library stops the
 consumers it started and deletes the `DeleteOnShutdown` entities before it
@@ -1190,7 +1191,8 @@ bus.AddTopic<PriceChanged>(
 The library adds one hosted service. It provisions entities and starts
 consumers when the host starts, and stops consumers and deletes entities
 when the host stops. Starting and stopping more than once is safe.
-Processors and clients are disposed when the host is disposed.
+Processors are closed when the host stops. Clients are disposed when the host
+is disposed.
 A service provider built with `BuildServiceProvider()` can also be disposed
 synchronously, but `DisposeAsync()` is preferred because synchronous disposal
 blocks while the Service Bus connections close.

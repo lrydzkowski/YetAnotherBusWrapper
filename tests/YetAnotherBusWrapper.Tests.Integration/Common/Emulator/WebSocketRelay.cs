@@ -22,6 +22,7 @@ public sealed class WebSocketRelay : IAsyncDisposable
     private readonly Uri _emulatorEndpoint;
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly CancellationTokenSource _stopping = new();
+    private long _responseDelayTicks;
     private int _webSocketCount;
 
     public WebSocketRelay(string emulatorConnectionString)
@@ -40,6 +41,11 @@ public sealed class WebSocketRelay : IAsyncDisposable
     public int WebSocketCount => Volatile.Read(ref _webSocketCount);
 
     public bool HasAcceptedWebSocket => WebSocketCount > 0;
+
+    public void DelayResponses(TimeSpan delay)
+    {
+        Volatile.Write(ref _responseDelayTicks, delay.Ticks);
+    }
 
     public async ValueTask DisposeAsync()
     {
@@ -135,7 +141,7 @@ public sealed class WebSocketRelay : IAsyncDisposable
         throw new IOException($"The client did not send a WebSocket handshake. Received: {header}");
     }
 
-    private static async Task RelayAsync(
+    private async Task RelayAsync(
         WebSocket webSocket,
         NetworkStream emulatorStream,
         CancellationToken cancellationToken
@@ -174,7 +180,7 @@ public sealed class WebSocketRelay : IAsyncDisposable
         }
     }
 
-    private static async Task RelayToClientAsync(
+    private async Task RelayToClientAsync(
         WebSocket webSocket,
         NetworkStream emulatorStream,
         CancellationToken cancellationToken
@@ -189,6 +195,7 @@ public sealed class WebSocketRelay : IAsyncDisposable
                 return;
             }
 
+            await Task.Delay(TimeSpan.FromTicks(Volatile.Read(ref _responseDelayTicks)), cancellationToken);
             await webSocket.SendAsync(
                 buffer.AsMemory(0, count),
                 WebSocketMessageType.Binary,

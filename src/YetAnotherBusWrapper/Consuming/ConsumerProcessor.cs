@@ -56,6 +56,8 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
         }
 
         await _processor.StopProcessingAsync(cancellationToken);
+        await _processor.CloseAsync(cancellationToken);
+        await DisposeAsync();
     }
 
     public void Dispose()
