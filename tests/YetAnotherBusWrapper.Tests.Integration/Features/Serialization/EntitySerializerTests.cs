@@ -136,7 +136,7 @@ public class EntitySerializerTests
             {
                 testCase.ConfigureServices(services);
                 services.AddYetAnotherBusWrapper(
-                    builder => ConfigureBus(builder, testCase, scope, registerConsumers: false)
+                    builder => ConfigureBus(builder, testCase, scope, false)
                 );
             }
         );
@@ -155,7 +155,7 @@ public class EntitySerializerTests
                 services.AddSingleton(recorder);
                 testCase.ConfigureServices(services);
                 services.AddYetAnotherBusWrapper(
-                    builder => ConfigureBus(builder, testCase, scope, registerConsumers: true)
+                    builder => ConfigureBus(builder, testCase, scope, true)
                 );
             }
         );

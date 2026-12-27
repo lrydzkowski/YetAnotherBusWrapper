@@ -15,10 +15,7 @@ internal class T45QueueWithUnregisteredDefaultNamespace : IOptionsValidationTest
         builder.AddNamespace("billing").Configure(options => options.ConnectionString = scope.ConnectionString);
         builder.AddQueue<OrderPlaced>(
             "orders",
-            queue =>
-            {
-                queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders"));
-            }
+            queue => { queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders")); }
         );
     }
 }

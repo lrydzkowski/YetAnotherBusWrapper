@@ -27,7 +27,7 @@ internal class T12EnabledEntitiesIgnoreDisabledHealthStatus : IHealthChecksTestC
 
     public IReadOnlyList<ExistingSubscription> ExistingSubscriptions =>
     [
-        new ExistingSubscription("orders", "billing", RequiresSession: false)
+        new("orders", "billing", false)
     ];
 
     public bool RegistersBus => true;

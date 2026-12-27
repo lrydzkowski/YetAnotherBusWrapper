@@ -7,8 +7,7 @@ public record ConsumerFailurePlan(
     int FailingDeliveryCount,
     [property: JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
     string? FailingOrderId = null,
-    [property: JsonIgnore]
-    Func<MessageContext, CancellationToken, Task>? FailAsync = null
+    [property: JsonIgnore] Func<MessageContext, CancellationToken, Task>? FailAsync = null
 )
 {
     public static ConsumerFailurePlan Never { get; } = new(0);

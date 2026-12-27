@@ -89,7 +89,8 @@ internal static class ReportEndpoints
         return
         [
             .. Enumerable.Range(0, request.Count)
-                .Select(position => new ReportRequested(
+                .Select(
+                    position => new ReportRequested(
                         Guid.NewGuid().ToString(),
                         $"{request.Name} #{position + 1}",
                         oversizedPositions.Contains(position) ? oversizedContent : null

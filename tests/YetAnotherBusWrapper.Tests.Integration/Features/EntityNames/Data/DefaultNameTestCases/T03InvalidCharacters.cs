@@ -66,8 +66,14 @@ internal class T03InvalidCharacters : IDefaultEntityNamesTestCase
     {
         return
         [
-            new(scope.GetQueueName("Orders_v1.new"), new OrderPlaced("order-001", 1, OrderStatus.New)),
-            new(scope.GetTopicName("Order_Events"), new OrderPlaced("order-002", 2, OrderStatus.New))
+            new DefaultEntityNamesOrder(
+                scope.GetQueueName("Orders_v1.new"),
+                new OrderPlaced("order-001", 1, OrderStatus.New)
+            ),
+            new DefaultEntityNamesOrder(
+                scope.GetTopicName("Order_Events"),
+                new OrderPlaced("order-002", 2, OrderStatus.New)
+            )
         ];
     }
 }

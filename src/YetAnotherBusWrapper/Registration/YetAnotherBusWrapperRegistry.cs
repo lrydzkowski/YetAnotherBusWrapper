@@ -164,8 +164,9 @@ internal sealed class YetAnotherBusWrapperRegistry
     )
         where TRegistration : class, IEntityRegistration
     {
-        return registrations.FirstOrDefault(registration =>
-            registration.LogicalEntityName.EqualsOrdinal(logicalEntityName)
+        return registrations.FirstOrDefault(
+            registration =>
+                registration.LogicalEntityName.EqualsOrdinal(logicalEntityName)
         );
     }
 

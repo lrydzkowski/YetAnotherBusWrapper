@@ -14,8 +14,10 @@ internal static class StockEndpoints
     private static async Task<Results<Ok<SendResult>, ProblemHttpResult>> ChangeStockAsync(
         string region,
         ChangeStockRequest request,
-        [FromKeyedServices(LogicalEntityNames.Queues.StockEu)] IMessageSender<StockChanged> euSender,
-        [FromKeyedServices(LogicalEntityNames.Queues.StockUs)] IMessageSender<StockChanged> usSender,
+        [FromKeyedServices(LogicalEntityNames.Queues.StockEu)]
+        IMessageSender<StockChanged> euSender,
+        [FromKeyedServices(LogicalEntityNames.Queues.StockUs)]
+        IMessageSender<StockChanged> usSender,
         CancellationToken cancellationToken
     )
     {

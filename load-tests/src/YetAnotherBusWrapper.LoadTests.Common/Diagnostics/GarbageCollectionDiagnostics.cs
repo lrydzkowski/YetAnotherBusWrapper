@@ -26,7 +26,7 @@ public static class GarbageCollectionDiagnostics
     private static void CollectFullHeap()
     {
         GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
     }
 
     private static HeapStatistics CaptureHeapStatistics()
@@ -35,7 +35,7 @@ public static class GarbageCollectionDiagnostics
         ReadOnlySpan<GCGenerationInfo> generations = memoryInfo.GenerationInfo;
 
         return new HeapStatistics(
-            GC.GetTotalMemory(forceFullCollection: false),
+            GC.GetTotalMemory(false),
             generations[Gen2Index].SizeAfterBytes,
             generations[LargeObjectHeapIndex].SizeAfterBytes,
             Environment.WorkingSet,

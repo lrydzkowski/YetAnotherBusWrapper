@@ -20,14 +20,14 @@ internal class T07SessionEntitiesWithPeekCheck : IHealthChecksTestCase
 
     public string ShippingSubscriptionName => "shipping";
 
-    public IReadOnlyList<ExistingQueue> ExistingQueues => [new ExistingQueue("reports", RequiresSession: true)];
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [new("reports", true)];
 
     public IReadOnlyList<string> ExistingTopics => ["orders"];
 
     public IReadOnlyList<ExistingSubscription> ExistingSubscriptions =>
     [
-        new ExistingSubscription("orders", "billing", RequiresSession: true),
-        new ExistingSubscription("orders", "shipping", RequiresSession: true)
+        new("orders", "billing", true),
+        new("orders", "shipping", true)
     ];
 
     public bool RegistersBus => true;

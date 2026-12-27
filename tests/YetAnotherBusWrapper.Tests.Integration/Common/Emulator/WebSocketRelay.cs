@@ -42,11 +42,6 @@ public sealed class WebSocketRelay : IAsyncDisposable
 
     public bool HasAcceptedWebSocket => WebSocketCount > 0;
 
-    public void DelayResponses(TimeSpan delay)
-    {
-        Volatile.Write(ref _responseDelayTicks, delay.Ticks);
-    }
-
     public async ValueTask DisposeAsync()
     {
         await _stopping.CancelAsync();
@@ -60,6 +55,11 @@ public sealed class WebSocketRelay : IAsyncDisposable
             _listener.Stop();
             _stopping.Dispose();
         }
+    }
+
+    public void DelayResponses(TimeSpan delay)
+    {
+        Volatile.Write(ref _responseDelayTicks, delay.Ticks);
     }
 
     private async Task AcceptConnectionsAsync(CancellationToken cancellationToken)

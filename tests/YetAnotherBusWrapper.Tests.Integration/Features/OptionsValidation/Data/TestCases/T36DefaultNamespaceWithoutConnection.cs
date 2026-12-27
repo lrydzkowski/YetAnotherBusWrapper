@@ -15,17 +15,11 @@ internal class T36DefaultNamespaceWithoutConnection : IOptionsValidationTestCase
         builder.AddNamespace();
         builder.AddQueue<OrderPlaced>(
             "orders",
-            queue =>
-            {
-                queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders"));
-            }
+            queue => { queue.Options.Configure(options => options.QueueName = scope.GetQueueName("orders")); }
         );
         builder.AddTopic<OrderPlaced>(
             "order-events",
-            topic =>
-            {
-                topic.Options.Configure(options => options.TopicName = scope.GetTopicName("order-events"));
-            }
+            topic => { topic.Options.Configure(options => options.TopicName = scope.GetTopicName("order-events")); }
         );
     }
 }

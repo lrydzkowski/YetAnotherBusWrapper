@@ -65,8 +65,14 @@ internal class T04NamesLongerThanLimit : IDefaultEntityNamesTestCase
     {
         return
         [
-            new(scope.GetQueueName(new string('a', 260)), new OrderPlaced("order-001", 1, OrderStatus.New)),
-            new(scope.GetTopicName(new string('b', 260)), new OrderPlaced("order-002", 2, OrderStatus.New))
+            new DefaultEntityNamesOrder(
+                scope.GetQueueName(new string('a', 260)),
+                new OrderPlaced("order-001", 1, OrderStatus.New)
+            ),
+            new DefaultEntityNamesOrder(
+                scope.GetTopicName(new string('b', 260)),
+                new OrderPlaced("order-002", 2, OrderStatus.New)
+            )
         ];
     }
 }

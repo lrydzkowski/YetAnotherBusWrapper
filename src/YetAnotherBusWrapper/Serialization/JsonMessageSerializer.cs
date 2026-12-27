@@ -19,15 +19,6 @@ public sealed class JsonMessageSerializer : IMessageSerializer
         _jsonSerializerOptions = jsonSerializerOptions;
     }
 
-    public static JsonSerializerOptions CreateDefaultOptions()
-    {
-        return new JsonSerializerOptions
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            Converters = { new JsonStringEnumConverter() }
-        };
-    }
-
     public ServiceBusMessage Serialize<TMessage>(TMessage message)
     {
         return new ServiceBusMessage(BinaryData.FromObjectAsJson(message, _jsonSerializerOptions))
@@ -48,6 +39,15 @@ public sealed class JsonMessageSerializer : IMessageSerializer
         }
 
         return deserializedMessage;
+    }
+
+    public static JsonSerializerOptions CreateDefaultOptions()
+    {
+        return new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            Converters = { new JsonStringEnumConverter() }
+        };
     }
 
     private TMessage? DeserializeBody<TMessage>(ServiceBusReceivedMessage message)

@@ -46,10 +46,7 @@ internal class T04DifferentNamespaces : IEntityNameCollisionsTestCase
             {
                 topic.UseNamespace("billing");
                 topic.Options.Configure(
-                    options =>
-                    {
-                        options.CreateOnStartup = false;
-                    }
+                    options => { options.CreateOnStartup = false; }
                 );
             }
         );

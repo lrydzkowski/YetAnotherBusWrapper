@@ -35,10 +35,7 @@ internal class T02CreateOnStartupOnQueue : INamespaceQueueDefaultsTestCase
         );
         builder.AddQueue<OrderPlaced>(
             "invoices",
-            queue =>
-            {
-                queue.Options.Configure(options => options.QueueName = scope.GetQueueName("invoices"));
-            }
+            queue => { queue.Options.Configure(options => options.QueueName = scope.GetQueueName("invoices")); }
         );
     }
 }
