@@ -151,8 +151,11 @@ public class ShutdownTests
 
     private static async Task StopAsync(IHost host, TimeSpan stopTimeout, CancellationToken cancellationToken)
     {
-        using CancellationTokenSource stopSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        stopSource.CancelAfter(stopTimeout);
+        using CancellationTokenSource timeoutSource = new(stopTimeout);
+        using CancellationTokenSource stopSource = CancellationTokenSource.CreateLinkedTokenSource(
+            cancellationToken,
+            timeoutSource.Token
+        );
         await host.StopAsync(stopSource.Token);
     }
 }

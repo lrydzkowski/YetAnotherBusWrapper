@@ -1,0 +1,31 @@
+﻿{
+  TestCaseId: 4,
+  Started: true,
+  EntitiesAfterStart: [
+    name-collisions-t004-orders
+  ],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'name-collisions-t004-orders' (entity name 'name-collisions-t004-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'name-collisions-t004-orders' (entity name 'name-collisions-t004-orders') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'name-collisions-t004-orders' (entity name 'name-collisions-t004-orders')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'name-collisions-t004-orders' (entity name 'name-collisions-t004-orders')
+    }
+  ],
+  ThrownException: null
+}

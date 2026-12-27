@@ -485,11 +485,24 @@ carries one message type. These registrations throw
   second topic with the logical entity name of a registered topic.
 - A queue and a topic with the same message type and the same logical entity
   name, because the name is the key of the sender. With different message
-  types they can share a name.
+  types they can share a logical entity name if their entity names or
+  namespaces differ.
 - A second `AddConsumer` on one queue.
 - A second `AddSubscription` with the same name on one topic.
 
 The rules also apply across several `AddYetAnotherBusWrapper` calls.
+
+Entity names come from the options, so they are checked when the host starts.
+Startup fails with `InvalidOperationException` when two of these enabled
+entities in the same registered namespace have the same entity name:
+
+- A queue and a topic.
+- Two queues.
+- Two topics.
+- Two subscriptions of one topic.
+
+See
+[Entity names and the instance suffix](#entity-names-and-the-instance-suffix).
 
 ### Serialization
 
@@ -1024,12 +1037,14 @@ application with only send and listen rights still runs. Set
 `FailStartupOnProvisioningError` on a namespace to make a provisioning failure
 of any of its entities stop startup. An entity can override this value too.
 
-When the host stops, all consumers stop in parallel first. Then the library
-deletes the entities whose options set `DeleteOnShutdown`, subscriptions
-first. This option exists only on entities, so one namespace setting can't delete
-every entity. Deletion also runs when a consumer fails to stop or the host shutdown
-timeout elapses, and it does not observe the shutdown token. Deletion
-failures are logged and never stop shutdown.
+When the host stops, all consumers stop in parallel first and close their
+receivers. Then the library deletes the entities whose options set
+`DeleteOnShutdown`, subscriptions first. This option exists only on entities,
+so one namespace setting can't delete every entity. Deletion also runs when a
+consumer fails to stop. Neither stopping consumers nor deletion observes the
+shutdown token, so both still run when the host shutdown timeout has elapsed,
+even if it elapsed before the library started to stop. Deletion failures are
+logged and never stop shutdown.
 
 If startup fails after provisioning has begun, the library stops the
 consumers it started and deletes the `DeleteOnShutdown` entities before it
@@ -1058,6 +1073,24 @@ go through the same steps:
    with the first 16 hex characters of its SHA-256 hash. Hyphens left at the
    end of the cut part are trimmed. Cutting logs a warning with the full and
    the cut name.
+
+Queues and topics in one Service Bus namespace share one set of names, so each of
+them needs its own entity name. Each subscription needs its own entity name
+within its topic. Different logical entity names can still produce the same
+entity name, for example `orders.new` and `ordersnew` after step 1, or two long
+subscription names after step 3.
+
+Before provisioning, the library compares the names built by these steps,
+ignoring case. For a subscription, it compares the topic and subscription names
+together, for example `prices-test/cache`. If two enabled entities in the same
+registered namespace have the same entity name, startup fails with
+`InvalidOperationException`. The message contains the kind and the logical entity
+name of both entities, the entity name, and the namespace. Set a different
+`QueueName`, `TopicName`, or `SubscriptionName` to fix it.
+
+Disabled entities and subscriptions of a disabled topic aren't checked. Entities
+in different registered namespaces aren't compared, even when both namespaces use
+the same connection.
 
 The instance suffix gives each running instance of an application its own
 entity. By default it is the lowercased, trimmed `WEBSITE_INSTANCE_ID`
@@ -1190,7 +1223,8 @@ bus.AddTopic<PriceChanged>(
 The library adds one hosted service. It provisions entities and starts
 consumers when the host starts, and stops consumers and deletes entities
 when the host stops. Starting and stopping more than once is safe.
-Processors and clients are disposed when the host is disposed.
+Processors are closed when the host stops. Clients are disposed when the host
+is disposed.
 A service provider built with `BuildServiceProvider()` can also be disposed
 synchronously, but `DisposeAsync()` is preferred because synchronous disposal
 blocks while the Service Bus connections close.

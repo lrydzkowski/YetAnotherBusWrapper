@@ -1,0 +1,19 @@
+﻿{
+  TestCaseId: 14,
+  Started: true,
+  EntitiesAfterStart: [],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: ConsumerProcessor,
+      Message: Consumer of subscription 'orders/billing' was not started because the entity is disabled
+    },
+    {
+      Level: Information,
+      Logger: ConsumerProcessor,
+      Message: Consumer of subscription 'orders/shipping' was not started because the entity is disabled
+    }
+  ],
+  ThrownException: null
+}

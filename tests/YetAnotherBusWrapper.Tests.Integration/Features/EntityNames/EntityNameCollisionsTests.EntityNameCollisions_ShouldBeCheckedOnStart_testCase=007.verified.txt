@@ -1,0 +1,26 @@
+﻿{
+  TestCaseId: 7,
+  Started: true,
+  EntitiesAfterStart: [
+    name-collisions-t007-orders
+  ],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'name-collisions-t007-orders' (entity name 'name-collisions-t007-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'name-collisions-t007-orders' (entity name 'name-collisions-t007-orders')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'name-collisions-t007-orders' (entity name 'name-collisions-t007-orders')
+    }
+  ],
+  ThrownException: null
+}

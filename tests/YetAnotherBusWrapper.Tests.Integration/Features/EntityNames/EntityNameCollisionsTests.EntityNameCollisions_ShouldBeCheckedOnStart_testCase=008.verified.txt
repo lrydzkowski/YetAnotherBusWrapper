@@ -1,0 +1,22 @@
+﻿{
+  TestCaseId: 8,
+  Started: false,
+  EntitiesAfterStart: [],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'name-collisions-t008-shared') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'name-collisions-t008-shared') uses the default namespace
+    }
+  ],
+  ThrownException: {
+    Message: Queue 'orders' and queue 'reports' both use entity name 'name-collisions-t008-shared' in the default namespace. Two queues in one namespace can't have the same entity name, so set a different QueueName.,
+    TypeName: InvalidOperationException
+  }
+}

@@ -1,0 +1,22 @@
+﻿{
+  TestCaseId: 1,
+  Started: false,
+  EntitiesAfterStart: [],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'name-collisions-t001-orders' (entity name 'name-collisions-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'name-collisions-t001-orders' (entity name 'name-collisions-t001-orders') uses the default namespace
+    }
+  ],
+  ThrownException: {
+    Message: Queue 'name-collisions-t001-orders' and topic 'name-collisions-t001-orders' both use entity name 'name-collisions-t001-orders' in the default namespace. A queue and a topic in one namespace can't have the same entity name, so set a different QueueName or TopicName.,
+    TypeName: InvalidOperationException
+  }
+}

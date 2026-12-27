@@ -26,6 +26,11 @@ internal sealed class ServiceBusProcessorAdapter : IProcessorAdapter
         return _processor.StopProcessingAsync(cancellationToken);
     }
 
+    public Task CloseAsync(CancellationToken cancellationToken)
+    {
+        return _processor.CloseAsync(cancellationToken);
+    }
+
     public ValueTask DisposeAsync()
     {
         return _processor.DisposeAsync();
