@@ -66,7 +66,7 @@ public class CredentialTransportTypeTests
 
     private static void ConfigureUnreachableNamespace(NamespaceOptions options)
     {
-        options.FullyQualifiedNamespace = "transport-type.invalid";
+        options.FullyQualifiedNamespace = "127.0.0.1";
         options.Credential = Substitute.For<TokenCredential>();
         options.TransportType = ServiceBusTransportType.AmqpWebSockets;
         options.ClientRetry.MaxRetries = 0;
