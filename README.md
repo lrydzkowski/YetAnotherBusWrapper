@@ -1028,9 +1028,10 @@ When the host stops, all consumers stop in parallel first and close their
 receivers. Then the library deletes the entities whose options set
 `DeleteOnShutdown`, subscriptions first. This option exists only on entities,
 so one namespace setting can't delete every entity. Deletion also runs when a
-consumer fails to stop or the host shutdown timeout elapses, and it does not
-observe the shutdown token. Deletion failures are logged and never stop
-shutdown.
+consumer fails to stop. Neither stopping consumers nor deletion observes the
+shutdown token, so both still run when the host shutdown timeout has elapsed,
+even if it elapsed before the library started to stop. Deletion failures are
+logged and never stop shutdown.
 
 If startup fails after provisioning has begun, the library stops the
 consumers it started and deletes the `DeleteOnShutdown` entities before it

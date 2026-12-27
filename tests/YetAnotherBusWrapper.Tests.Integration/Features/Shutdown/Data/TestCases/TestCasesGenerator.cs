@@ -6,5 +6,6 @@ internal static class TestCasesGenerator
     {
         yield return new T01StopTimeoutElapsedWhileConsumerIsBusy();
         yield return new T02ConsumerCancelledOnStop();
+        yield return new T03StopTimeoutElapsedBeforeStop();
     }
 }

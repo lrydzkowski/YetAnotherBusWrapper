@@ -95,7 +95,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        await _lifecycleLock.WaitAsync(cancellationToken);
+        await _lifecycleLock.WaitAsync(CancellationToken.None);
         try
         {
             if (!_isStarted || _isDisposed)
@@ -104,7 +104,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
             }
 
             _isStarted = false;
-            await StopConsumersAndDeleteEntitiesAsync(cancellationToken);
+            await StopConsumersAndDeleteEntitiesAsync();
         }
         finally
         {
@@ -131,7 +131,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
     {
         try
         {
-            await StopConsumersAndDeleteEntitiesAsync(CancellationToken.None);
+            await StopConsumersAndDeleteEntitiesAsync();
         }
         catch (Exception exception)
         {
@@ -139,11 +139,11 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         }
     }
 
-    private async Task StopConsumersAndDeleteEntitiesAsync(CancellationToken stopCancellationToken)
+    private async Task StopConsumersAndDeleteEntitiesAsync()
     {
         try
         {
-            await StopConsumersAsync(stopCancellationToken);
+            await StopConsumersAsync(CancellationToken.None);
         }
         finally
         {
