@@ -30,7 +30,7 @@ internal static class OptionValueRules
         if (!hasConnectionString && !hasNamespace)
         {
             yield return credential is null
-                ? $"{source} requires ConnectionString."
+                ? $"{source} requires ConnectionString, or FullyQualifiedNamespace with Credential."
                 : $"{source} requires FullyQualifiedNamespace when Credential is set.";
         }
 
