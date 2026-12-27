@@ -7,5 +7,7 @@ internal static class TestCasesGenerator
         yield return new T01StopTimeoutElapsedWhileConsumerIsBusy();
         yield return new T02ConsumerCancelledOnStop();
         yield return new T03StopTimeoutElapsedBeforeStop();
+        yield return new T04ConsumerStopTimeoutElapsed();
+        yield return new T05EntityDeletionTimeoutElapsed();
     }
 }

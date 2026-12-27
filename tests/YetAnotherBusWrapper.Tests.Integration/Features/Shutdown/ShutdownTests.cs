@@ -69,9 +69,12 @@ public class ShutdownTests
             thrownException = ThrownException.From(exception);
         }
 
+        bool consumerBusyAfterDispose = billingSignal.IsBusy;
+
         return new ShutdownTestResult(
             testCase.TestCaseId,
             stopped,
+            consumerBusyAfterDispose,
             subscriptionsAfterStart,
             await scope.Inspector.GetSubscriptionsAsync(topicName, cancellationToken),
             scope.Logs.GetLogs(),
@@ -106,6 +109,7 @@ public class ShutdownTests
     )
     {
         builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.Shutdown.Configure(testCase.ConfigureShutdown);
         builder.AddTopic<OrderPlaced>(
             testCase.TopicLogicalName,
             topic =>
@@ -163,6 +167,7 @@ public class ShutdownTests
 internal record ShutdownTestResult(
     int TestCaseId,
     bool Stopped,
+    bool ConsumerBusyAfterDispose,
     List<SubscriptionPropertiesDto> SubscriptionsAfterStart,
     List<SubscriptionPropertiesDto> SubscriptionsAfterStop,
     List<CapturedLogDto> Logs,

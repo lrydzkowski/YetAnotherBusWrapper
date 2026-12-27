@@ -9,6 +9,7 @@ internal static class OptionValueRules
     private const int MaxClientRetries = 100;
 
     private static readonly TimeSpan MaxDuplicateDetectionWindow = TimeSpan.FromDays(7);
+    private static readonly TimeSpan MaxShutdownTimeout = TimeSpan.FromDays(1);
     private static readonly TimeSpan MaxTryTimeout = TimeSpan.FromHours(1);
     private static readonly TimeSpan MinDuplicateDetectionWindow = TimeSpan.FromSeconds(20);
 
@@ -147,6 +148,20 @@ internal static class OptionValueRules
         if (clientRetry.MaxDelay < TimeSpan.Zero)
         {
             yield return $"{source} has ClientRetry.MaxDelay {clientRetry.MaxDelay}, which must not be negative.";
+        }
+    }
+
+    public static IEnumerable<string> GetShutdownTimeoutFailures(string optionName, TimeSpan timeout)
+    {
+        if (timeout == Timeout.InfiniteTimeSpan)
+        {
+            yield break;
+        }
+
+        if (timeout <= TimeSpan.Zero || timeout > MaxShutdownTimeout)
+        {
+            yield return $"Shutdown has {optionName} {timeout}, which must be greater than zero and at most "
+                + $"{MaxShutdownTimeout}, or Timeout.InfiniteTimeSpan.";
         }
     }
 

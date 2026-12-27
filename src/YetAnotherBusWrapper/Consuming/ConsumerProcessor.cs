@@ -55,9 +55,21 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
             return;
         }
 
-        await _processor.StopProcessingAsync(cancellationToken);
-        await _processor.CloseAsync(cancellationToken);
-        await DisposeAsync();
+        Task closeTask = CloseProcessorAsync(_processor);
+        try
+        {
+            await closeTask.WaitAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (!closeTask.IsCompleted)
+        {
+            LogConsumerStillStopping(_entityKind.ToLogName(), _logicalEntityName);
+            _ = LogLateCloseFailureAsync(closeTask);
+            _processor = null;
+
+            throw;
+        }
+
+        _processor = null;
     }
 
     public void Dispose()
@@ -74,6 +86,25 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
 
         await _processor.DisposeAsync();
         _processor = null;
+    }
+
+    private static async Task CloseProcessorAsync(IProcessorAdapter processor)
+    {
+        await processor.StopProcessingAsync(CancellationToken.None);
+        await processor.CloseAsync(CancellationToken.None);
+        await processor.DisposeAsync();
+    }
+
+    private async Task LogLateCloseFailureAsync(Task closeTask)
+    {
+        try
+        {
+            await closeTask;
+        }
+        catch (Exception exception)
+        {
+            LogLateCloseFailed(exception, _entityKind.ToLogName(), _logicalEntityName);
+        }
     }
 
     private async Task DispatchInNewScopeAsync(ReceivedMessage message, CancellationToken cancellationToken)
@@ -106,6 +137,20 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
             "Consumer of {EntityKind} '{LogicalEntityName}' was not started because the entity is disabled"
     )]
     private partial void LogConsumerNotStarted(string entityKind, string logicalEntityName);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message =
+            "Consumer of {EntityKind} '{LogicalEntityName}' did not stop in time. Shutdown continues without waiting for it"
+    )]
+    private partial void LogConsumerStillStopping(string entityKind, string logicalEntityName);
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message =
+            "Consumer of {EntityKind} '{LogicalEntityName}' failed to close after shutdown stopped waiting for it"
+    )]
+    private partial void LogLateCloseFailed(Exception exception, string entityKind, string logicalEntityName);
 
     [LoggerMessage(
         Level = LogLevel.Error,

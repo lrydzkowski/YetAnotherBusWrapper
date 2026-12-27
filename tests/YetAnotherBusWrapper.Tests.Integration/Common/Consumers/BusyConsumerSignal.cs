@@ -3,6 +3,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 public sealed class BusyConsumerSignal
 {
     private readonly TaskCompletionSource _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private volatile bool _isBusy;
 
     public BusyConsumerSignal(TimeSpan busyDuration, bool observesCancellation)
     {
@@ -14,8 +15,16 @@ public sealed class BusyConsumerSignal
 
     public bool ObservesCancellation { get; }
 
+    public bool IsBusy => _isBusy;
+
+    public void MarkFinished()
+    {
+        _isBusy = false;
+    }
+
     public void MarkStarted()
     {
+        _isBusy = true;
         _started.TrySetResult();
     }
 

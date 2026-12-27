@@ -25,6 +25,10 @@ internal class T01StopTimeoutElapsedWhileConsumerIsBusy : IShutdownTestCase
 
     public TimeSpan StopTimeout => TimeSpan.FromSeconds(1);
 
+    public void ConfigureShutdown(ShutdownOptions options)
+    {
+    }
+
     public void ConfigureTopic(TopicOptions options)
     {
         options.CreateOnStartup = true;

@@ -472,6 +472,17 @@ doesn't affect the health checks of its subscriptions.
 `QueueConsumerOptions`, returned by `AddConsumer`, holds the consumer
 processing options for a queue consumer.
 
+`ShutdownOptions`, configured through `bus.Shutdown`, applies to all consumers
+and entities:
+
+- `ConsumerStopTimeout` (default 15 seconds): how long shutdown waits for all
+  consumers to stop.
+- `EntityDeletionTimeout` (default 10 seconds): how long shutdown spends
+  deleting all `DeleteOnShutdown` entities.
+
+Each value must be greater than zero and at most one day, or
+`Timeout.InfiniteTimeSpan` for no limit. See [Provisioning](#provisioning).
+
 ### Registration rules
 
 A message type can have several queues and topics, and each queue or topic
@@ -1045,10 +1056,29 @@ shutdown token, so both still run when the host shutdown timeout has elapsed,
 even if it elapsed before the library started to stop. Deletion failures are
 logged and never stop shutdown.
 
+`ShutdownOptions` limits both steps instead:
+
+```csharp
+bus.Shutdown.Configure(options =>
+{
+    options.ConsumerStopTimeout = TimeSpan.FromSeconds(30);
+    options.EntityDeletionTimeout = TimeSpan.FromSeconds(10);
+});
+```
+
+The cancellation token of a consumer is cancelled as soon as shutdown starts.
+If a consumer is still running after `ConsumerStopTimeout`, the library logs a
+warning, deletes the entities, and then throws a `TimeoutException` from the
+stop of the hosted service. The consumer keeps running in the background until
+it finishes or the process exits, and its message may be delivered again.
+Entities not deleted within `EntityDeletionTimeout` are logged as deletion
+failures and can stay in the namespace. Keep the sum of both timeouts below the
+time your platform allows before it kills the process.
+
 If startup fails after provisioning has begun, the library stops the
 consumers it started and deletes the `DeleteOnShutdown` entities before it
-rethrows the startup error. If this rollback fails, the library logs the
-rollback failure and still rethrows the startup error.
+rethrows the startup error. The same timeouts apply. If this rollback fails,
+the library logs the rollback failure and still rethrows the startup error.
 
 ## Entity names and the instance suffix
 

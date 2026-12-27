@@ -1,6 +1,7 @@
 ﻿{
   TestCaseId: 1,
   Stopped: true,
+  ConsumerBusyAfterDispose: false,
   SubscriptionsAfterStart: [
     {
       TopicName: shutdown-t001-orders,

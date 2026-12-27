@@ -66,6 +66,7 @@ internal sealed partial class ProvisioningRunner
     {
         try
         {
+            cancellationToken.ThrowIfCancellationRequested();
             await entity.DeleteAsync(cancellationToken);
             LogDeleted(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
         }
