@@ -7,7 +7,7 @@ namespace YetAnotherBusWrapper.Provisioning;
 
 internal sealed class ProvisionedSubscription : IProvisionedEntity
 {
-    private readonly Func<ServiceBusAdministrationClient> _getClient;
+    private readonly Func<ServiceBusAdministrationClient> _getAdministrationClient;
     private readonly SubscriptionOptions _options;
     private readonly SubscriptionRegistration _registration;
     private readonly string _subscriptionName;
@@ -16,14 +16,14 @@ internal sealed class ProvisionedSubscription : IProvisionedEntity
     public ProvisionedSubscription(
         SubscriptionRegistration registration,
         SubscriptionOptions options,
-        Func<ServiceBusAdministrationClient> getClient,
+        Func<ServiceBusAdministrationClient> getAdministrationClient,
         string topicName,
         string subscriptionName
     )
     {
         _registration = registration;
         _options = options;
-        _getClient = getClient;
+        _getAdministrationClient = getAdministrationClient;
         _topicName = topicName;
         _subscriptionName = subscriptionName;
     }
@@ -36,17 +36,18 @@ internal sealed class ProvisionedSubscription : IProvisionedEntity
 
     public async Task<bool> ExistsAsync(CancellationToken cancellationToken)
     {
-        return await _getClient().SubscriptionExistsAsync(_topicName, _subscriptionName, cancellationToken);
+        return await _getAdministrationClient()
+            .SubscriptionExistsAsync(_topicName, _subscriptionName, cancellationToken);
     }
 
     public async Task CreateAsync(CancellationToken cancellationToken)
     {
-        await _getClient().CreateSubscriptionAsync(BuildCreateOptions(), cancellationToken);
+        await _getAdministrationClient().CreateSubscriptionAsync(BuildCreateOptions(), cancellationToken);
     }
 
     public async Task DeleteAsync(CancellationToken cancellationToken)
     {
-        await _getClient().DeleteSubscriptionAsync(_topicName, _subscriptionName, cancellationToken);
+        await _getAdministrationClient().DeleteSubscriptionAsync(_topicName, _subscriptionName, cancellationToken);
     }
 
     private CreateSubscriptionOptions BuildCreateOptions()

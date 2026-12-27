@@ -7,20 +7,20 @@ namespace YetAnotherBusWrapper.Provisioning;
 
 internal sealed class ProvisionedTopic : IProvisionedEntity
 {
-    private readonly Func<ServiceBusAdministrationClient> _getClient;
+    private readonly Func<ServiceBusAdministrationClient> _getAdministrationClient;
     private readonly TopicOptions _options;
     private readonly TopicRegistration _registration;
 
     public ProvisionedTopic(
         TopicRegistration registration,
         TopicOptions options,
-        Func<ServiceBusAdministrationClient> getClient,
+        Func<ServiceBusAdministrationClient> getAdministrationClient,
         string entityName
     )
     {
         _registration = registration;
         _options = options;
-        _getClient = getClient;
+        _getAdministrationClient = getAdministrationClient;
         EntityName = entityName;
     }
 
@@ -32,17 +32,17 @@ internal sealed class ProvisionedTopic : IProvisionedEntity
 
     public async Task<bool> ExistsAsync(CancellationToken cancellationToken)
     {
-        return await _getClient().TopicExistsAsync(EntityName, cancellationToken);
+        return await _getAdministrationClient().TopicExistsAsync(EntityName, cancellationToken);
     }
 
     public async Task CreateAsync(CancellationToken cancellationToken)
     {
-        await _getClient().CreateTopicAsync(BuildCreateOptions(), cancellationToken);
+        await _getAdministrationClient().CreateTopicAsync(BuildCreateOptions(), cancellationToken);
     }
 
     public async Task DeleteAsync(CancellationToken cancellationToken)
     {
-        await _getClient().DeleteTopicAsync(EntityName, cancellationToken);
+        await _getAdministrationClient().DeleteTopicAsync(EntityName, cancellationToken);
     }
 
     private CreateTopicOptions BuildCreateOptions()
