@@ -1,10 +1,11 @@
 // Performance test summary comparing the first and last 15 minutes of each key metric per instance.
-// Set startTime and endTime to the start and end of the performance test. Look for: memory, timer and backlog
+// Set startTime and endTime to the exact start and end of the performance test in UTC. A window that includes time
+// after the test shows a false drop in throughput, CPU and allocation rate. Look for: memory, timer and backlog
 // metrics that end clearly higher than they started at the same request rate (ChangePercent well above zero),
 // latency that rises while the received rate stays flat, and Gen 2 collections or CPU that increase over the run.
 // The first window includes warm-up (JIT, connection setup), so small rises in CPU or latency there are expected.
-let startTime = ago(1h);
-let endTime = now();
+let startTime = datetime(2026-12-27T09:21:35Z);
+let endTime = datetime(2026-12-27T10:21:35Z);
 let windowLength = 15m;
 let windowSeconds = windowLength / 1s;
 let firstWindowEnd = startTime + windowLength;
