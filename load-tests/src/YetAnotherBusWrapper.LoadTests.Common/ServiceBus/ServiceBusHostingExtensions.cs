@@ -81,7 +81,13 @@ public static class ServiceBusHostingExtensions
     private static void AddTestNamespace(this YetAnotherBusWrapperBuilder bus, IConfigurationSection configuration)
     {
         OptionsBuilder<NamespaceOptions> testNamespace = bus.AddNamespace()
-            .Configure(options => options.CreateOnStartup = true)
+            .Configure(
+                options =>
+                {
+                    options.CreateOnStartup = true;
+                    options.FailStartupOnProvisioningError = true;
+                }
+            )
             .Bind(configuration);
         if (UsesManagedIdentity(configuration))
         {
