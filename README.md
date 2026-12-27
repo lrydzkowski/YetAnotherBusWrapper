@@ -493,8 +493,15 @@ carries one message type. These registrations throw
 The rules also apply across several `AddYetAnotherBusWrapper` calls.
 
 Entity names come from the options, so they are checked when the host starts.
-Startup fails with `InvalidOperationException` when an enabled queue and an
-enabled topic in the same registered namespace have the same entity name. See
+Startup fails with `InvalidOperationException` when two of these enabled
+entities in the same registered namespace have the same entity name:
+
+- A queue and a topic.
+- Two queues.
+- Two topics.
+- Two subscriptions of one topic.
+
+See
 [Entity names and the instance suffix](#entity-names-and-the-instance-suffix).
 
 ### Serialization
@@ -1067,14 +1074,23 @@ go through the same steps:
    end of the cut part are trimmed. Cutting logs a warning with the full and
    the cut name.
 
-A queue and a topic in one Service Bus namespace can't have the same entity
-name. Before provisioning, the library compares the names built by these steps,
-ignoring case. If an enabled queue and an enabled topic in the same registered
-namespace have the same entity name, startup fails with
-`InvalidOperationException`. The message contains both logical entity names, the
-entity name, and the namespace. Set a different `QueueName` or `TopicName` to
-fix it. Disabled entities aren't checked. Entities in different registered
-namespaces aren't compared, even when both namespaces use the same connection.
+Queues and topics in one Service Bus namespace share one set of names, so each of
+them needs its own entity name. Each subscription needs its own entity name
+within its topic. Different logical entity names can still produce the same
+entity name, for example `orders.new` and `ordersnew` after step 1, or two long
+subscription names after step 3.
+
+Before provisioning, the library compares the names built by these steps,
+ignoring case. For a subscription, it compares the topic and subscription names
+together, for example `prices-test/cache`. If two enabled entities in the same
+registered namespace have the same entity name, startup fails with
+`InvalidOperationException`. The message contains the kind and the logical entity
+name of both entities, the entity name, and the namespace. Set a different
+`QueueName`, `TopicName`, or `SubscriptionName` to fix it.
+
+Disabled entities and subscriptions of a disabled topic aren't checked. Entities
+in different registered namespaces aren't compared, even when both namespaces use
+the same connection.
 
 The instance suffix gives each running instance of an application its own
 entity. By default it is the lowercased, trimmed `WEBSITE_INSTANCE_ID`

@@ -77,7 +77,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
 
             _usedNamespaceValidator.EnsureUsedNamespacesAreValid();
             _startupEntityLogger.ResolveAndLogEnabledEntities();
-            _entityNameCollisionValidator.EnsureQueuesAndTopicsHaveDifferentNames();
+            _entityNameCollisionValidator.EnsureEntityNamesAreUnique();
             try
             {
                 await ProvisionEntitiesAsync(cancellationToken);

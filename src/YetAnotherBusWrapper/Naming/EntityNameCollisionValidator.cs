@@ -21,18 +21,15 @@ internal sealed class EntityNameCollisionValidator
         _entityNameResolver = entityNameResolver;
     }
 
-    public void EnsureQueuesAndTopicsHaveDifferentNames()
+    public void EnsureEntityNamesAreUnique()
     {
         IReadOnlyList<ResolvedEntity> queues = ResolveEnabledQueues();
         IReadOnlyList<ResolvedEntity> topics = ResolveEnabledTopics();
-        foreach (ResolvedEntity queue in queues)
-        {
-            ResolvedEntity? topic = topics.FirstOrDefault(topic => HaveSameName(queue, topic));
-            if (topic is not null)
-            {
-                throw CreateCollisionException(queue, topic);
-            }
-        }
+        IReadOnlyList<ResolvedEntity> subscriptions = ResolveEnabledSubscriptions();
+        EnsureQueuesAndTopicsHaveDifferentNames(queues, topics);
+        EnsureQueuesHaveDifferentNames(queues);
+        EnsureTopicsHaveDifferentNames(topics);
+        EnsureSubscriptionsHaveDifferentNames(subscriptions);
     }
 
     private List<ResolvedEntity> ResolveEnabledQueues()
@@ -48,6 +45,7 @@ internal sealed class EntityNameCollisionValidator
 
             queues.Add(
                 new ResolvedEntity(
+                    EntityKind.Queue,
                     registration.LogicalEntityName,
                     _entityNameResolver.ResolveQueueName(options),
                     registration.GetNamespaceName()
@@ -71,6 +69,7 @@ internal sealed class EntityNameCollisionValidator
 
             topics.Add(
                 new ResolvedEntity(
+                    EntityKind.Topic,
                     registration.LogicalEntityName,
                     _entityNameResolver.ResolveTopicName(options),
                     registration.GetNamespaceName()
@@ -81,24 +80,116 @@ internal sealed class EntityNameCollisionValidator
         return topics;
     }
 
-    private static bool HaveSameName(ResolvedEntity queue, ResolvedEntity topic)
+    private List<ResolvedEntity> ResolveEnabledSubscriptions()
     {
-        return queue.NamespaceName.EqualsOrdinal(topic.NamespaceName)
-            && queue.EntityName.EqualsOrdinalIgnoreCase(topic.EntityName);
+        List<ResolvedEntity> subscriptions = [];
+        foreach (SubscriptionRegistration registration in _registry.Subscriptions)
+        {
+            TopicOptions topicOptions = _optionsStore.GetTopic(registration.TopicLogicalEntityName);
+            SubscriptionOptions options = _optionsStore.GetSubscription(registration.LogicalEntityName);
+            if (!topicOptions.Enabled || !options.Enabled)
+            {
+                continue;
+            }
+
+            string topicName = _entityNameResolver.ResolveTopicName(topicOptions);
+            string subscriptionName = _entityNameResolver.ResolveSubscriptionName(options);
+            subscriptions.Add(
+                new ResolvedEntity(
+                    EntityKind.Subscription,
+                    registration.LogicalEntityName,
+                    $"{topicName}/{subscriptionName}",
+                    registration.GetNamespaceName()
+                )
+            );
+        }
+
+        return subscriptions;
     }
 
-    private static InvalidOperationException CreateCollisionException(ResolvedEntity queue, ResolvedEntity topic)
+    private static void EnsureQueuesAndTopicsHaveDifferentNames(
+        IReadOnlyList<ResolvedEntity> queues,
+        IReadOnlyList<ResolvedEntity> topics
+    )
     {
-        string namespaceDescription = queue.NamespaceName.EqualsOrdinal(NamespaceNames.Default)
-            ? "the default namespace"
-            : $"namespace '{queue.NamespaceName}'";
+        foreach (ResolvedEntity queue in queues)
+        {
+            ResolvedEntity? topic = topics.FirstOrDefault(topic => HaveSameName(queue, topic));
+            if (topic is not null)
+            {
+                throw CreateCollisionException(
+                    queue,
+                    topic,
+                    "A queue and a topic in one namespace can't have the same entity name, so set a different QueueName "
+                    + "or TopicName."
+                );
+            }
+        }
+    }
 
-        return new InvalidOperationException(
-            $"Queue '{queue.LogicalEntityName}' and topic '{topic.LogicalEntityName}' both use entity name "
-            + $"'{queue.EntityName}' in {namespaceDescription}. A queue and a topic in one namespace can't have the "
-            + "same entity name, so set a different QueueName or TopicName."
+    private static void EnsureQueuesHaveDifferentNames(IReadOnlyList<ResolvedEntity> queues)
+    {
+        EnsureNamesAreDifferent(
+            queues,
+            "Two queues in one namespace can't have the same entity name, so set a different QueueName."
         );
     }
 
-    private sealed record ResolvedEntity(string LogicalEntityName, string EntityName, string NamespaceName);
+    private static void EnsureTopicsHaveDifferentNames(IReadOnlyList<ResolvedEntity> topics)
+    {
+        EnsureNamesAreDifferent(
+            topics,
+            "Two topics in one namespace can't have the same entity name, so set a different TopicName."
+        );
+    }
+
+    private static void EnsureSubscriptionsHaveDifferentNames(IReadOnlyList<ResolvedEntity> subscriptions)
+    {
+        EnsureNamesAreDifferent(
+            subscriptions,
+            "Two subscriptions of one topic can't have the same entity name, so set a different SubscriptionName."
+        );
+    }
+
+    private static void EnsureNamesAreDifferent(IReadOnlyList<ResolvedEntity> entities, string resolution)
+    {
+        for (int index = 1; index < entities.Count; index++)
+        {
+            ResolvedEntity entity = entities[index];
+            ResolvedEntity? earlierEntity = entities.Take(index).FirstOrDefault(other => HaveSameName(other, entity));
+            if (earlierEntity is not null)
+            {
+                throw CreateCollisionException(earlierEntity, entity, resolution);
+            }
+        }
+    }
+
+    private static bool HaveSameName(ResolvedEntity first, ResolvedEntity second)
+    {
+        return first.NamespaceName.EqualsOrdinal(second.NamespaceName)
+            && first.EntityName.EqualsOrdinalIgnoreCase(second.EntityName);
+    }
+
+    private static InvalidOperationException CreateCollisionException(
+        ResolvedEntity first,
+        ResolvedEntity second,
+        string resolution
+    )
+    {
+        string namespaceDescription = first.NamespaceName.EqualsOrdinal(NamespaceNames.Default)
+            ? "the default namespace"
+            : $"namespace '{first.NamespaceName}'";
+
+        return new InvalidOperationException(
+            $"{first.Kind} '{first.LogicalEntityName}' and {second.Kind.ToLogName()} '{second.LogicalEntityName}' both "
+            + $"use entity name '{first.EntityName}' in {namespaceDescription}. {resolution}"
+        );
+    }
+
+    private sealed record ResolvedEntity(
+        EntityKind Kind,
+        string LogicalEntityName,
+        string EntityName,
+        string NamespaceName
+    );
 }
