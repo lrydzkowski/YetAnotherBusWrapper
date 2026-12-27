@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 39,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Queue 'invoices' uses namespace 'billing', which isn't registered. Call AddNamespace("billing") to register it.,
+    TypeName: InvalidOperationException
+  }
+}

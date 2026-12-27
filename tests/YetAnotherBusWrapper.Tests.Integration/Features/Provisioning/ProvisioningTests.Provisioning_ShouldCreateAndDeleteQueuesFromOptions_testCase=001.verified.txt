@@ -5,6 +5,12 @@
   CreateOptions: null,
   QueueAfterStart: null,
   QueueAfterStop: null,
-  Logs: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'provisioning-t001-orders') uses the default namespace
+    }
+  ],
   ThrownException: null
 }

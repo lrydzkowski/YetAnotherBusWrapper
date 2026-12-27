@@ -5,18 +5,25 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.HealthChecks.Data;
 public interface IHealthChecksTestCase
 {
     int TestCaseId { get; }
-    bool EntitiesExist => true;
-    bool EntitiesRequireSession => false;
+    string QueueLogicalName { get; }
+    string TopicLogicalName { get; }
+    string TopicNamespaceName { get; }
+    string BillingSubscriptionName { get; }
+    string ShippingSubscriptionName { get; }
+    IReadOnlyList<ExistingQueue> ExistingQueues { get; }
+    IReadOnlyList<string> ExistingTopics { get; }
+    IReadOnlyList<ExistingSubscription> ExistingSubscriptions { get; }
+    bool RegistersBus { get; }
 
-    void ConfigureQueue(QueueOptions options)
-    {
-    }
+    void ConfigureBus(YetAnotherBusWrapperBuilder builder);
 
-    void ConfigureTopic(TopicOptions options)
-    {
-    }
+    void ConfigureQueueNamespace(NamespaceOptions options);
 
-    void ConfigureSubscription(string subscriptionLogicalName, SubscriptionOptions options)
-    {
-    }
+    void ConfigureTopicNamespace(NamespaceOptions options);
+
+    void ConfigureQueue(QueueOptions options);
+
+    void ConfigureTopic(TopicOptions options);
+
+    void ConfigureSubscription(string subscriptionName, SubscriptionOptions options);
 }

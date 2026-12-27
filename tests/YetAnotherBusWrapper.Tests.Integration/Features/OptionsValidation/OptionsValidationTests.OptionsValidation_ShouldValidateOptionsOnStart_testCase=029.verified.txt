@@ -1,0 +1,27 @@
+﻿{
+  TestCaseId: 29,
+  Started: true,
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'options-validation-t029-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'options-validation-t029-orders/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'orders' (entity name 'options-validation-t029-orders')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/billing' (entity name 'options-validation-t029-orders/billing')
+    }
+  ],
+  ThrownException: null
+}

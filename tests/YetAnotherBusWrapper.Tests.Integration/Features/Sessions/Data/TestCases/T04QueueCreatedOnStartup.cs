@@ -1,16 +1,35 @@
+using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Sessions.Data.TestCases;
 
+// Lets the wrapper create the session queue on startup, then sends two orders each for sessions customer-a and
+// customer-b, interleaved.
+// Expect: queue creation is logged, each session receives its orders in send order, and two deliveries run
+// concurrently.
 internal class T04QueueCreatedOnStartup : ISessionsTestCase
 {
     public int TestCaseId => 4;
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
 
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
+
+    public IReadOnlyList<ExistingQueue> ExistingQueues => [];
+
+    public bool TopicExistsBeforeStart => false;
+
+    public IReadOnlyList<ExistingSubscription> ExistingSubscriptions => [];
+
     public bool CreateOnStartup => true;
+
+    public bool FailStartupOnProvisioningError => true;
+
+    public bool SessionsEnabled => true;
 
     public int MaxConcurrentSessions => 2;
 
@@ -25,4 +44,9 @@ internal class T04QueueCreatedOnStartup : ISessionsTestCase
         new("customer-a-002", 2, OrderStatus.Paid),
         new("customer-b-002", 2, OrderStatus.Paid)
     ];
+
+    public void ConfigureMessage(ServiceBusMessage serviceBusMessage, OrderPlaced message)
+    {
+        serviceBusMessage.SessionId = message.OrderId[..message.OrderId.LastIndexOf('-')];
+    }
 }

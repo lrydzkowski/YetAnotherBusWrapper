@@ -4,5 +4,6 @@ public enum SendStatus
 {
     Sent,
     Skipped,
-    Failed
+    Failed,
+    PartiallySent
 }

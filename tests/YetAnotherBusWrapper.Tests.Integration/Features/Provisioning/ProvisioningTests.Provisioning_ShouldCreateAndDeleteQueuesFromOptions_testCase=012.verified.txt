@@ -1,0 +1,26 @@
+﻿{
+  TestCaseId: 12,
+  Started: false,
+  Stopped: false,
+  CreateOptions: {
+    Name: provisioning-t012-orders,
+    MaxDeliveryCount: 10,
+    RequiresDuplicateDetection: false,
+    DuplicateDetectionHistoryTimeWindow: 00:01:00,
+    LockDuration: 00:01:00,
+    AutoDeleteOnIdle: 10675199.02:48:05.4775807
+  },
+  QueueAfterStart: null,
+  QueueAfterStop: null,
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'provisioning-t012-orders') uses the default namespace
+    }
+  ],
+  ThrownException: {
+    Message: The operation was canceled.,
+    TypeName: TaskCanceledException
+  }
+}

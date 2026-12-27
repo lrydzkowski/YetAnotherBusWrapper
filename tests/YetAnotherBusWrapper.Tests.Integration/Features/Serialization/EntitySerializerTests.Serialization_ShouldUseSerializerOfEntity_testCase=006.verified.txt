@@ -1,0 +1,104 @@
+﻿{
+  TestCaseId: 6,
+  SentMessages: [
+    {
+      LogicalEntityName: orders,
+      Message: {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: Paid
+      }
+    },
+    {
+      LogicalEntityName: orders-copy,
+      Message: {
+        OrderId: order-002,
+        Quantity: 2,
+        Status: Paid
+      }
+    }
+  ],
+  PeekedMessages: [
+    {
+      EntityName: serialization-t006-orders,
+      Messages: [
+        {
+          MessageId: Guid_1,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/json,
+          Body: {"orderId":"order-001","quantity":1,"status":"Paid"},
+          ApplicationProperties: {}
+        }
+      ]
+    },
+    {
+      EntityName: serialization-t006-orders-copy,
+      Messages: [
+        {
+          MessageId: Guid_2,
+          CorrelationId: null,
+          SessionId: null,
+          ContentType: application/vnd.envelope+json,
+          Body: {"payload":{"orderId":"order-002","quantity":2,"status":1}},
+          ApplicationProperties: {}
+        }
+      ]
+    }
+  ],
+  DeliveredMessages: [
+    {
+      OrderId: order-001,
+      Quantity: 1,
+      Status: Paid
+    },
+    {
+      OrderId: order-002,
+      Quantity: 2,
+      Status: Paid
+    }
+  ],
+  RemainingMessages: [
+    {
+      EntityName: serialization-t006-orders,
+      Messages: []
+    },
+    {
+      EntityName: serialization-t006-orders-copy,
+      Messages: []
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'serialization-t006-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders-copy' (entity name 'serialization-t006-orders-copy') uses the default namespace
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders-copy'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'serialization-t006-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders-copy' (entity name 'serialization-t006-orders-copy') uses the default namespace
+    }
+  ],
+  ThrownException: null
+}

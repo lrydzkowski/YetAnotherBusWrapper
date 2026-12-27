@@ -1,0 +1,94 @@
+﻿{
+  TestCaseId: 3,
+  EntitiesAfterStart: [
+    default-names-t003-ordersv1new,
+    default-names-t003-orderevents,
+    default-names-t003-orderevents/auditallorders
+  ],
+  DeliveredMessages: [
+    {
+      OrderId: order-001,
+      Quantity: 1,
+      Status: New
+    },
+    {
+      OrderId: order-002,
+      Quantity: 2,
+      Status: New
+    }
+  ],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Warning,
+      Logger: EntityNameResolver,
+      Message: Queue name 'default-names-t003-Orders_v1.new' has unsupported characters and was changed to 'default-names-t003-ordersv1new'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'default-names-t003-Orders_v1.new' (entity name 'default-names-t003-ordersv1new') uses the default namespace
+    },
+    {
+      Level: Warning,
+      Logger: EntityNameResolver,
+      Message: Topic name 'default-names-t003-Order_Events' has unsupported characters and was changed to 'default-names-t003-orderevents'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'default-names-t003-Order_Events' (entity name 'default-names-t003-orderevents') uses the default namespace
+    },
+    {
+      Level: Warning,
+      Logger: EntityNameResolver,
+      Message: Subscription name 'Audit/All_Orders' has unsupported characters and was changed to 'auditallorders'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'default-names-t003-Order_Events/Audit/All_Orders' (entity name 'default-names-t003-orderevents/auditallorders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'default-names-t003-Orders_v1.new' (entity name 'default-names-t003-ordersv1new')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'default-names-t003-Order_Events' (entity name 'default-names-t003-orderevents')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'default-names-t003-Order_Events/Audit/All_Orders' (entity name 'default-names-t003-orderevents/auditallorders')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'default-names-t003-Orders_v1.new'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'default-names-t003-Order_Events'
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Deleted subscription 'default-names-t003-Order_Events/Audit/All_Orders' (entity name 'default-names-t003-orderevents/auditallorders')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Deleted topic 'default-names-t003-Order_Events' (entity name 'default-names-t003-orderevents')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'default-names-t003-Orders_v1.new' (entity name 'default-names-t003-ordersv1new')
+    }
+  ],
+  ThrownException: null
+}

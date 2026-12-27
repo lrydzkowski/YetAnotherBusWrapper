@@ -8,7 +8,7 @@ namespace YetAnotherBusWrapper.Provisioning;
 
 internal sealed class TopicProvisioner
 {
-    private readonly ServiceBusClientProvider _clientProvider;
+    private readonly EntityClientProvider _clientProvider;
     private readonly EntityNameResolver _entityNameResolver;
     private readonly EntityOptionsStore _optionsStore;
     private readonly YetAnotherBusWrapperRegistry _registry;
@@ -17,7 +17,7 @@ internal sealed class TopicProvisioner
     public TopicProvisioner(
         YetAnotherBusWrapperRegistry registry,
         EntityOptionsStore optionsStore,
-        ServiceBusClientProvider clientProvider,
+        EntityClientProvider clientProvider,
         EntityNameResolver entityNameResolver,
         ILogger<TopicProvisioner> logger
     )
@@ -26,34 +26,36 @@ internal sealed class TopicProvisioner
         _optionsStore = optionsStore;
         _clientProvider = clientProvider;
         _entityNameResolver = entityNameResolver;
-        _runner = new ProvisioningRunner(logger);
+        _runner = new ProvisioningRunner(optionsStore, logger);
     }
 
-    public async Task CreateTopicsAsync(CancellationToken cancellationToken)
+    public Task CreateTopicsAsync(CancellationToken cancellationToken)
+    {
+        return _runner.CreateAsync(GetCandidates(), cancellationToken);
+    }
+
+    public Task DeleteTopicsAsync(CancellationToken cancellationToken)
+    {
+        return _runner.DeleteAsync(GetCandidates(), cancellationToken);
+    }
+
+    private IEnumerable<ProvisioningCandidate> GetCandidates()
     {
         foreach (TopicRegistration registration in _registry.Topics)
         {
             TopicOptions options = _optionsStore.GetTopic(registration.LogicalEntityName);
-            if (!options.Enabled || !options.CreateOnStartup)
+            if (!options.Enabled)
             {
                 continue;
             }
 
-            await _runner.CreateAsync(CreateEntity(registration, options), cancellationToken);
-        }
-    }
-
-    public async Task DeleteTopicsAsync(CancellationToken cancellationToken)
-    {
-        foreach (TopicRegistration registration in _registry.Topics)
-        {
-            TopicOptions options = _optionsStore.GetTopic(registration.LogicalEntityName);
-            if (!options.Enabled || !options.DeleteOnShutdown)
-            {
-                continue;
-            }
-
-            await _runner.DeleteAsync(CreateEntity(registration, options), cancellationToken);
+            yield return new ProvisioningCandidate(
+                options.CreateOnStartup,
+                options.FailStartupOnProvisioningError,
+                options.DeleteOnShutdown,
+                registration.GetNamespaceName(),
+                () => CreateEntity(registration, options)
+            );
         }
     }
 
@@ -62,12 +64,8 @@ internal sealed class TopicProvisioner
         return new ProvisionedTopic(
             registration,
             options,
-            _clientProvider.GetAdministrationClient(
-                options.ConnectionString!,
-                options.AdministrationConnectionString,
-                options.ClientRetry
-            ),
-            _entityNameResolver
+            _clientProvider.GetTopicAdministrationClient(registration.LogicalEntityName),
+            _entityNameResolver.ResolveTopicName(options)
         );
     }
 }

@@ -21,12 +21,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.HealthChecks;
 [Collection(EmulatorTestCollection1.CollectionName)]
 public partial class HealthChecksTests
 {
-    public const string BillingSubscriptionLogicalName = "billing";
-    public const string ShippingSubscriptionLogicalName = "shipping";
-
     private const string Feature = "health-checks";
-    private const string QueueLogicalEntityName = "reports";
-    private const string TopicLogicalEntityName = "orders";
     private const string HealthCheckServiceLogger = "DefaultHealthCheckService";
 
     private readonly ServiceBusEmulatorFixture _emulator;
@@ -105,25 +100,28 @@ public partial class HealthChecksTests
         CancellationToken cancellationToken
     )
     {
-        if (!testCase.EntitiesExist)
+        foreach (ExistingQueue queue in testCase.ExistingQueues)
         {
-            return;
+            await scope.Inspector.CreateQueueAsync(
+                new CreateQueueOptions(scope.GetQueueName(queue.LogicalName))
+                {
+                    RequiresSession = queue.RequiresSession
+                },
+                cancellationToken
+            );
         }
 
-        await scope.Inspector.CreateQueueAsync(
-            new CreateQueueOptions(scope.GetQueueName(QueueLogicalEntityName))
-            {
-                RequiresSession = testCase.EntitiesRequireSession
-            },
-            cancellationToken
-        );
-        string topicName = await scope.CreateTopicAsync(TopicLogicalEntityName, cancellationToken);
-        foreach (string subscriptionName in (string[])[BillingSubscriptionLogicalName, ShippingSubscriptionLogicalName])
+        foreach (string topicLogicalName in testCase.ExistingTopics)
+        {
+            await scope.CreateTopicAsync(topicLogicalName, cancellationToken);
+        }
+
+        foreach (ExistingSubscription subscription in testCase.ExistingSubscriptions)
         {
             await scope.Inspector.CreateSubscriptionAsync(
-                new CreateSubscriptionOptions(topicName, subscriptionName)
+                new CreateSubscriptionOptions(scope.GetTopicName(subscription.TopicLogicalName), subscription.Name)
                 {
-                    RequiresSession = testCase.EntitiesRequireSession
+                    RequiresSession = subscription.RequiresSession
                 },
                 cancellationToken
             );
@@ -140,39 +138,76 @@ public partial class HealthChecksTests
                 services.AddKeyedSingleton(BillingConsumer.RecorderKey, new DeliveryRecorder<OrderPlaced>());
                 services.AddKeyedSingleton(ShippingConsumer.RecorderKey, new DeliveryRecorder<OrderPlaced>());
                 services.AddHealthChecks().AddYetAnotherBusWrapper();
-                services.AddYetAnotherBusWrapper(
-                    builder =>
+                if (!testCase.RegistersBus)
+                {
+                    return;
+                }
+
+                services.AddYetAnotherBusWrapper(builder => RegisterEntities(builder, testCase, scope));
+            }
+        );
+    }
+
+    private static void RegisterEntities(
+        YetAnotherBusWrapperBuilder builder,
+        IHealthChecksTestCase testCase,
+        TestCaseScope scope
+    )
+    {
+        testCase.ConfigureBus(builder);
+        builder.AddNamespace()
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    testCase.ConfigureQueueNamespace(options);
+                }
+            );
+        builder.AddNamespace(testCase.TopicNamespaceName)
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    testCase.ConfigureTopicNamespace(options);
+                }
+            );
+        builder.AddQueue<ReportGenerated>(
+            testCase.QueueLogicalName,
+            queue =>
+            {
+                queue.Options.Configure(
+                    options =>
                     {
-                        builder.AddQueue<ReportGenerated>(QueueLogicalEntityName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.QueueName = scope.GetQueueName(QueueLogicalEntityName);
-                                    testCase.ConfigureQueue(options);
-                                }
-                            );
-                        builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
-                        builder.AddTopic<OrderPlaced>(TopicLogicalEntityName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.TopicName = scope.GetTopicName(TopicLogicalEntityName);
-                                    testCase.ConfigureTopic(options);
-                                }
-                            );
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(BillingSubscriptionLogicalName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, BillingSubscriptionLogicalName, options)
-                            );
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(ShippingSubscriptionLogicalName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, ShippingSubscriptionLogicalName, options)
-                            );
+                        options.QueueName = scope.GetQueueName(testCase.QueueLogicalName);
+                        testCase.ConfigureQueue(options);
                     }
+                );
+                queue.AddConsumer<RecordingConsumer<ReportGenerated>>();
+            }
+        );
+        builder.AddTopic<OrderPlaced>(
+            testCase.TopicLogicalName,
+            topic =>
+            {
+                topic.UseNamespace(testCase.TopicNamespaceName);
+                topic.Options.Configure(
+                    options =>
+                    {
+                        options.TopicName = scope.GetTopicName(testCase.TopicLogicalName);
+                        testCase.ConfigureTopic(options);
+                    }
+                );
+                topic.AddSubscription<BillingConsumer>(
+                    testCase.BillingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
+                    )
+                );
+                topic.AddSubscription<ShippingConsumer>(
+                    testCase.ShippingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
+                    )
                 );
             }
         );
@@ -180,12 +215,12 @@ public partial class HealthChecksTests
 
     private static void ConfigureSubscription(
         IHealthChecksTestCase testCase,
-        string subscriptionLogicalName,
+        string subscriptionName,
         SubscriptionOptions options
     )
     {
-        options.SubscriptionName = subscriptionLogicalName;
-        testCase.ConfigureSubscription(subscriptionLogicalName, options);
+        options.SubscriptionName = subscriptionName;
+        testCase.ConfigureSubscription(subscriptionName, options);
     }
 }
 

@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 21,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Default namespace requires FullyQualifiedNamespace when AdministrationCredential is set.,
+    TypeName: OptionsValidationException
+  }
+}

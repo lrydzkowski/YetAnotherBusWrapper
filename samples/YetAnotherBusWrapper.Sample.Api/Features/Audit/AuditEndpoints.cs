@@ -20,7 +20,7 @@ internal static class AuditEndpoints
         {
             SendResult result = await sender.SendAsync(
                 new AuditEntryRecorded(request.Action, request.UserName),
-                cancellationToken: cancellationToken
+                cancellationToken
             );
 
             return TypedResults.Ok(result);

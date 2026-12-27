@@ -1,0 +1,57 @@
+﻿{
+  TestCaseId: 6,
+  SentMessages: [
+    {
+      Number: 1,
+      ContentLength: 307200
+    },
+    {
+      Number: 2,
+      ContentLength: 8
+    },
+    {
+      Number: 3,
+      ContentLength: 8
+    }
+  ],
+  SendResult: {
+    Status: PartiallySent,
+    MessageIds: [
+      Guid_1,
+      Guid_2
+    ],
+    OversizedMessageIndexes: [
+      0
+    ]
+  },
+  QueuedMessages: [
+    {
+      MessageId: Guid_1,
+      Number: 2,
+      BodyLength: 33
+    },
+    {
+      MessageId: Guid_2,
+      Number: 3,
+      BodyLength: 33
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'batching-t006-reports') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: MessageSender,
+      Message: Skipped message 'Guid_3' at index 0 sent to 'reports' because it doesn't fit into an empty batch of 262144 bytes
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 2 messages to 'reports'
+    }
+  ],
+  ThrownException: null
+}

@@ -13,6 +13,12 @@ internal static class LogicalEntityNames
         public const string Reports = "reports";
 
         public const string Audit = "audit";
+
+        public const string StockEu = "stock-eu";
+
+        public const string StockUs = "stock-us";
+
+        public const string Invoices = "invoices";
     }
 
     public static class Topics

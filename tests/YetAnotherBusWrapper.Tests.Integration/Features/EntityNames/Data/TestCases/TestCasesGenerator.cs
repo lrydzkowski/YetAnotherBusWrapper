@@ -12,5 +12,9 @@ internal static class TestCasesGenerator
         yield return new T06LongInstanceName();
         yield return new T07LeadingAndTrailingHyphens();
         yield return new T08CutEndingOnHyphen();
+        yield return new T09GenericProviderRegistration();
+        yield return new T10DefaultProviderWithWebsiteInstanceId();
+        yield return new T11DefaultProviderMachineName();
+        yield return new T12InstanceNameWithoutLettersOrDigits();
     }
 }

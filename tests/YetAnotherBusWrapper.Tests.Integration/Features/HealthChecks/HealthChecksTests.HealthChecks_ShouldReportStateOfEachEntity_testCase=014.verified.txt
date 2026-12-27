@@ -1,0 +1,32 @@
+﻿{
+  TestCaseId: 14,
+  OverallStatus: Unhealthy,
+  Entries: [
+    {
+      Name: yetanotherbuswrapper-queue-reports,
+      Status: Unhealthy,
+      Description: The credential can't get a token.,
+      ExceptionType: InvalidOperationException
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-orders/billing,
+      Status: Unhealthy,
+      Description: The subscription 'orders/billing' (entity name 'health-checks-t014-orders/billing') doesn't exist.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-orders/shipping,
+      Status: Unhealthy,
+      Description: The subscription 'orders/shipping' (entity name 'health-checks-t014-orders/shipping') doesn't exist.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-topic-orders,
+      Status: Unhealthy,
+      Description: The topic 'orders' (entity name 'health-checks-t014-orders') doesn't exist.,
+      ExceptionType: null
+    }
+  ],
+  Logs: [],
+  ThrownException: null
+}

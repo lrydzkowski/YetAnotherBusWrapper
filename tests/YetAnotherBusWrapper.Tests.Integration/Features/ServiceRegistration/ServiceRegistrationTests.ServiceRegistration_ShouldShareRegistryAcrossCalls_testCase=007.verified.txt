@@ -1,0 +1,14 @@
+﻿{
+  TestCaseId: 7,
+  HostedServiceRegistrations: 0,
+  EntitiesAfterRun: [],
+  SendOutcomes: [],
+  OrderDeliveries: [],
+  ReportDeliveries: [],
+  RemainingMessages: [],
+  Logs: [],
+  ThrownException: {
+    Message: The default namespace is already registered.,
+    TypeName: InvalidOperationException
+  }
+}

@@ -1,0 +1,30 @@
+﻿{
+  TestCaseId: 3,
+  Started: true,
+  EntitiesAfterStart: [
+    ns-topic-defaults-t003-orders,
+    ns-topic-defaults-t003-orders/billing
+  ],
+  EntitiesAfterStop: [
+    ns-topic-defaults-t003-orders,
+    ns-topic-defaults-t003-orders/billing
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'ns-topic-defaults-t003-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'ns-topic-defaults-t003-orders/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/billing' (entity name 'ns-topic-defaults-t003-orders/billing')
+    }
+  ],
+  ThrownException: null
+}

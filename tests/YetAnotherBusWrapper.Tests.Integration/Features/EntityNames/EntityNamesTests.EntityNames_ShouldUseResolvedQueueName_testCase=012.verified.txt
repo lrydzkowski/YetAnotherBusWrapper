@@ -1,0 +1,14 @@
+﻿{
+  TestCaseId: 12,
+  ConfiguredQueueName: entity-names-t012-orders,
+  InstanceName: -_-,
+  UseInstanceSuffix: true,
+  QueueNamesAfterStart: [],
+  DeliveredMessages: [],
+  QueueNamesAfterStop: [],
+  Logs: [],
+  ThrownException: {
+    Message: Instance name '-_-' used as the Queue name suffix contains no letters or digits.,
+    TypeName: InvalidOperationException
+  }
+}

@@ -1,0 +1,8 @@
+﻿{
+  TestCaseId: 34,
+  Registered: false,
+  ThrownException: {
+    Message: Namespace 'billing' is already registered.,
+    TypeName: InvalidOperationException
+  }
+}

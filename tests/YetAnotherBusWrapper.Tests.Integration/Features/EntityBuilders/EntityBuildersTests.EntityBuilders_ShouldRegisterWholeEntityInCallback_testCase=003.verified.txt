@@ -1,0 +1,205 @@
+﻿{
+  TestCaseId: 3,
+  Queues: [
+    {
+      Name: entity-builders-t003-orders,
+      MaxDeliveryCount: 10,
+      RequiresDuplicateDetection: false,
+      DuplicateDetectionHistoryTimeWindow: 00:10:00,
+      LockDuration: 00:01:00
+    },
+    {
+      Name: entity-builders-t003-orders-copy,
+      MaxDeliveryCount: 10,
+      RequiresDuplicateDetection: false,
+      DuplicateDetectionHistoryTimeWindow: 00:10:00,
+      LockDuration: 00:01:00
+    }
+  ],
+  Topics: [
+    {
+      Topic: {
+        Name: entity-builders-t003-order-events,
+        RequiresDuplicateDetection: false,
+        DuplicateDetectionHistoryTimeWindow: 00:10:00
+      },
+      Subscriptions: [
+        {
+          TopicName: entity-builders-t003-order-events,
+          SubscriptionName: billing,
+          MaxDeliveryCount: 10,
+          LockDuration: 00:01:00
+        }
+      ]
+    }
+  ],
+  SendOutcomes: [
+    {
+      SenderKey: null,
+      Outcome: {
+        Result: null,
+        ThrownException: {
+          Message: Message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' has several queues or topics, so its sender can't be resolved without a key. Resolve it as a keyed service with one of these keys: 'orders', 'orders-copy', 'order-events'.,
+          TypeName: InvalidOperationException
+        }
+      }
+    },
+    {
+      SenderKey: orders,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    },
+    {
+      SenderKey: orders-copy,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_2
+          ]
+        },
+        ThrownException: null
+      }
+    },
+    {
+      SenderKey: order-events,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_3
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [
+    {
+      Consumer: RecordingConsumer,
+      Deliveries: [
+        {
+          ConsumerInstance: 1,
+          Message: {
+            OrderId: order-002,
+            Quantity: 2,
+            Status: New
+          },
+          Context: {
+            MessageId: Guid_1,
+            CorrelationId: Guid_4,
+            DeliveryCount: 1,
+            SessionId: null,
+            EnqueuedTime: {Scrubbed},
+            ApplicationProperties: {}
+          }
+        },
+        {
+          ConsumerInstance: 2,
+          Message: {
+            OrderId: order-003,
+            Quantity: 3,
+            Status: Paid
+          },
+          Context: {
+            MessageId: Guid_2,
+            CorrelationId: Guid_5,
+            DeliveryCount: 1,
+            SessionId: null,
+            EnqueuedTime: {Scrubbed},
+            ApplicationProperties: {}
+          }
+        },
+        {
+          ConsumerInstance: 3,
+          Message: {
+            OrderId: order-004,
+            Quantity: 4,
+            Status: Paid
+          },
+          Context: {
+            MessageId: Guid_3,
+            CorrelationId: Guid_6,
+            DeliveryCount: 1,
+            SessionId: null,
+            EnqueuedTime: {Scrubbed},
+            ApplicationProperties: {}
+          }
+        }
+      ]
+    },
+    {
+      Consumer: BillingConsumer,
+      Deliveries: []
+    },
+    {
+      Consumer: ShippingConsumer,
+      Deliveries: []
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'entity-builders-t003-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders-copy' (entity name 'entity-builders-t003-orders-copy') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'order-events' (entity name 'entity-builders-t003-order-events') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'order-events/billing' (entity name 'entity-builders-t003-order-events/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'entity-builders-t003-orders')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders-copy' (entity name 'entity-builders-t003-orders-copy')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'order-events' (entity name 'entity-builders-t003-order-events')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'order-events/billing' (entity name 'entity-builders-t003-order-events/billing')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders-copy'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'order-events'
+    }
+  ],
+  ThrownException: null
+}

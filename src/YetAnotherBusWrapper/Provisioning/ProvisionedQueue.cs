@@ -9,7 +9,6 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
 {
     private readonly ServiceBusAdministrationClient _client;
     private readonly QueueConsumerOptions _consumerOptions;
-    private readonly EntityNameResolver _entityNameResolver;
     private readonly QueueOptions _options;
     private readonly QueueRegistration _registration;
 
@@ -18,32 +17,25 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
         QueueOptions options,
         QueueConsumerOptions consumerOptions,
         ServiceBusAdministrationClient client,
-        EntityNameResolver entityNameResolver
+        string entityName
     )
     {
         _registration = registration;
         _options = options;
         _consumerOptions = consumerOptions;
         _client = client;
-        _entityNameResolver = entityNameResolver;
+        EntityName = entityName;
     }
 
     public EntityKind Kind => EntityKind.Queue;
 
     public string LogicalEntityName => _registration.LogicalEntityName;
 
-    public string ConfiguredName => _options.QueueName!;
-
-    public bool FailStartupOnProvisioningError => _options.FailStartupOnProvisioningError;
-
-    public string ResolveEntityName()
-    {
-        return _entityNameResolver.ResolveQueueName(_options);
-    }
+    public string EntityName { get; }
 
     public async Task<bool> ExistsAsync(CancellationToken cancellationToken)
     {
-        return await _client.QueueExistsAsync(ResolveEntityName(), cancellationToken);
+        return await _client.QueueExistsAsync(EntityName, cancellationToken);
     }
 
     public async Task CreateAsync(CancellationToken cancellationToken)
@@ -53,12 +45,12 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
 
     public async Task DeleteAsync(CancellationToken cancellationToken)
     {
-        await _client.DeleteQueueAsync(ResolveEntityName(), cancellationToken);
+        await _client.DeleteQueueAsync(EntityName, cancellationToken);
     }
 
     private CreateQueueOptions BuildCreateOptions()
     {
-        CreateQueueOptions createOptions = new(ResolveEntityName())
+        CreateQueueOptions createOptions = new(EntityName)
         {
             MaxDeliveryCount = _options.MaxDeliveryCount,
             RequiresSession = _consumerOptions.SessionsEnabled
@@ -69,7 +61,7 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
             createOptions.DuplicateDetectionHistoryTimeWindow = _options.DuplicateDetectionWindow;
         }
 
-        _registration.ConfigureCreateOptions?.Invoke(createOptions);
+        _registration.ConfigureCreateOptions(createOptions);
 
         return createOptions;
     }

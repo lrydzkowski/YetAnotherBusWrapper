@@ -69,6 +69,21 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'disabled-entities-t003-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'disabled-entities-t003-orders') uses namespace 'events'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'disabled-entities-t003-orders/shipping') uses namespace 'events'
+    },
+    {
+      Level: Information,
       Logger: QueueProvisioner,
       Message: Created queue 'reports' (entity name 'disabled-entities-t003-reports')
     },

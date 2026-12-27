@@ -1,0 +1,17 @@
+﻿{
+  TestCaseId: 18,
+  Started: true,
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'options-validation-t018-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'reports' (entity name 'options-validation-t018-reports') uses the default namespace
+    }
+  ],
+  ThrownException: null
+}

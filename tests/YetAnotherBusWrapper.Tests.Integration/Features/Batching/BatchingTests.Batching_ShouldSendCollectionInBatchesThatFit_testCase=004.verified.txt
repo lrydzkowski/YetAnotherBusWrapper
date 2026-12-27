@@ -8,7 +8,13 @@
   ],
   SendResult: null,
   QueuedMessages: [],
-  Logs: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'batching-t004-reports') uses the default namespace
+    }
+  ],
   ThrownException: {
     Message: Message 'Guid_1' at index 0 sent to 'reports' doesn't fit into an empty batch of 262144 bytes. Messages before it may already be sent.,
     TypeName: InvalidOperationException

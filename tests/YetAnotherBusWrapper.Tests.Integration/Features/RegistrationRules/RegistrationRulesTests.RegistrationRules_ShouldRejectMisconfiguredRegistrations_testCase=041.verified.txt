@@ -1,0 +1,8 @@
+﻿{
+  TestCaseId: 41,
+  Registered: false,
+  ThrownException: {
+    Message: The value cannot be an empty string or composed entirely of whitespace. (Parameter 'subscriptionLogicalName'),
+    TypeName: ArgumentException
+  }
+}

@@ -1,17 +1,19 @@
 using YetAnotherBusWrapper.Extensions;
+using YetAnotherBusWrapper.Naming;
 
 namespace YetAnotherBusWrapper.Registration;
 
 internal sealed class YetAnotherBusWrapperRegistry
 {
+    private readonly HashSet<string> _namespaces = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Type> _queueConsumers = new(StringComparer.Ordinal);
-    private readonly Dictionary<Type, QueueRegistration> _queues = [];
+    private readonly List<QueueRegistration> _queues = [];
     private readonly Dictionary<string, SubscriptionRegistration> _subscriptions = new(StringComparer.Ordinal);
-    private readonly Dictionary<Type, TopicRegistration> _topics = [];
+    private readonly List<TopicRegistration> _topics = [];
 
-    public IReadOnlyCollection<QueueRegistration> Queues => _queues.Values;
+    public IReadOnlyCollection<QueueRegistration> Queues => _queues;
 
-    public IReadOnlyCollection<TopicRegistration> Topics => _topics.Values;
+    public IReadOnlyCollection<TopicRegistration> Topics => _topics;
 
     public IReadOnlyCollection<SubscriptionRegistration> Subscriptions => _subscriptions.Values;
 
@@ -22,18 +24,35 @@ internal sealed class YetAnotherBusWrapperRegistry
         HostedServicesDisabled = true;
     }
 
+    public void AddNamespace(string name)
+    {
+        if (!_namespaces.Add(name))
+        {
+            throw new InvalidOperationException(
+                name.EqualsOrdinal(NamespaceNames.Default)
+                    ? "The default namespace is already registered."
+                    : $"Namespace '{name}' is already registered."
+            );
+        }
+    }
+
+    public bool IsNamespaceRegistered(string name)
+    {
+        return _namespaces.Contains(name);
+    }
+
     public void AddQueue(QueueRegistration registration)
     {
-        EnsureMessageTypeIsNotRegistered(registration.MessageType, $"queue '{registration.LogicalEntityName}'");
-        EnsureQueueNameIsNotRegistered(registration);
-        _queues.Add(registration.MessageType, registration);
+        EnsureNameIsNotRegistered(EntityKind.Queue, _queues, registration);
+        EnsureSenderKeyIsNotUsed(EntityKind.Queue, registration, EntityKind.Topic, _topics);
+        _queues.Add(registration);
     }
 
     public void AddTopic(TopicRegistration registration)
     {
-        EnsureMessageTypeIsNotRegistered(registration.MessageType, $"topic '{registration.LogicalEntityName}'");
-        EnsureTopicNameIsNotRegistered(registration);
-        _topics.Add(registration.MessageType, registration);
+        EnsureNameIsNotRegistered(EntityKind.Topic, _topics, registration);
+        EnsureSenderKeyIsNotUsed(EntityKind.Topic, registration, EntityKind.Queue, _queues);
+        _topics.Add(registration);
     }
 
     public void AddQueueConsumer(string queueLogicalEntityName, Type consumerType)
@@ -58,101 +77,110 @@ internal sealed class YetAnotherBusWrapperRegistry
         }
     }
 
+    public QueueRegistration GetQueue(string logicalEntityName)
+    {
+        return FindByName(_queues, logicalEntityName)
+            ?? throw new InvalidOperationException($"Queue '{logicalEntityName}' isn't registered.");
+    }
+
+    public TopicRegistration GetTopic(string logicalEntityName)
+    {
+        return FindByName(_topics, logicalEntityName)
+            ?? throw new InvalidOperationException($"Topic '{logicalEntityName}' isn't registered.");
+    }
+
+    public SubscriptionRegistration GetSubscription(string logicalEntityName)
+    {
+        return FindSubscription(logicalEntityName)
+            ?? throw new InvalidOperationException($"Subscription '{logicalEntityName}' isn't registered.");
+    }
+
     public SubscriptionRegistration? FindSubscription(string logicalEntityName)
     {
         return _subscriptions.GetValueOrDefault(logicalEntityName);
     }
 
-    public string GetQueueLogicalEntityName(Type messageType)
+    public IReadOnlyList<string> GetSenderKeys(Type messageType)
     {
-        if (_queues.TryGetValue(messageType, out QueueRegistration? registration))
-        {
-            return registration.LogicalEntityName;
-        }
+        return [.. GetLogicalEntityNames(_queues, messageType), .. GetLogicalEntityNames(_topics, messageType)];
+    }
 
-        if (_topics.TryGetValue(messageType, out TopicRegistration? topicRegistration))
+    public string GetSingleSenderKey(Type messageType)
+    {
+        IReadOnlyList<string> senderKeys = GetSenderKeys(messageType);
+        if (senderKeys.Count == 1)
         {
-            throw new InvalidOperationException(
-                $"Message type '{messageType.FullName}' is registered for topic '{topicRegistration.LogicalEntityName}', "
-                + "not a queue. Register a topic consumer instead."
-            );
+            return senderKeys[0];
         }
 
         throw new InvalidOperationException(
-            $"Message type '{messageType.FullName}' has no registered queue. Register the queue before its consumer."
+            $"Message type '{messageType.FullName}' has several queues or topics, so its sender can't be resolved "
+            + $"without a key. Resolve it as a keyed service with one of these keys: {FormatNames(senderKeys)}."
         );
     }
 
-    public string GetTopicLogicalEntityName(Type messageType)
+    private static void EnsureNameIsNotRegistered(
+        EntityKind kind,
+        IReadOnlyCollection<IEntityRegistration> registrations,
+        IEntityRegistration newRegistration
+    )
     {
-        if (_topics.TryGetValue(messageType, out TopicRegistration? registration))
-        {
-            return registration.LogicalEntityName;
-        }
-
-        if (_queues.TryGetValue(messageType, out QueueRegistration? queueRegistration))
-        {
-            throw new InvalidOperationException(
-                $"Message type '{messageType.FullName}' is registered for queue '{queueRegistration.LogicalEntityName}', "
-                + "not a topic. Register a queue consumer instead."
-            );
-        }
-
-        throw new InvalidOperationException(
-            $"Message type '{messageType.FullName}' has no registered topic. Register the topic before its consumer."
-        );
-    }
-
-    private void EnsureMessageTypeIsNotRegistered(Type messageType, string newEntity)
-    {
-        if (_queues.TryGetValue(messageType, out QueueRegistration? queueRegistration))
-        {
-            throw new InvalidOperationException(
-                $"Message type '{messageType.FullName}' can't be registered for {newEntity} because it is already "
-                + $"registered for queue '{queueRegistration.LogicalEntityName}'."
-            );
-        }
-
-        if (_topics.TryGetValue(messageType, out TopicRegistration? topicRegistration))
-        {
-            throw new InvalidOperationException(
-                $"Message type '{messageType.FullName}' can't be registered for {newEntity} because it is already "
-                + $"registered for topic '{topicRegistration.LogicalEntityName}'."
-            );
-        }
-    }
-
-    private void EnsureQueueNameIsNotRegistered(QueueRegistration registration)
-    {
-        QueueRegistration? existingRegistration = _queues.Values.FirstOrDefault(queue =>
-            queue.LogicalEntityName.EqualsOrdinal(registration.LogicalEntityName)
-        );
+        IEntityRegistration? existingRegistration = FindByName(registrations, newRegistration.LogicalEntityName);
         if (existingRegistration is null)
         {
             return;
         }
 
         throw new InvalidOperationException(
-            $"Queue '{registration.LogicalEntityName}' can't be registered for message type "
-            + $"'{registration.MessageType.FullName}' because it is already registered for message type "
+            $"{kind} '{newRegistration.LogicalEntityName}' can't be registered for message type "
+            + $"'{newRegistration.MessageType.FullName}' because it is already registered for message type "
             + $"'{existingRegistration.MessageType.FullName}'."
         );
     }
 
-    private void EnsureTopicNameIsNotRegistered(TopicRegistration registration)
+    private static void EnsureSenderKeyIsNotUsed(
+        EntityKind kind,
+        IEntityRegistration newRegistration,
+        EntityKind otherKind,
+        IReadOnlyCollection<IEntityRegistration> otherRegistrations
+    )
     {
-        TopicRegistration? existingRegistration = _topics.Values.FirstOrDefault(topic =>
-            topic.LogicalEntityName.EqualsOrdinal(registration.LogicalEntityName)
-        );
-        if (existingRegistration is null)
+        IEntityRegistration? otherRegistration = FindByName(otherRegistrations, newRegistration.LogicalEntityName);
+        if (otherRegistration?.MessageType != newRegistration.MessageType)
         {
             return;
         }
 
         throw new InvalidOperationException(
-            $"Topic '{registration.LogicalEntityName}' can't be registered for message type "
-            + $"'{registration.MessageType.FullName}' because it is already registered for message type "
-            + $"'{existingRegistration.MessageType.FullName}'."
+            $"{kind} '{newRegistration.LogicalEntityName}' can't be registered for message type "
+            + $"'{newRegistration.MessageType.FullName}' because a {otherKind.ToLogName()} with the same logical "
+            + "entity name is already registered for it. The name is the key of the sender, so use different names."
         );
+    }
+
+    private static TRegistration? FindByName<TRegistration>(
+        IReadOnlyCollection<TRegistration> registrations,
+        string logicalEntityName
+    )
+        where TRegistration : class, IEntityRegistration
+    {
+        return registrations.FirstOrDefault(registration =>
+            registration.LogicalEntityName.EqualsOrdinal(logicalEntityName)
+        );
+    }
+
+    private static IReadOnlyList<string> GetLogicalEntityNames(
+        IReadOnlyCollection<IEntityRegistration> registrations,
+        Type messageType
+    )
+    {
+        return registrations.Where(registration => registration.MessageType == messageType)
+            .Select(registration => registration.LogicalEntityName)
+            .ToList();
+    }
+
+    private static string FormatNames(IReadOnlyList<string> names)
+    {
+        return string.Join(", ", names.Select(name => $"'{name}'"));
     }
 }

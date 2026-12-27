@@ -1,0 +1,22 @@
+﻿{
+  TestCaseId: 10,
+  SendOutcomes: [],
+  Deliveries: [],
+  RemainingMessages: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'lifecycle-t010-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Queue 'orders' already exists (entity name 'lifecycle-t010-orders')
+    }
+  ],
+  ThrownException: {
+    Message: A task was canceled.,
+    TypeName: TaskCanceledException
+  }
+}

@@ -6,6 +6,8 @@ namespace YetAnotherBusWrapper.Sample.Api.Features.Payments;
 
 public sealed partial class PaymentRequestedConsumer : IMessageConsumer<PaymentRequested>
 {
+    private const string InvalidAmountReason = "InvalidAmount";
+
     private readonly ILogger<PaymentRequestedConsumer> _logger;
     private readonly ReceivedMessageLog _receivedMessageLog;
 
@@ -17,6 +19,11 @@ public sealed partial class PaymentRequestedConsumer : IMessageConsumer<PaymentR
 
     public Task ConsumeAsync(PaymentRequested message, MessageContext context, CancellationToken cancellationToken)
     {
+        if (message.Amount <= 0)
+        {
+            throw new DeadLetterException(InvalidAmountReason, "The payment amount must be greater than zero.");
+        }
+
         if (context.DeliveryCount <= message.FailuresToSimulate)
         {
             throw new InvalidOperationException(

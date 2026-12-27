@@ -21,6 +21,7 @@ internal static partial class VerifySettingsBuilder
                 jsonSerializerSettings.NullValueHandling = NullValueHandling.Include;
                 jsonSerializerSettings.DefaultValueHandling = DefaultValueHandling.Include;
                 jsonSerializerSettings.Converters.Add(new StringEnumConverter());
+                jsonSerializerSettings.Converters.Add(new SendResultConverter());
             }
         );
         settings.ScrubInlineGuids();

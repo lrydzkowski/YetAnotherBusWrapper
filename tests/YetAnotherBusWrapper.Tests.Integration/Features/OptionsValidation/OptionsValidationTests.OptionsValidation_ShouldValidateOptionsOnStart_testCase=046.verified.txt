@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 46,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: One or more errors occurred. (Default namespace requires ConnectionString.) (Queue 'orders' has MaxDeliveryCount 0, which must be at least 1.),
+    TypeName: AggregateException
+  }
+}

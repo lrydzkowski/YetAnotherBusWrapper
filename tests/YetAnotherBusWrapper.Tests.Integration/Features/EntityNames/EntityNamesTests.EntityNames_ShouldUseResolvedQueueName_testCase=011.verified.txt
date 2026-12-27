@@ -1,0 +1,40 @@
+﻿{
+  TestCaseId: 11,
+  ConfiguredQueueName: entity-names-t011-orders,
+  InstanceName: ,
+  UseInstanceSuffix: true,
+  QueueNamesAfterStart: [
+    entity-names-t011-orders-{MachineName}
+  ],
+  DeliveredMessages: [
+    {
+      OrderId: order-001,
+      Quantity: 1,
+      Status: New
+    }
+  ],
+  QueueNamesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'entity-names-t011-orders-{MachineName}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'entity-names-t011-orders-{MachineName}')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'orders' (entity name 'entity-names-t011-orders-{MachineName}')
+    }
+  ],
+  ThrownException: null
+}

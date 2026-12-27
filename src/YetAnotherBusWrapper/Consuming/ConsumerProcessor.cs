@@ -74,7 +74,7 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
         _processor = null;
     }
 
-    private async Task DispatchInNewScopeAsync(ServiceBusReceivedMessage message, CancellationToken cancellationToken)
+    private async Task DispatchInNewScopeAsync(ReceivedMessage message, CancellationToken cancellationToken)
     {
         await using AsyncServiceScope scope = _scopeFactory.CreateAsyncScope();
         await _dispatcher.DispatchAsync(scope.ServiceProvider, message, cancellationToken);

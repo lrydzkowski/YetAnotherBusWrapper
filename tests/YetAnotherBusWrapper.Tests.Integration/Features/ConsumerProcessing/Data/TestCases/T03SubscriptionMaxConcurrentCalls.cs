@@ -4,11 +4,21 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerProcessing.Data.TestCases;
 
+// Sends three orders to a topic whose subscription consumer sets MaxConcurrentCalls to 3 and holds each message until 3
+// deliveries run concurrently.
+// Expect: all three orders are handled once, 3 deliveries run at the same time, and the subscription is empty
+// afterwards.
 internal class T03SubscriptionMaxConcurrentCalls : IConsumerProcessingTestCase
 {
     public int TestCaseId => 3;
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Subscription;
+
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => "billing";
+
+    public bool EntityExistsBeforeStart => true;
 
     public TimeSpan? LockDuration => null;
 

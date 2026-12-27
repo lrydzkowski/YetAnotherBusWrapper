@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Provisioning;
 
@@ -7,13 +8,14 @@ namespace YetAnotherBusWrapper.Consuming;
 
 internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService, IDisposable, IAsyncDisposable
 {
-    private readonly ClientRetryOptionsValidator _clientRetryOptionsValidator;
     private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
     private readonly ILogger<YetAnotherBusWrapperHostedService> _logger;
     private readonly IReadOnlyList<IConsumerProcessor> _processors;
     private readonly QueueProvisioner _queueProvisioner;
+    private readonly StartupEntityLogger _startupEntityLogger;
     private readonly SubscriptionProvisioner _subscriptionProvisioner;
     private readonly TopicProvisioner _topicProvisioner;
+    private readonly UsedNamespaceValidator _usedNamespaceValidator;
     private bool _isDisposed;
     private bool _isStarted;
 
@@ -22,7 +24,8 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         TopicProvisioner topicProvisioner,
         SubscriptionProvisioner subscriptionProvisioner,
         IEnumerable<IConsumerProcessor> processors,
-        ClientRetryOptionsValidator clientRetryOptionsValidator,
+        UsedNamespaceValidator usedNamespaceValidator,
+        StartupEntityLogger startupEntityLogger,
         ILogger<YetAnotherBusWrapperHostedService> logger
     )
     {
@@ -30,7 +33,8 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         _topicProvisioner = topicProvisioner;
         _subscriptionProvisioner = subscriptionProvisioner;
         _processors = processors.ToList();
-        _clientRetryOptionsValidator = clientRetryOptionsValidator;
+        _usedNamespaceValidator = usedNamespaceValidator;
+        _startupEntityLogger = startupEntityLogger;
         _logger = logger;
     }
 
@@ -68,7 +72,8 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
                 return;
             }
 
-            _clientRetryOptionsValidator.EnsureConsistentRetryOptions();
+            _usedNamespaceValidator.EnsureUsedNamespacesAreValid();
+            _startupEntityLogger.ResolveAndLogEnabledEntities();
             try
             {
                 await ProvisionEntitiesAsync(cancellationToken);

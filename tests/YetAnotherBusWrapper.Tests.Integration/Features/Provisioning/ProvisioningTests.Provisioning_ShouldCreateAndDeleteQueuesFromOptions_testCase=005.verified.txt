@@ -27,6 +27,11 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'provisioning-t005-orders') uses the default namespace
+    },
+    {
+      Level: Information,
       Logger: QueueProvisioner,
       Message: Created queue 'orders' (entity name 'provisioning-t005-orders')
     }

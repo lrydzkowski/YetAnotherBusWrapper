@@ -8,42 +8,35 @@ namespace YetAnotherBusWrapper.Provisioning;
 internal sealed class ProvisionedSubscription : IProvisionedEntity
 {
     private readonly ServiceBusAdministrationClient _client;
-    private readonly EntityNameResolver _entityNameResolver;
     private readonly SubscriptionOptions _options;
     private readonly SubscriptionRegistration _registration;
-    private readonly TopicOptions _topicOptions;
+    private readonly string _subscriptionName;
+    private readonly string _topicName;
 
     public ProvisionedSubscription(
         SubscriptionRegistration registration,
-        TopicOptions topicOptions,
         SubscriptionOptions options,
         ServiceBusAdministrationClient client,
-        EntityNameResolver entityNameResolver
+        string topicName,
+        string subscriptionName
     )
     {
         _registration = registration;
-        _topicOptions = topicOptions;
         _options = options;
         _client = client;
-        _entityNameResolver = entityNameResolver;
+        _topicName = topicName;
+        _subscriptionName = subscriptionName;
     }
 
     public EntityKind Kind => EntityKind.Subscription;
 
     public string LogicalEntityName => _registration.LogicalEntityName;
 
-    public string ConfiguredName => $"{_topicOptions.TopicName}/{_options.SubscriptionName}";
-
-    public bool FailStartupOnProvisioningError => _options.FailStartupOnProvisioningError;
-
-    public string ResolveEntityName()
-    {
-        return $"{ResolveTopicName()}/{ResolveSubscriptionName()}";
-    }
+    public string EntityName => $"{_topicName}/{_subscriptionName}";
 
     public async Task<bool> ExistsAsync(CancellationToken cancellationToken)
     {
-        return await _client.SubscriptionExistsAsync(ResolveTopicName(), ResolveSubscriptionName(), cancellationToken);
+        return await _client.SubscriptionExistsAsync(_topicName, _subscriptionName, cancellationToken);
     }
 
     public async Task CreateAsync(CancellationToken cancellationToken)
@@ -53,27 +46,17 @@ internal sealed class ProvisionedSubscription : IProvisionedEntity
 
     public async Task DeleteAsync(CancellationToken cancellationToken)
     {
-        await _client.DeleteSubscriptionAsync(ResolveTopicName(), ResolveSubscriptionName(), cancellationToken);
-    }
-
-    private string ResolveTopicName()
-    {
-        return _entityNameResolver.ResolveTopicName(_topicOptions);
-    }
-
-    private string ResolveSubscriptionName()
-    {
-        return _entityNameResolver.ResolveSubscriptionName(_options);
+        await _client.DeleteSubscriptionAsync(_topicName, _subscriptionName, cancellationToken);
     }
 
     private CreateSubscriptionOptions BuildCreateOptions()
     {
-        CreateSubscriptionOptions createOptions = new(ResolveTopicName(), ResolveSubscriptionName())
+        CreateSubscriptionOptions createOptions = new(_topicName, _subscriptionName)
         {
             MaxDeliveryCount = _options.MaxDeliveryCount,
             RequiresSession = _options.SessionsEnabled
         };
-        _registration.ConfigureCreateOptions?.Invoke(createOptions);
+        _registration.ConfigureCreateOptions(createOptions);
 
         return createOptions;
     }

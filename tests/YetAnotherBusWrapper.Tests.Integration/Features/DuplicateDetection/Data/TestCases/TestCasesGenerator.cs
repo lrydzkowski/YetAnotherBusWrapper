@@ -8,5 +8,7 @@ internal static class TestCasesGenerator
         yield return new T02DifferentMessageIds();
         yield return new T03SameMessageIdInOneCollection();
         yield return new T04DuplicateDetectionOff();
+        yield return new T05TopicSameMessageIdInSeparateSends();
+        yield return new T06TopicDuplicateDetectionOff();
     }
 }

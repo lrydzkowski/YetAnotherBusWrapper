@@ -6,6 +6,12 @@
     MessageIds: []
   },
   QueuedMessages: [],
-  Logs: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'batching-t005-reports') uses the default namespace
+    }
+  ],
   ThrownException: null
 }

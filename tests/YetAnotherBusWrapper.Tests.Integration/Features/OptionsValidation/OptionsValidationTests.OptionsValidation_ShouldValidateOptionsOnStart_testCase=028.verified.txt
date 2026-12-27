@@ -1,0 +1,12 @@
+﻿{
+  TestCaseId: 28,
+  Started: true,
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'orders') uses the default namespace
+    }
+  ],
+  ThrownException: null
+}

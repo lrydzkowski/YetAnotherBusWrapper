@@ -1,0 +1,84 @@
+﻿{
+  TestCaseId: 5,
+  EntitiesAfterStart: [
+    default-names-t005-billing-topic,
+    default-names-t005-billing-topic/audit,
+    default-names-t005-own-topic,
+    default-names-t005-own-topic/audit
+  ],
+  DeliveredMessages: [],
+  EntitiesAfterStop: [
+    default-names-t005-billing-topic,
+    default-names-t005-billing-topic/audit,
+    default-names-t005-own-topic,
+    default-names-t005-own-topic/audit
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'default-names-t005-default-queue' (entity name 'default-names-t005-default-queue') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'default-names-t005-billing-queue' (entity name 'default-names-t005-billing-queue') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'default-names-t005-own-queue' (entity name 'default-names-t005-own-queue') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'default-names-t005-billing-topic' (entity name 'default-names-t005-billing-topic') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'default-names-t005-own-topic' (entity name 'default-names-t005-own-topic') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'default-names-t005-billing-topic/audit' (entity name 'default-names-t005-billing-topic/audit') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'default-names-t005-own-topic/audit' (entity name 'default-names-t005-own-topic/audit') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'default-names-t005-billing-topic' (entity name 'default-names-t005-billing-topic')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'default-names-t005-own-topic' (entity name 'default-names-t005-own-topic')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'default-names-t005-billing-topic/audit' (entity name 'default-names-t005-billing-topic/audit')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'default-names-t005-own-topic/audit' (entity name 'default-names-t005-own-topic/audit')
+    },
+    {
+      Level: Information,
+      Logger: ConsumerProcessor,
+      Message: Consumer of subscription 'default-names-t005-billing-topic/disabled' was not started because the entity is disabled
+    },
+    {
+      Level: Information,
+      Logger: ConsumerProcessor,
+      Message: Consumer of subscription 'default-names-t005-disabled-topic/audit' was not started because the entity is disabled
+    }
+  ],
+  ThrownException: null
+}

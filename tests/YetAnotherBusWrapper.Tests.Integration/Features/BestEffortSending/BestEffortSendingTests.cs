@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus.Administration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using YetAnotherBusWrapper.Abstractions;
@@ -18,8 +19,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending;
 public class BestEffortSendingTests
 {
     private const string Feature = "best-effort-sending";
-    private const string QueueLogicalEntityName = "reports";
-    private const string TopicLogicalEntityName = "orders";
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -50,16 +49,22 @@ public class BestEffortSendingTests
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
         string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
+        string topicName = await PrepareTopicAsync(testCase, scope, cancellationToken);
 
         SendOutcomeDto? queueSend = null;
         SendOutcomeDto? topicSend = null;
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(testCase, scope, queueName);
+            using IHost host = BuildHost(testCase, scope, queueName, topicName);
             await host.StartAsync(cancellationToken);
-            queueSend = await SendAsync(host, testCase.QueueMessages, cancellationToken);
-            topicSend = await SendAsync(host, testCase.TopicMessages, cancellationToken);
+            queueSend = await SendAsync(
+                host,
+                testCase.QueueMessages,
+                testCase.QueueSendOptions,
+                GetQueueSendToken(testCase, cancellationToken)
+            );
+            topicSend = await SendAsync(host, testCase.TopicMessages, null, cancellationToken);
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -67,7 +72,7 @@ public class BestEffortSendingTests
             thrownException = ThrownException.From(exception);
         }
 
-        List<PeekedMessageDto> queuedMessages = testCase.QueueExists
+        List<PeekedMessageDto> queuedMessages = testCase.QueueExistsBeforeStart
             ? await scope.Inspector.PeekQueueAsync(queueName, cancellationToken)
             : [];
 
@@ -87,17 +92,44 @@ public class BestEffortSendingTests
         CancellationToken cancellationToken
     )
     {
-        if (!testCase.QueueExists)
+        string queueName = scope.GetQueueName(testCase.QueueLogicalName);
+        if (!testCase.QueueExistsBeforeStart)
         {
-            return scope.GetQueueName(QueueLogicalEntityName);
+            return queueName;
         }
 
-        return await scope.CreateQueueAsync(QueueLogicalEntityName, cancellationToken);
+        CreateQueueOptions queueOptions = new(queueName) { RequiresSession = testCase.QueueRequiresSession };
+        await scope.Inspector.CreateQueueAsync(queueOptions, cancellationToken);
+
+        return queueName;
+    }
+
+    private static async Task<string> PrepareTopicAsync(
+        IBestEffortSendingTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.TopicExistsBeforeStart)
+        {
+            return scope.GetTopicName(testCase.TopicLogicalName);
+        }
+
+        return await scope.CreateTopicAsync(testCase.TopicLogicalName, cancellationToken);
+    }
+
+    private static CancellationToken GetQueueSendToken(
+        IBestEffortSendingTestCase testCase,
+        CancellationToken cancellationToken
+    )
+    {
+        return testCase.CancelSend ? new CancellationToken(canceled: true) : cancellationToken;
     }
 
     private static async Task<SendOutcomeDto?> SendAsync<TMessage>(
         IHost host,
         IReadOnlyList<TMessage> messages,
+        SendOptions? options,
         CancellationToken cancellationToken
     )
     {
@@ -109,37 +141,66 @@ public class BestEffortSendingTests
         IMessageSender<TMessage> sender = host.Services.GetRequiredService<IMessageSender<TMessage>>();
 
         return await SendOutcomeDto.CaptureAsync(
-            () => sender.SendAsync(messages, cancellationToken: cancellationToken)
+            () => sender.SendAsync(messages, options, cancellationToken)
         );
     }
 
-    private static IHost BuildHost(IBestEffortSendingTestCase testCase, TestCaseScope scope, string queueName)
+    private static IHost BuildHost(
+        IBestEffortSendingTestCase testCase,
+        TestCaseScope scope,
+        string queueName,
+        string topicName
+    )
     {
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
                 builder =>
                 {
-                    builder.AddQueue<ReportGenerated>(QueueLogicalEntityName)
+                    builder.AddNamespace()
                         .Configure(
                             options =>
                             {
-                                options.ConnectionString = scope.ConnectionString;
-                                options.QueueName = queueName;
-                                options.BestEffort = true;
-                                testCase.ConfigureQueue(options);
+                                scope.ConfigureNamespace(options);
+                                testCase.ConfigureQueueNamespace(options);
                             }
                         );
-                    builder.AddTopic<OrderPlaced>(TopicLogicalEntityName)
+                    builder.AddNamespace(testCase.TopicNamespaceName)
                         .Configure(
                             options =>
                             {
-                                options.ConnectionString = scope.ConnectionString;
-                                options.TopicName = scope.GetTopicName(TopicLogicalEntityName);
-                                options.BestEffort = true;
-                                testCase.ConfigureTopic(options);
+                                scope.ConfigureNamespace(options);
+                                testCase.ConfigureTopicNamespace(options);
                             }
                         );
+                    builder.AddQueue<ReportGenerated>(
+                        testCase.QueueLogicalName,
+                        queue =>
+                        {
+                            queue.ConfigureMessage(testCase.ConfigureQueueMessage);
+                            queue.Options.Configure(
+                                options =>
+                                {
+                                    options.QueueName = queueName;
+                                    testCase.ConfigureQueue(options);
+                                }
+                            );
+                        }
+                    );
+                    builder.AddTopic<OrderPlaced>(
+                        testCase.TopicLogicalName,
+                        topic =>
+                        {
+                            topic.UseNamespace(testCase.TopicNamespaceName);
+                            topic.Options.Configure(
+                                options =>
+                                {
+                                    options.TopicName = topicName;
+                                    testCase.ConfigureTopic(options);
+                                }
+                            );
+                        }
+                    );
                 }
             )
         );

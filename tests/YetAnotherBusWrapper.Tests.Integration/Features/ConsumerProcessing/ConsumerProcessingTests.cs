@@ -20,8 +20,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerProcessing;
 public class ConsumerProcessingTests
 {
     private const string Feature = "consumer-processing";
-    private const string LogicalEntityName = "orders";
-    private const string SubscriptionName = "billing";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(60);
 
@@ -51,7 +49,7 @@ public class ConsumerProcessingTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string entityName = await CreateEntityAsync(testCase, scope, cancellationToken);
+        string entityName = await PrepareEntityAsync(testCase, scope, cancellationToken);
         DeliveryRecorder<OrderPlaced> recorder = new();
         ConcurrencyTracker tracker = new();
         List<SendResult> sendResults = [];
@@ -86,15 +84,22 @@ public class ConsumerProcessingTests
         );
     }
 
-    private static async Task<string> CreateEntityAsync(
+    private static async Task<string> PrepareEntityAsync(
         IConsumerProcessingTestCase testCase,
         TestCaseScope scope,
         CancellationToken cancellationToken
     )
     {
+        if (!testCase.EntityExistsBeforeStart)
+        {
+            return testCase.EntityKind == ConsumerEntityKind.Queue
+                ? scope.GetQueueName(testCase.EntityLogicalName)
+                : scope.GetTopicName(testCase.EntityLogicalName);
+        }
+
         if (testCase.EntityKind == ConsumerEntityKind.Queue)
         {
-            string queueName = scope.GetQueueName(LogicalEntityName);
+            string queueName = scope.GetQueueName(testCase.EntityLogicalName);
             CreateQueueOptions queueOptions = new(queueName);
             if (testCase.LockDuration is { } queueLockDuration)
             {
@@ -106,8 +111,8 @@ public class ConsumerProcessingTests
             return queueName;
         }
 
-        string topicName = await scope.CreateTopicAsync(LogicalEntityName, cancellationToken);
-        CreateSubscriptionOptions subscriptionOptions = new(topicName, SubscriptionName);
+        string topicName = await scope.CreateTopicAsync(testCase.EntityLogicalName, cancellationToken);
+        CreateSubscriptionOptions subscriptionOptions = new(topicName, GetSubscriptionName(testCase));
         if (testCase.LockDuration is { } subscriptionLockDuration)
         {
             subscriptionOptions.LockDuration = subscriptionLockDuration;
@@ -145,47 +150,49 @@ public class ConsumerProcessingTests
         string entityName
     )
     {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
         if (testCase.EntityKind == ConsumerEntityKind.Queue)
         {
-            builder.AddQueue<OrderPlaced>(LogicalEntityName)
-                .Configure(
-                    options =>
-                    {
-                        options.ConnectionString = scope.ConnectionString;
-                        options.QueueName = entityName;
-                    }
-                );
-            builder.AddQueueConsumer<HoldingConsumer, OrderPlaced>()
-                .Configure(
-                    options =>
-                    {
-                        options.MaxConcurrentCalls = testCase.MaxConcurrentCalls ?? options.MaxConcurrentCalls;
-                        options.MaxAutoLockRenewalDuration =
-                            testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
-                    }
-                );
+            builder.AddQueue<OrderPlaced>(
+                testCase.EntityLogicalName,
+                queue =>
+                {
+                    queue.Options.Configure(options => options.QueueName = entityName);
+                    queue.AddConsumer<HoldingConsumer>()
+                        .Configure(
+                            options =>
+                            {
+                                options.MaxConcurrentCalls = testCase.MaxConcurrentCalls ?? options.MaxConcurrentCalls;
+                                options.MaxAutoLockRenewalDuration =
+                                    testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
+                            }
+                        );
+                }
+            );
 
             return;
         }
 
-        builder.AddTopic<OrderPlaced>(LogicalEntityName)
-            .Configure(
-                options =>
-                {
-                    options.ConnectionString = scope.ConnectionString;
-                    options.TopicName = entityName;
-                }
-            );
-        builder.AddTopicConsumer<HoldingConsumer, OrderPlaced>(SubscriptionName)
-            .Configure(
-                options =>
-                {
-                    options.SubscriptionName = SubscriptionName;
-                    options.MaxConcurrentCalls = testCase.MaxConcurrentCalls ?? options.MaxConcurrentCalls;
-                    options.MaxAutoLockRenewalDuration =
-                        testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
-                }
-            );
+        string subscriptionName = GetSubscriptionName(testCase);
+        builder.AddTopic<OrderPlaced>(
+            testCase.EntityLogicalName,
+            topic =>
+            {
+                topic.Options.Configure(options => options.TopicName = entityName);
+                topic.AddSubscription<HoldingConsumer>(
+                    subscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options =>
+                        {
+                            options.SubscriptionName = subscriptionName;
+                            options.MaxConcurrentCalls = testCase.MaxConcurrentCalls ?? options.MaxConcurrentCalls;
+                            options.MaxAutoLockRenewalDuration =
+                                testCase.MaxAutoLockRenewalDuration ?? options.MaxAutoLockRenewalDuration;
+                        }
+                    )
+                );
+            }
+        );
     }
 
     private static async Task<List<SendResult>> SendAsync(
@@ -225,7 +232,19 @@ public class ConsumerProcessingTests
             return await scope.Inspector.PeekQueueAsync(entityName, cancellationToken);
         }
 
-        return await scope.Inspector.PeekSubscriptionAsync(entityName, SubscriptionName, cancellationToken);
+        return await scope.Inspector.PeekSubscriptionAsync(
+            entityName,
+            GetSubscriptionName(testCase),
+            cancellationToken
+        );
+    }
+
+    private static string GetSubscriptionName(IConsumerProcessingTestCase testCase)
+    {
+        return testCase.SubscriptionName
+            ?? throw new InvalidOperationException(
+                $"Test case {testCase.TestCaseId} consumes a subscription but has no subscription name."
+            );
     }
 }
 

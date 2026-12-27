@@ -7,13 +7,13 @@ namespace YetAnotherBusWrapper.Sending;
 
 internal sealed class ServiceBusSenderFactory
 {
-    private readonly ServiceBusClientProvider _clientProvider;
+    private readonly EntityClientProvider _clientProvider;
     private readonly EntityNameResolver _entityNameResolver;
     private readonly EntityOptionsStore _optionsStore;
 
     public ServiceBusSenderFactory(
         EntityOptionsStore optionsStore,
-        ServiceBusClientProvider clientProvider,
+        EntityClientProvider clientProvider,
         EntityNameResolver entityNameResolver
     )
     {
@@ -26,20 +26,20 @@ internal sealed class ServiceBusSenderFactory
     {
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
 
-        return new SenderEntityState(options.Enabled, options.BestEffort);
+        return new SenderEntityState(options.Enabled, options.BestEffort, options.MessageSerializer);
     }
 
     public SenderEntityState GetTopicState(string logicalEntityName)
     {
         TopicOptions options = _optionsStore.GetTopic(logicalEntityName);
 
-        return new SenderEntityState(options.Enabled, options.BestEffort);
+        return new SenderEntityState(options.Enabled, options.BestEffort, options.MessageSerializer);
     }
 
     public ServiceBusSender CreateQueueSender(string logicalEntityName)
     {
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
-        ServiceBusClient client = _clientProvider.GetClient(options.ConnectionString!, options.ClientRetry);
+        ServiceBusClient client = _clientProvider.GetQueueClient(logicalEntityName);
 
         return client.CreateSender(_entityNameResolver.ResolveQueueName(options));
     }
@@ -47,7 +47,7 @@ internal sealed class ServiceBusSenderFactory
     public ServiceBusSender CreateTopicSender(string logicalEntityName)
     {
         TopicOptions options = _optionsStore.GetTopic(logicalEntityName);
-        ServiceBusClient client = _clientProvider.GetClient(options.ConnectionString!, options.ClientRetry);
+        ServiceBusClient client = _clientProvider.GetTopicClient(logicalEntityName);
 
         return client.CreateSender(_entityNameResolver.ResolveTopicName(options));
     }

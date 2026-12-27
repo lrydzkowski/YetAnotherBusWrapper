@@ -20,7 +20,7 @@ internal sealed class QueueConsumerOptionsValidator : IValidateOptions<QueueCons
 
         List<string> failures = [.. OptionValueRules.GetConsumerProcessingFailures($"Queue consumer '{name}'", options)];
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        return OptionValueRules.ToValidationResult(failures);
     }
 
     private bool IsQueueValidAndDisabled(string? name)

@@ -11,23 +11,13 @@ internal sealed class TopicOptionsValidator : IValidateOptions<TopicOptions>
             return ValidateOptionsResult.Skip;
         }
 
-        List<string> failures = [];
-        if (string.IsNullOrWhiteSpace(options.ConnectionString))
-        {
-            failures.Add($"Topic '{name}' requires {nameof(TopicOptions.ConnectionString)}.");
-        }
-
-        if (string.IsNullOrWhiteSpace(options.TopicName))
-        {
-            failures.Add($"Topic '{name}' requires {nameof(TopicOptions.TopicName)}.");
-        }
-
         string entity = $"Topic '{name}'";
-        failures.AddRange(
-            OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
-        );
-        failures.AddRange(OptionValueRules.GetClientRetryFailures(entity, options.ClientRetry));
+        List<string> failures =
+        [
+            .. OptionValueRules.GetEntityNameFailures(entity, nameof(TopicOptions.TopicName), options.TopicName),
+            .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
+        ];
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        return OptionValueRules.ToValidationResult(failures);
     }
 }

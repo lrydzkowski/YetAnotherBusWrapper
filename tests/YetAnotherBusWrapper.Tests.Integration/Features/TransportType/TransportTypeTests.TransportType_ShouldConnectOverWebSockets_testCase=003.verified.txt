@@ -1,0 +1,16 @@
+﻿{
+  TestCaseId: 3,
+  UsedWebSockets: true,
+  Send: null,
+  Deliveries: [
+    {
+      OrderId: order-001,
+      Quantity: 2,
+      Status: New
+    }
+  ],
+  RemainingMessageCount: 0,
+  HealthStatuses: {
+    yetanotherbuswrapper-queue-orders: Healthy
+  }
+}

@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 22,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Default namespace sets both AdministrationConnectionString and AdministrationCredential, but only one of them can be set.,
+    TypeName: OptionsValidationException
+  }
+}

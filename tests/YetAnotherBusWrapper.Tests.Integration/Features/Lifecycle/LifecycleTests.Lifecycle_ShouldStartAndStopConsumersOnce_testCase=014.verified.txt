@@ -1,0 +1,28 @@
+﻿{
+  TestCaseId: 14,
+  SendOutcomes: [],
+  Deliveries: [],
+  RemainingMessages: [
+    {
+      MessageId: Guid_1,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":"order-001","quantity":1,"status":"New"},
+      ApplicationProperties: {}
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'lifecycle-t014-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Queue 'orders' already exists (entity name 'lifecycle-t014-orders')
+    }
+  ],
+  ThrownException: null
+}

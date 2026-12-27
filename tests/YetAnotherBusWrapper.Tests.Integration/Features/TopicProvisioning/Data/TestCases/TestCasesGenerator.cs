@@ -14,5 +14,7 @@ internal static class TestCasesGenerator
         yield return new T08SubscriptionProvisioningFailureFailsStartup();
         yield return new T09SubscriptionNameLongerThanLimit();
         yield return new T10ProvisioningFailureRollsBackCreatedEntities();
+        yield return new T11TopicProvisioningFailureFailsStartup();
+        yield return new T12TopicProvisioningFailureContinuesStartup();
     }
 }

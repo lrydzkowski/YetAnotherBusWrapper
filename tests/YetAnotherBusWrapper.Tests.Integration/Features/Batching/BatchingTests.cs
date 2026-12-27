@@ -18,7 +18,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Batching;
 public class BatchingTests
 {
     private const string Feature = "batching";
-    private const string LogicalEntityName = "reports";
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -43,17 +42,17 @@ public class BatchingTests
     private async Task<BatchingTestResult> RunAsync(IBatchingTestCase testCase, CancellationToken cancellationToken)
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
 
         SendResult? sendResult = null;
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(scope, queueName);
+            using IHost host = BuildHost(testCase, scope, queueName);
             await host.StartAsync(cancellationToken);
             IMessageSender<ReportGenerated> sender =
                 host.Services.GetRequiredService<IMessageSender<ReportGenerated>>();
-            sendResult = await sender.SendAsync(testCase.Messages, cancellationToken: cancellationToken);
+            sendResult = await SendAsync(sender, testCase, GetSendToken(testCase, cancellationToken));
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -73,19 +72,57 @@ public class BatchingTests
         );
     }
 
-    private static IHost BuildHost(TestCaseScope scope, string queueName)
+    private static async Task<string> PrepareQueueAsync(
+        IBatchingTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
+    private static CancellationToken GetSendToken(IBatchingTestCase testCase, CancellationToken cancellationToken)
+    {
+        return testCase.CancelSend ? new CancellationToken(canceled: true) : cancellationToken;
+    }
+
+    private static async Task<SendResult> SendAsync(
+        IMessageSender<ReportGenerated> sender,
+        IBatchingTestCase testCase,
+        CancellationToken cancellationToken
+    )
+    {
+        if (testCase.SendAsSingleMessage)
+        {
+            return await sender.SendAsync(testCase.Messages.Single(), testCase.SendOptions, cancellationToken);
+        }
+
+        if (testCase.SendWithTokenOnly)
+        {
+            return await sender.SendAsync(testCase.Messages, cancellationToken);
+        }
+
+        return await sender.SendAsync(testCase.Messages, testCase.SendOptions, cancellationToken);
+    }
+
+    private static IHost BuildHost(IBatchingTestCase testCase, TestCaseScope scope, string queueName)
     {
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddQueue<ReportGenerated>(LogicalEntityName)
-                    .Configure(
-                        options =>
-                        {
-                            options.ConnectionString = scope.ConnectionString;
-                            options.QueueName = queueName;
-                        }
-                    )
+                builder =>
+                {
+                    builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                    builder.AddQueue<ReportGenerated>(
+                        testCase.QueueLogicalName,
+                        queue => queue.Options.Configure(options => options.QueueName = queueName)
+                    );
+                }
             )
         );
     }

@@ -11,24 +11,14 @@ internal sealed class QueueOptionsValidator : IValidateOptions<QueueOptions>
             return ValidateOptionsResult.Skip;
         }
 
-        List<string> failures = [];
-        if (string.IsNullOrWhiteSpace(options.ConnectionString))
-        {
-            failures.Add($"Queue '{name}' requires {nameof(QueueOptions.ConnectionString)}.");
-        }
-
-        if (string.IsNullOrWhiteSpace(options.QueueName))
-        {
-            failures.Add($"Queue '{name}' requires {nameof(QueueOptions.QueueName)}.");
-        }
-
         string entity = $"Queue '{name}'";
-        failures.AddRange(OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount));
-        failures.AddRange(
-            OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
-        );
-        failures.AddRange(OptionValueRules.GetClientRetryFailures(entity, options.ClientRetry));
+        List<string> failures =
+        [
+            .. OptionValueRules.GetEntityNameFailures(entity, nameof(QueueOptions.QueueName), options.QueueName),
+            .. OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount),
+            .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
+        ];
 
-        return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
+        return OptionValueRules.ToValidationResult(failures);
     }
 }

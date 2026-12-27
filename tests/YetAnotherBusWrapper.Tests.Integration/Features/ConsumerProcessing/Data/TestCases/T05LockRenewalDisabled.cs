@@ -4,11 +4,21 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerProcessing.Data.TestCases;
 
+// Sends one order to a queue with a 5 second lock duration whose consumer holds the message for 8 seconds with
+// MaxAutoLockRenewalDuration set to zero.
+// Expect: the lock expires, so the order is handled twice (delivery counts 1 and 2), two processor errors with source
+// Complete are logged, and the message remains in the queue.
 internal class T05LockRenewalDisabled : IConsumerProcessingTestCase
 {
     public int TestCaseId => 5;
 
     public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
+
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
+
+    public bool EntityExistsBeforeStart => true;
 
     public TimeSpan? LockDuration => TimeSpan.FromSeconds(5);
 

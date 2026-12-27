@@ -6,13 +6,15 @@ namespace YetAnotherBusWrapper.Sample.Api.Features.Reports;
 internal static class ReportEndpoints
 {
     private const int MaxCount = 1000;
+    private const int MaxOversizedPositions = 5;
+    private const int OversizedContentLength = 1024 * 1024;
 
     public static void MapReportEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapPost("/reports", RequestReportsAsync);
     }
 
-    private static async Task<Results<Ok<SendResult>, ValidationProblem>> RequestReportsAsync(
+    private static async Task<Results<Ok<SendResult>, ValidationProblem, ProblemHttpResult>> RequestReportsAsync(
         RequestReportsRequest request,
         IMessageSender<ReportRequested> sender,
         TimeProvider timeProvider,
@@ -27,9 +29,16 @@ internal static class ReportEndpoints
 
         IReadOnlyCollection<ReportRequested> messages = CreateMessages(request);
         SendOptions? options = CreateSendOptions(request, timeProvider);
-        SendResult result = await sender.SendAsync(messages, options, cancellationToken);
+        try
+        {
+            SendResult result = await sender.SendAsync(messages, options, cancellationToken);
 
-        return TypedResults.Ok(result);
+            return TypedResults.Ok(result);
+        }
+        catch (InvalidOperationException exception)
+        {
+            return TypedResults.Problem(exception.Message, statusCode: StatusCodes.Status409Conflict);
+        }
     }
 
     private static Dictionary<string, string[]> Validate(RequestReportsRequest request)
@@ -45,30 +54,71 @@ internal static class ReportEndpoints
             errors[nameof(request.DelaySeconds)] = ["DelaySeconds must not be negative."];
         }
 
+        string[] positionErrors = [.. ValidateOversizedPositions(request.OversizedPositions ?? [], request.Count)];
+        if (positionErrors.Length > 0)
+        {
+            errors[nameof(request.OversizedPositions)] = positionErrors;
+        }
+
         return errors;
+    }
+
+    private static IEnumerable<string> ValidateOversizedPositions(IReadOnlyList<int> positions, int count)
+    {
+        if (positions.Count > MaxOversizedPositions)
+        {
+            yield return $"OversizedPositions must not have more than {MaxOversizedPositions} positions.";
+        }
+
+        if (positions.Any(position => position < 0 || position >= count))
+        {
+            yield return "OversizedPositions must be zero-based positions lower than Count.";
+        }
+
+        if (positions.Distinct().Count() != positions.Count)
+        {
+            yield return "OversizedPositions must not contain duplicates.";
+        }
     }
 
     private static List<ReportRequested> CreateMessages(RequestReportsRequest request)
     {
+        IReadOnlyList<int> oversizedPositions = request.OversizedPositions ?? [];
+        string? oversizedContent = oversizedPositions.Count > 0 ? new string('x', OversizedContentLength) : null;
+
         return
         [
-            .. Enumerable.Range(1, request.Count)
-                .Select(number => new ReportRequested(Guid.NewGuid().ToString(), $"{request.Name} #{number}"))
+            .. Enumerable.Range(0, request.Count)
+                .Select(position => new ReportRequested(
+                        Guid.NewGuid().ToString(),
+                        $"{request.Name} #{position + 1}",
+                        oversizedPositions.Contains(position) ? oversizedContent : null
+                    )
+                )
         ];
     }
 
     private static SendOptions? CreateSendOptions(RequestReportsRequest request, TimeProvider timeProvider)
     {
-        if (request.DelaySeconds == 0)
+        if (request.DelaySeconds == 0 && !request.SkipOversizedMessages)
         {
             return null;
         }
 
         return new SendOptions
         {
-            ScheduledEnqueueTime = timeProvider.GetUtcNow().AddSeconds(request.DelaySeconds)
+            ScheduledEnqueueTime = request.DelaySeconds > 0
+                ? timeProvider.GetUtcNow().AddSeconds(request.DelaySeconds)
+                : null,
+            SkipOversizedMessages = request.SkipOversizedMessages
         };
     }
 }
 
-internal sealed record RequestReportsRequest(string Name, int Count, int DelaySeconds);
+internal sealed record RequestReportsRequest(
+    string Name,
+    int Count,
+    int DelaySeconds,
+    IReadOnlyList<int>? OversizedPositions = null,
+    bool SkipOversizedMessages = false
+);

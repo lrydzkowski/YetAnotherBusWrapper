@@ -1,3 +1,4 @@
+using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Emulator;
 using YetAnotherBusWrapper.Tests.Integration.Common.Logging;
 
@@ -27,6 +28,12 @@ public sealed class TestCaseScope : IAsyncDisposable
     {
         await DeleteQueuesAsync(CancellationToken.None);
         await DeleteTopicsAsync(CancellationToken.None);
+    }
+
+    public void ConfigureNamespace(NamespaceOptions options)
+    {
+        options.ConnectionString = ConnectionString;
+        options.AdministrationConnectionString = AdministrationConnectionString;
     }
 
     public string GetQueueName(string name)
@@ -71,6 +78,22 @@ public sealed class TestCaseScope : IAsyncDisposable
     public async Task<List<string>> GetTopicNamesAsync(CancellationToken cancellationToken)
     {
         return await Inspector.GetTopicNamesAsync($"{EntityNamePrefix}-", cancellationToken);
+    }
+
+    public async Task<List<string>> GetTopicAndSubscriptionNamesAsync(CancellationToken cancellationToken)
+    {
+        List<string> entityNames = [];
+        foreach (string topicName in await GetTopicNamesAsync(cancellationToken))
+        {
+            entityNames.Add(topicName);
+            List<SubscriptionPropertiesDto> subscriptions = await Inspector.GetSubscriptionsAsync(
+                topicName,
+                cancellationToken
+            );
+            entityNames.AddRange(subscriptions.Select(subscription => $"{topicName}/{subscription.SubscriptionName}"));
+        }
+
+        return entityNames;
     }
 
     public async Task DeleteTopicsAsync(CancellationToken cancellationToken)

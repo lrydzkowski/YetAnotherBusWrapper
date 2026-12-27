@@ -1,0 +1,43 @@
+﻿{
+  TestCaseId: 5,
+  FirstWebSocketCount: 0,
+  SecondWebSocketCount: 0,
+  EntitiesAfterStart: [],
+  SendOutcomes: [
+    {
+      SenderKey: invoices,
+      Outcome: {
+        Result: null,
+        ThrownException: {
+          Message: Queue 'invoices' uses namespace 'billing', which isn't registered. Call AddNamespace("billing") to register it.,
+          TypeName: InvalidOperationException
+        }
+      }
+    },
+    {
+      SenderKey: invoice-events,
+      Outcome: {
+        Result: null,
+        ThrownException: {
+          Message: Topic 'invoice-events' uses namespace 'billing', which isn't registered. Call AddNamespace("billing") to register it.,
+          TypeName: InvalidOperationException
+        }
+      }
+    }
+  ],
+  Deliveries: [],
+  Health: [
+    {
+      Name: yetanotherbuswrapper-queue-invoices,
+      Status: Unhealthy,
+      Description: Queue 'invoices' uses namespace 'billing', which isn't registered. Call AddNamespace("billing") to register it.
+    },
+    {
+      Name: yetanotherbuswrapper-topic-invoice-events,
+      Status: Unhealthy,
+      Description: Topic 'invoice-events' uses namespace 'billing', which isn't registered. Call AddNamespace("billing") to register it.
+    }
+  ],
+  EntitiesAfterStop: [],
+  Logs: []
+}

@@ -1,0 +1,8 @@
+﻿{
+  TestCaseId: 21,
+  Registered: false,
+  ThrownException: {
+    Message: Queue 'orders' can't be registered for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' because a topic with the same logical entity name is already registered for it. The name is the key of the sender, so use different names.,
+    TypeName: InvalidOperationException
+  }
+}

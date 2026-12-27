@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 30,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Default namespace requires ClientRetry.,
+    TypeName: OptionsValidationException
+  }
+}

@@ -17,6 +17,16 @@
   ],
   Logs: [
     {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'best-effort-sending-t001-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'best-effort-sending-t001-orders') uses namespace 'events'
+    },
+    {
       Level: Debug,
       Logger: MessageSender,
       Message: Sent a batch of 2 messages to 'reports'

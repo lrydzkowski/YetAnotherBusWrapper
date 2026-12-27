@@ -1,0 +1,129 @@
+﻿{
+  TestCaseId: 1,
+  EntitiesAfterStart: [
+    instance-broadcast-t001-orders,
+    instance-broadcast-t001-orders/cache-instance-01,
+    instance-broadcast-t001-orders/cache-instance-02
+  ],
+  EntitiesAfterFirstStop: [
+    instance-broadcast-t001-orders,
+    instance-broadcast-t001-orders/cache-instance-02
+  ],
+  EntitiesAfterSecondStop: [
+    instance-broadcast-t001-orders
+  ],
+  StoppedInstanceDeliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_2,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  RunningInstanceDeliveries: [
+    {
+      ConsumerInstance: 1,
+      Message: {
+        OrderId: order-001,
+        Quantity: 1,
+        Status: New
+      },
+      Context: {
+        MessageId: Guid_1,
+        CorrelationId: Guid_3,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    },
+    {
+      ConsumerInstance: 2,
+      Message: {
+        OrderId: order-002,
+        Quantity: 2,
+        Status: Paid
+      },
+      Context: {
+        MessageId: Guid_4,
+        CorrelationId: Guid_5,
+        DeliveryCount: 1,
+        SessionId: null,
+        EnqueuedTime: {Scrubbed},
+        ApplicationProperties: {}
+      }
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'instance-broadcast-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/cache' (entity name 'instance-broadcast-t001-orders/cache-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'orders' (entity name 'instance-broadcast-t001-orders')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/cache' (entity name 'instance-broadcast-t001-orders/cache-instance-01')
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'instance-broadcast-t001-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/cache' (entity name 'instance-broadcast-t001-orders/cache-instance-02') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Topic 'orders' already exists (entity name 'instance-broadcast-t001-orders')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'orders/cache' (entity name 'instance-broadcast-t001-orders/cache-instance-02')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Deleted subscription 'orders/cache' (entity name 'instance-broadcast-t001-orders/cache-instance-01')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Deleted subscription 'orders/cache' (entity name 'instance-broadcast-t001-orders/cache-instance-02')
+    }
+  ]
+}

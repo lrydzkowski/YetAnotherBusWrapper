@@ -1,6 +1,7 @@
 @baseUrl = http://localhost:5180
 
 ### Place an order (queue, port in core code, correlation ID from the order ID)
+# Expect: 200 with the orderId. GET /received shows one OrderPlacedConsumer entry whose correlationId is the orderId.
 POST {{baseUrl}}/orders
 Content-Type: application/json
 
@@ -9,6 +10,8 @@ Content-Type: application/json
 }
 
 ### Payment that succeeds on the second delivery (one simulated failure)
+# Expect: 200 with status Sent. The console log shows one consumer failure, then the payment processed on delivery 2.
+# GET /received shows one PaymentRequestedConsumer entry with deliveryCount 2.
 POST {{baseUrl}}/payments
 Content-Type: application/json
 
@@ -17,7 +20,10 @@ Content-Type: application/json
   "failuresToSimulate": 1
 }
 
-### Payment that ends in the dead-letter queue (MaxDeliveryCount is 3)
+### Payment that ends in the dead-letter queue after three deliveries (MaxDeliveryCount is 3)
+# Expect: 200 with status Sent, because the consumer fails after the response. The console log shows three consumer
+# failures. The message moves to the dead-letter queue of sample-payments with the reason MaxDeliveryCountExceeded, and
+# GET /received doesn't show it.
 POST {{baseUrl}}/payments
 Content-Type: application/json
 
@@ -26,7 +32,21 @@ Content-Type: application/json
   "failuresToSimulate": 5
 }
 
+### Payment with an invalid amount (dead-lettered on the first delivery)
+# Expect: 200 with status Sent, because only the consumer checks the amount. The console log shows one consumer failure.
+# The message moves to the dead-letter queue of sample-payments with the reason InvalidAmount, and GET /received doesn't
+# show it.
+POST {{baseUrl}}/payments
+Content-Type: application/json
+
+{
+  "amount": 0,
+  "failuresToSimulate": 0
+}
+
 ### Ordered statuses of one shipment (session ID is the shipment ID)
+# Expect: 200 with status Sent and four messageIds. GET /received shows four ShipmentStatusChangedConsumer entries with
+# sequence 1 to 4 in order, each with sessionId shipment-1.
 POST {{baseUrl}}/shipments/shipment-1/statuses
 Content-Type: application/json
 
@@ -35,6 +55,8 @@ Content-Type: application/json
 }
 
 ### Several reports sent in batches
+# Expect: 200 with status Sent and 500 messageIds. ReportRequestedConsumer handles all 500 reports, but GET /received
+# keeps only the last 200 messages, so entries from earlier requests disappear.
 POST {{baseUrl}}/reports
 Content-Type: application/json
 
@@ -45,6 +67,8 @@ Content-Type: application/json
 }
 
 ### Reports delivered in 30 seconds (scheduled enqueue)
+# Expect: 200 with status Sent and three messageIds, returned without waiting for the delay. After about 30 seconds, GET
+# /received shows three new ReportRequestedConsumer entries.
 POST {{baseUrl}}/reports
 Content-Type: application/json
 
@@ -54,7 +78,50 @@ Content-Type: application/json
   "delaySeconds": 30
 }
 
+### Reports sent without the oversized ones (PartiallySent, OversizedMessageIndexes 1 and 3)
+# Expect: 200 with status PartiallySent, three messageIds, and oversizedMessageIndexes [1, 3]. The console log shows an
+# error for each skipped report. GET /received shows "Partial sales #1", "#3", and "#5".
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "name": "Partial sales",
+  "count": 5,
+  "delaySeconds": 0,
+  "oversizedPositions": [1, 3],
+  "skipOversizedMessages": true
+}
+
+### Reports that are all oversized (Skipped)
+# Expect: 200 with status Skipped, no messageIds, and oversizedMessageIndexes [0, 1]. The console log shows an error for
+# each skipped report. The consumer receives nothing.
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "name": "Oversized sales",
+  "count": 2,
+  "delaySeconds": 0,
+  "oversizedPositions": [0, 1],
+  "skipOversizedMessages": true
+}
+
+### Oversized report without skipping (returns 409)
+# Expect: 409 with a problem response that says the message at index 1 doesn't fit into an empty batch. GET /received
+# shows "Rejected sales #1", which was sent before the error. Reports #2 and #3 aren't sent.
+POST {{baseUrl}}/reports
+Content-Type: application/json
+
+{
+  "name": "Rejected sales",
+  "count": 3,
+  "delaySeconds": 0,
+  "oversizedPositions": [1],
+  "skipOversizedMessages": false
+}
+
 ### Send to the disabled audit queue (returns 409)
+# Expect: 409 with a problem response that says queue 'audit' is disabled. Nothing is sent.
 POST {{baseUrl}}/audit
 Content-Type: application/json
 
@@ -63,7 +130,56 @@ Content-Type: application/json
   "userName": "alice"
 }
 
+### Stock change in the EU region (the message body has the reason as a string)
+# Expect: 200 with status Sent. The message goes to sample-stock-eu with "reason":"Sold" in its body. GET /received
+# shows one StockChangedConsumer entry with region eu and reason Sold.
+POST {{baseUrl}}/stock/eu
+Content-Type: application/json
+
+{
+  "productId": "product-1",
+  "quantityChange": -2,
+  "reason": "Sold"
+}
+
+### Stock change in the US region (the message body has the reason as an integer)
+# Expect: 200 with status Sent. The message goes to sample-stock-us with "reason":1 in its body. GET /received shows one
+# StockChangedConsumer entry with region us and reason Sold, because it returns the deserialized message.
+POST {{baseUrl}}/stock/us
+Content-Type: application/json
+
+{
+  "productId": "product-1",
+  "quantityChange": -2,
+  "reason": "Sold"
+}
+
+### Stock change in an unknown region (returns 404)
+# Expect: 404 with a problem response that names the valid regions, eu and us. Nothing is sent.
+POST {{baseUrl}}/stock/apac
+Content-Type: application/json
+
+{
+  "productId": "product-1",
+  "quantityChange": -2,
+  "reason": "Sold"
+}
+
+### Issue an invoice (Entra ID connection over WebSockets, returns 409 when the queue is disabled)
+# Expect: 200 with status Sent, and GET /received shows one InvoiceIssuedConsumer entry. When
+# ServiceBusEntraId:Invoices:Enabled is false, 409 with a problem response that says queue 'invoices' is disabled.
+POST {{baseUrl}}/invoices
+Content-Type: application/json
+
+{
+  "customerId": "customer-1",
+  "total": 249.99
+}
+
 ### Change a price (two subscriptions receive it)
+# Expect: 200 with status Sent and messageId product11999. GET /received shows one PriceCacheConsumer entry and one
+# PriceSearchIndexConsumer entry. If the same price was already sent in the last 10 minutes, Service Bus drops the
+# message and no entries appear.
 POST {{baseUrl}}/prices
 Content-Type: application/json
 
@@ -73,6 +189,8 @@ Content-Type: application/json
 }
 
 ### Same price again within the duplicate detection window (dropped by Service Bus)
+# Expect: 200 with status Sent and the same messageId as the previous request, because the sender doesn't know about the
+# drop. GET /received shows no new entries.
 POST {{baseUrl}}/prices
 Content-Type: application/json
 
@@ -82,9 +200,14 @@ Content-Type: application/json
 }
 
 ### Read the cached price
+# Expect: 200 with productId product-1 and price 19.99 after PriceCacheConsumer handles the price change. 404 when the
+# price isn't cached, for example after a restart or an invalidation.
 GET {{baseUrl}}/prices/product-1
 
 ### Invalidate the cached price on every running instance
+# Expect: 200 with status Sent. GET /received on each instance shows one CacheInvalidatedConsumer entry, and GET
+# /prices/product-1 returns 404. Sending the same price again restores it only after the 10-minute duplicate detection
+# window.
 POST {{baseUrl}}/cache-invalidations
 Content-Type: application/json
 
@@ -93,6 +216,8 @@ Content-Type: application/json
 }
 
 ### Invalidation meant for another application (ignored by the consumer)
+# Expect: 200 with status Sent. The console log says the invalidation was ignored. GET /received shows no new entry, and
+# the cached price stays.
 POST {{baseUrl}}/cache-invalidations
 Content-Type: application/json
 
@@ -102,6 +227,9 @@ Content-Type: application/json
 }
 
 ### Best-effort notification (Sent, or Skipped when the topic is disabled)
+# Expect: 200 with status Sent, and GET /received shows one CustomerNotifiedConsumer entry. When
+# ServiceBus:Notifications:Enabled is false, 200 with status Skipped and no messageIds. When sending fails, 200 with
+# status Failed.
 POST {{baseUrl}}/notifications
 Content-Type: application/json
 
@@ -111,7 +239,13 @@ Content-Type: application/json
 }
 
 ### Messages handled by consumers
+# Expect: 200 with up to 200 of the most recently handled messages, oldest first. Each entry has the consumer, the
+# message, and its MessageContext values. The list is empty after a restart. Dead-lettered and ignored messages aren't
+# listed.
 GET {{baseUrl}}/received
 
 ### Health of every queue, topic, and subscription
+# Expect: 200 with overall status Healthy and 15 entries: 8 queues, 3 topics, and 4 subscriptions. The disabled audit
+# queue also reports Healthy because of its DisabledHealthStatus. When the invoices queue is disabled, its entry and the
+# overall status are Degraded, still with 200. When an entity is missing or its check fails, 503 with status Unhealthy.
 GET {{baseUrl}}/health

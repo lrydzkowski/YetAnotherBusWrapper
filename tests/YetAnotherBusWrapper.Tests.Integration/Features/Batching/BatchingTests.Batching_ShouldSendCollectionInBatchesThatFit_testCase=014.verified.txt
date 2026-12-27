@@ -1,0 +1,26 @@
+﻿{
+  TestCaseId: 14,
+  SentMessages: [
+    {
+      Number: 1,
+      ContentLength: 8
+    },
+    {
+      Number: 2,
+      ContentLength: 8
+    }
+  ],
+  SendResult: null,
+  QueuedMessages: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'batching-t014-reports') uses the default namespace
+    }
+  ],
+  ThrownException: {
+    Message: A task was canceled.,
+    TypeName: TaskCanceledException
+  }
+}

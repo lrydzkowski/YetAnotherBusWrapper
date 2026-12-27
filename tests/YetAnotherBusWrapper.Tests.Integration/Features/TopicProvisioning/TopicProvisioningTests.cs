@@ -22,11 +22,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning;
 public class TopicProvisioningTests
 {
     private const string Feature = "topic-provisioning";
-    private const string TopicLogicalEntityName = "orders";
-    private const string BillingSubscriptionLogicalName = "billing";
-    private const string ShippingSubscriptionLogicalName = "shipping";
-    private const string InstanceName = "instance-01";
-    private const int ExistingSubscriptionMaxDeliveryCount = 3;
+    private const string ConsumerProcessorLogger = "ConsumerProcessor";
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -56,7 +52,7 @@ public class TopicProvisioningTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string topicName = scope.GetTopicName(TopicLogicalEntityName);
+        string topicName = scope.GetTopicName(testCase.TopicLogicalName);
         await PrepareExistingEntitiesAsync(testCase, scope, topicName, cancellationToken);
         CreateOptionsRecorder createOptionsRecorder = new(testCase);
 
@@ -88,7 +84,7 @@ public class TopicProvisioningTests
             createOptionsRecorder.SubscriptionCreateOptions,
             topicsAfterStart,
             topicsAfterStop,
-            scope.Logs.GetLogs(),
+            scope.Logs.GetLogs().Where(log => log.Logger != ConsumerProcessorLogger).ToList(),
             thrownException
         );
     }
@@ -100,18 +96,17 @@ public class TopicProvisioningTests
         CancellationToken cancellationToken
     )
     {
-        if (!testCase.EntitiesExistBeforeStart)
+        if (testCase.TopicExistsBeforeStart)
         {
-            return;
+            await scope.Inspector.CreateTopicAsync(topicName, cancellationToken);
         }
 
-        await scope.Inspector.CreateTopicAsync(topicName, cancellationToken);
-        foreach (string subscriptionName in (string[])[BillingSubscriptionLogicalName, ShippingSubscriptionLogicalName])
+        foreach (ExistingSubscription subscription in testCase.ExistingSubscriptions)
         {
             await scope.Inspector.CreateSubscriptionAsync(
-                new CreateSubscriptionOptions(topicName, subscriptionName)
+                new CreateSubscriptionOptions(topicName, subscription.Name)
                 {
-                    MaxDeliveryCount = ExistingSubscriptionMaxDeliveryCount
+                    MaxDeliveryCount = subscription.MaxDeliveryCount
                 },
                 cancellationToken
             );
@@ -148,7 +143,7 @@ public class TopicProvisioningTests
     )
     {
         IInstanceNameProvider instanceNameProvider = Substitute.For<IInstanceNameProvider>();
-        instanceNameProvider.GetInstanceName().Returns(InstanceName);
+        instanceNameProvider.GetInstanceName().Returns(testCase.InstanceName);
 
         return TestHostBuilder.Build(
             scope.Logs,
@@ -160,30 +155,60 @@ public class TopicProvisioningTests
                     builder =>
                     {
                         builder.UseInstanceNameProvider(instanceNameProvider);
-                        builder.AddTopic<OrderPlaced>(TopicLogicalEntityName, createOptionsRecorder.ConfigureTopic)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.TopicName = topicName;
-                                    testCase.ConfigureTopic(options);
-                                }
-                            );
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(
-                                BillingSubscriptionLogicalName,
-                                createOptionsRecorder.ConfigureSubscription
+                        RegisterEntities(builder, testCase, scope, topicName, createOptionsRecorder);
+                    }
+                );
+            }
+        );
+    }
+
+    private static void RegisterEntities(
+        YetAnotherBusWrapperBuilder builder,
+        ITopicProvisioningTestCase testCase,
+        TestCaseScope scope,
+        string topicName,
+        CreateOptionsRecorder createOptionsRecorder
+    )
+    {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.AddTopic<OrderPlaced>(
+            testCase.TopicLogicalName,
+            topic =>
+            {
+                topic.ConfigureCreateOptions(createOptionsRecorder.ConfigureTopic);
+                topic.Options.Configure(
+                    options =>
+                    {
+                        options.TopicName = topicName;
+                        testCase.ConfigureTopic(options);
+                    }
+                );
+                topic.AddSubscription<BillingConsumer>(
+                    testCase.BillingSubscriptionLogicalName,
+                    subscription =>
+                    {
+                        subscription.ConfigureCreateOptions(createOptionsRecorder.ConfigureSubscription);
+                        subscription.Options.Configure(
+                            options => ConfigureSubscription(
+                                testCase,
+                                testCase.BillingSubscriptionLogicalName,
+                                options
                             )
-                            .Configure(
-                                options => ConfigureSubscription(testCase, BillingSubscriptionLogicalName, options)
-                            );
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(
-                                ShippingSubscriptionLogicalName,
-                                createOptionsRecorder.ConfigureSubscription
+                        );
+                    }
+                );
+                topic.AddSubscription<ShippingConsumer>(
+                    testCase.ShippingSubscriptionLogicalName,
+                    subscription =>
+                    {
+                        subscription.ConfigureCreateOptions(createOptionsRecorder.ConfigureSubscription);
+                        subscription.Options.Configure(
+                            options => ConfigureSubscription(
+                                testCase,
+                                testCase.ShippingSubscriptionLogicalName,
+                                options
                             )
-                            .Configure(
-                                options => ConfigureSubscription(testCase, ShippingSubscriptionLogicalName, options)
-                            );
+                        );
                     }
                 );
             }

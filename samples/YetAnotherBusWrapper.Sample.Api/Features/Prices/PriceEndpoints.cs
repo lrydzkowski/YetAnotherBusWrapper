@@ -20,7 +20,7 @@ internal static class PriceEndpoints
     {
         SendResult result = await sender.SendAsync(
             new PriceChanged(request.ProductId, request.Price),
-            cancellationToken: cancellationToken
+            cancellationToken
         );
 
         return TypedResults.Ok(result);
@@ -46,7 +46,7 @@ internal static class PriceEndpoints
             request.ApplicationName ?? CacheInvalidatedConsumer.ApplicationName,
             request.ProductId
         );
-        SendResult result = await sender.SendAsync(message, cancellationToken: cancellationToken);
+        SendResult result = await sender.SendAsync(message, cancellationToken);
 
         return TypedResults.Ok(result);
     }

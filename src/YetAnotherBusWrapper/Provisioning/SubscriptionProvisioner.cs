@@ -8,7 +8,7 @@ namespace YetAnotherBusWrapper.Provisioning;
 
 internal sealed class SubscriptionProvisioner
 {
-    private readonly ServiceBusClientProvider _clientProvider;
+    private readonly EntityClientProvider _clientProvider;
     private readonly EntityNameResolver _entityNameResolver;
     private readonly EntityOptionsStore _optionsStore;
     private readonly YetAnotherBusWrapperRegistry _registry;
@@ -17,7 +17,7 @@ internal sealed class SubscriptionProvisioner
     public SubscriptionProvisioner(
         YetAnotherBusWrapperRegistry registry,
         EntityOptionsStore optionsStore,
-        ServiceBusClientProvider clientProvider,
+        EntityClientProvider clientProvider,
         EntityNameResolver entityNameResolver,
         ILogger<SubscriptionProvisioner> logger
     )
@@ -26,36 +26,37 @@ internal sealed class SubscriptionProvisioner
         _optionsStore = optionsStore;
         _clientProvider = clientProvider;
         _entityNameResolver = entityNameResolver;
-        _runner = new ProvisioningRunner(logger);
+        _runner = new ProvisioningRunner(optionsStore, logger);
     }
 
-    public async Task CreateSubscriptionsAsync(CancellationToken cancellationToken)
+    public Task CreateSubscriptionsAsync(CancellationToken cancellationToken)
+    {
+        return _runner.CreateAsync(GetCandidates(), cancellationToken);
+    }
+
+    public Task DeleteSubscriptionsAsync(CancellationToken cancellationToken)
+    {
+        return _runner.DeleteAsync(GetCandidates(), cancellationToken);
+    }
+
+    private IEnumerable<ProvisioningCandidate> GetCandidates()
     {
         foreach (SubscriptionRegistration registration in _registry.Subscriptions)
         {
             TopicOptions topicOptions = _optionsStore.GetTopic(registration.TopicLogicalEntityName);
             SubscriptionOptions options = _optionsStore.GetSubscription(registration.LogicalEntityName);
-            if (!topicOptions.Enabled || !options.Enabled || !options.CreateOnStartup)
+            if (!topicOptions.Enabled || !options.Enabled)
             {
                 continue;
             }
 
-            await _runner.CreateAsync(CreateEntity(registration, topicOptions, options), cancellationToken);
-        }
-    }
-
-    public async Task DeleteSubscriptionsAsync(CancellationToken cancellationToken)
-    {
-        foreach (SubscriptionRegistration registration in _registry.Subscriptions)
-        {
-            TopicOptions topicOptions = _optionsStore.GetTopic(registration.TopicLogicalEntityName);
-            SubscriptionOptions options = _optionsStore.GetSubscription(registration.LogicalEntityName);
-            if (!topicOptions.Enabled || !options.Enabled || !options.DeleteOnShutdown)
-            {
-                continue;
-            }
-
-            await _runner.DeleteAsync(CreateEntity(registration, topicOptions, options), cancellationToken);
+            yield return new ProvisioningCandidate(
+                options.CreateOnStartup,
+                options.FailStartupOnProvisioningError,
+                options.DeleteOnShutdown,
+                registration.GetNamespaceName(),
+                () => CreateEntity(registration, topicOptions, options)
+            );
         }
     }
 
@@ -67,14 +68,10 @@ internal sealed class SubscriptionProvisioner
     {
         return new ProvisionedSubscription(
             registration,
-            topicOptions,
             options,
-            _clientProvider.GetAdministrationClient(
-                topicOptions.ConnectionString!,
-                topicOptions.AdministrationConnectionString,
-                topicOptions.ClientRetry
-            ),
-            _entityNameResolver
+            _clientProvider.GetTopicAdministrationClient(registration.TopicLogicalEntityName),
+            _entityNameResolver.ResolveTopicName(topicOptions),
+            _entityNameResolver.ResolveSubscriptionName(options)
         );
     }
 }

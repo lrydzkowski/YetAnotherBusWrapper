@@ -1,0 +1,53 @@
+﻿{
+  TestCaseId: 13,
+  Started: true,
+  EntitiesAfterStart: [
+    ns-topic-defaults-t013-orders
+  ],
+  EntitiesAfterStop: [
+    ns-topic-defaults-t013-orders
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'ns-topic-defaults-t013-orders') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'refunds' (entity name 'ns-topic-defaults-t013-refunds') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'returns' (entity name 'ns-topic-defaults-t013-returns') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'ns-topic-defaults-t013-orders/billing') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'ns-topic-defaults-t013-orders/shipping') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Topic 'orders' already exists (entity name 'ns-topic-defaults-t013-orders')
+    },
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'returns' (entity name 'ns-topic-defaults-t013-returns')
+    },
+    {
+      Level: Error,
+      Logger: SubscriptionProvisioner,
+      Message: Failed to create subscription 'orders/shipping' (entity name 'ns-topic-defaults-t013-orders/shipping')
+    }
+  ],
+  ThrownException: null
+}

@@ -18,7 +18,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Sending;
 public class SendingTests
 {
     private const string Feature = "sending";
-    private const string LogicalEntityName = "orders";
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -43,7 +42,7 @@ public class SendingTests
     private async Task<SendingTestResult> RunAsync(ISendingTestCase testCase, CancellationToken cancellationToken)
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
 
         SendResult? sendResult = null;
         ThrownException? thrownException = null;
@@ -52,7 +51,7 @@ public class SendingTests
             using IHost host = BuildHost(testCase, scope, queueName);
             await host.StartAsync(cancellationToken);
             IMessageSender<OrderPlaced> sender = host.Services.GetRequiredService<IMessageSender<OrderPlaced>>();
-            sendResult = await sender.SendAsync(testCase.Message, cancellationToken: cancellationToken);
+            sendResult = await SendAsync(sender, testCase, GetSendToken(testCase, cancellationToken));
             await host.StopAsync(cancellationToken);
         }
         catch (Exception exception)
@@ -72,6 +71,39 @@ public class SendingTests
         );
     }
 
+    private static async Task<string> PrepareQueueAsync(
+        ISendingTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
+    private static CancellationToken GetSendToken(ISendingTestCase testCase, CancellationToken cancellationToken)
+    {
+        return testCase.CancelSend ? new CancellationToken(canceled: true) : cancellationToken;
+    }
+
+    private static async Task<SendResult> SendAsync(
+        IMessageSender<OrderPlaced> sender,
+        ISendingTestCase testCase,
+        CancellationToken cancellationToken
+    )
+    {
+        if (testCase.SendWithTokenOnly)
+        {
+            return await sender.SendAsync(testCase.Message, cancellationToken);
+        }
+
+        return await sender.SendAsync(testCase.Message, cancellationToken: cancellationToken);
+    }
+
     private static IHost BuildHost(ISendingTestCase testCase, TestCaseScope scope, string queueName)
     {
         return TestHostBuilder.Build(
@@ -79,14 +111,15 @@ public class SendingTests
             services => services.AddYetAnotherBusWrapper(
                 builder =>
                 {
-                    builder.AddQueue<OrderPlaced>(LogicalEntityName, configureMessage: testCase.ConfigureMessage)
-                        .Configure(
-                            options =>
-                            {
-                                options.ConnectionString = scope.ConnectionString;
-                                options.QueueName = queueName;
-                            }
-                        );
+                    builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                    builder.AddQueue<OrderPlaced>(
+                        testCase.QueueLogicalName,
+                        queue =>
+                        {
+                            queue.ConfigureMessage(testCase.ConfigureMessage);
+                            queue.Options.Configure(options => options.QueueName = queueName);
+                        }
+                    );
                     testCase.ConfigureBus(builder);
                 }
             )

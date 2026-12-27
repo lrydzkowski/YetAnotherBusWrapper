@@ -1,0 +1,25 @@
+﻿{
+  TestCaseId: 6,
+  QueueSend: {
+    Result: null,
+    ThrownException: {
+      Message: A task was canceled.,
+      TypeName: TaskCanceledException
+    }
+  },
+  TopicSend: null,
+  QueuedMessageIds: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'best-effort-sending-t006-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'best-effort-sending-t006-orders') uses namespace 'events'
+    }
+  ],
+  ThrownException: null
+}

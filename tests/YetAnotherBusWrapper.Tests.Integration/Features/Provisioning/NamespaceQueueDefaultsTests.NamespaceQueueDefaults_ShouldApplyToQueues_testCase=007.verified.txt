@@ -1,0 +1,28 @@
+﻿{
+  TestCaseId: 7,
+  Started: true,
+  QueuesAfterStart: [
+    ns-queue-defaults-t007-invoices
+  ],
+  QueuesAfterStop: [
+    ns-queue-defaults-t007-invoices
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'ns-queue-defaults-t007-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'invoices' (entity name 'ns-queue-defaults-t007-invoices') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'invoices' (entity name 'ns-queue-defaults-t007-invoices')
+    }
+  ],
+  ThrownException: null
+}

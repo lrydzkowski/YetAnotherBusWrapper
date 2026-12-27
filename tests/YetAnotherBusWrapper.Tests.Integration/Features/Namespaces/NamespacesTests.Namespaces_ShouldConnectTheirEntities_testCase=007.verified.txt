@@ -1,0 +1,45 @@
+﻿{
+  TestCaseId: 7,
+  FirstWebSocketCount: 1,
+  SecondWebSocketCount: 0,
+  EntitiesAfterStart: [
+    namespaces-t007-orders
+  ],
+  SendOutcomes: [
+    {
+      SenderKey: orders,
+      Outcome: {
+        Result: {
+          Status: Sent,
+          MessageIds: [
+            Guid_1
+          ]
+        },
+        ThrownException: null
+      }
+    }
+  ],
+  Deliveries: [],
+  Health: [
+    {
+      Name: yetanotherbuswrapper-queue-orders,
+      Status: Healthy,
+      Description: The queue 'orders' (entity name 'namespaces-t007-orders') exists.
+    }
+  ],
+  EntitiesAfterStop: [
+    namespaces-t007-orders
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'namespaces-t007-orders') uses the default namespace
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ]
+}

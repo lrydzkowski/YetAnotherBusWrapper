@@ -19,12 +19,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.DisabledEntities;
 [Collection(EmulatorTestCollection4.CollectionName)]
 public class DisabledEntitiesTests
 {
-    public const string BillingSubscriptionLogicalName = "billing";
-    public const string ShippingSubscriptionLogicalName = "shipping";
-
     private const string Feature = "disabled-entities";
-    private const string QueueLogicalEntityName = "reports";
-    private const string TopicLogicalEntityName = "orders";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -72,11 +67,11 @@ public class DisabledEntitiesTests
             entitiesAfterStart = await GetEntitiesAsync(scope, cancellationToken);
             queueSend = await SendOutcomeDto.CaptureAsync(
                 () => host.Services.GetRequiredService<IMessageSender<ReportGenerated>>()
-                    .SendAsync(new ReportGenerated(1, "report-1"), cancellationToken: cancellationToken)
+                    .SendAsync(testCase.QueueMessage, cancellationToken: cancellationToken)
             );
             topicSend = await SendOutcomeDto.CaptureAsync(
                 () => host.Services.GetRequiredService<IMessageSender<OrderPlaced>>()
-                    .SendAsync(new OrderPlaced("order-001", 2, OrderStatus.New), cancellationToken: cancellationToken)
+                    .SendAsync(testCase.TopicMessage, cancellationToken: cancellationToken)
             );
             await queueRecorder.WaitForDeliveriesAsync(
                 testCase.ExpectedQueueDeliveries,
@@ -147,23 +142,58 @@ public class DisabledEntitiesTests
                 services.AddSingleton(queueRecorder);
                 services.AddKeyedSingleton(BillingConsumer.RecorderKey, billingRecorder);
                 services.AddKeyedSingleton(ShippingConsumer.RecorderKey, shippingRecorder);
-                services.AddYetAnotherBusWrapper(
-                    builder =>
-                    {
-                        builder.AddQueue<ReportGenerated>(QueueLogicalEntityName)
-                            .Configure(options => ConfigureQueue(testCase, scope, options));
-                        builder.AddQueueConsumer<RecordingConsumer<ReportGenerated>, ReportGenerated>();
-                        builder.AddTopic<OrderPlaced>(TopicLogicalEntityName)
-                            .Configure(options => ConfigureTopic(testCase, scope, options));
-                        builder.AddTopicConsumer<BillingConsumer, OrderPlaced>(BillingSubscriptionLogicalName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, BillingSubscriptionLogicalName, options)
-                            );
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(ShippingSubscriptionLogicalName)
-                            .Configure(
-                                options => ConfigureSubscription(testCase, ShippingSubscriptionLogicalName, options)
-                            );
-                    }
+                services.AddYetAnotherBusWrapper(builder => RegisterEntities(builder, testCase, scope));
+            }
+        );
+    }
+
+    private static void RegisterEntities(
+        YetAnotherBusWrapperBuilder builder,
+        IDisabledEntitiesTestCase testCase,
+        TestCaseScope scope
+    )
+    {
+        builder.AddNamespace()
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    testCase.ConfigureQueueNamespace(options);
+                }
+            );
+        builder.AddNamespace(testCase.TopicNamespaceName)
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    testCase.ConfigureTopicNamespace(options);
+                }
+            );
+        builder.AddQueue<ReportGenerated>(
+            testCase.QueueLogicalName,
+            queue =>
+            {
+                queue.Options.Configure(options => ConfigureQueue(testCase, scope, options));
+                queue.AddConsumer<RecordingConsumer<ReportGenerated>>();
+            }
+        );
+        builder.AddTopic<OrderPlaced>(
+            testCase.TopicLogicalName,
+            topic =>
+            {
+                topic.UseNamespace(testCase.TopicNamespaceName);
+                topic.Options.Configure(options => ConfigureTopic(testCase, scope, options));
+                topic.AddSubscription<BillingConsumer>(
+                    testCase.BillingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
+                    )
+                );
+                topic.AddSubscription<ShippingConsumer>(
+                    testCase.ShippingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
+                    )
                 );
             }
         );
@@ -171,31 +201,24 @@ public class DisabledEntitiesTests
 
     private static void ConfigureQueue(IDisabledEntitiesTestCase testCase, TestCaseScope scope, QueueOptions options)
     {
-        options.ConnectionString = scope.ConnectionString;
-        options.AdministrationConnectionString = scope.AdministrationConnectionString;
-        options.QueueName = scope.GetQueueName(QueueLogicalEntityName);
-        options.CreateOnStartup = true;
+        options.QueueName = scope.GetQueueName(testCase.QueueLogicalName);
         testCase.ConfigureQueue(options);
     }
 
     private static void ConfigureTopic(IDisabledEntitiesTestCase testCase, TestCaseScope scope, TopicOptions options)
     {
-        options.ConnectionString = scope.ConnectionString;
-        options.AdministrationConnectionString = scope.AdministrationConnectionString;
-        options.TopicName = scope.GetTopicName(TopicLogicalEntityName);
-        options.CreateOnStartup = true;
+        options.TopicName = scope.GetTopicName(testCase.TopicLogicalName);
         testCase.ConfigureTopic(options);
     }
 
     private static void ConfigureSubscription(
         IDisabledEntitiesTestCase testCase,
-        string subscriptionLogicalName,
+        string subscriptionName,
         SubscriptionOptions options
     )
     {
-        options.SubscriptionName = subscriptionLogicalName;
-        options.CreateOnStartup = true;
-        testCase.ConfigureSubscription(subscriptionLogicalName, options);
+        options.SubscriptionName = subscriptionName;
+        testCase.ConfigureSubscription(subscriptionName, options);
     }
 }
 

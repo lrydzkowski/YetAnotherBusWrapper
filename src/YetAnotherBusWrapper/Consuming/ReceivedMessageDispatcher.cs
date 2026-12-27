@@ -2,41 +2,55 @@ using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using YetAnotherBusWrapper.Abstractions;
-using YetAnotherBusWrapper.Registration;
+using YetAnotherBusWrapper.Extensions;
 using YetAnotherBusWrapper.Serialization;
 
 namespace YetAnotherBusWrapper.Consuming;
 
 internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMessageDispatcher
 {
+    private const int MaxDeadLetterTextLength = 4096;
+
+    private readonly IMessageSerializer _applicationSerializer;
     private readonly Type _consumerType;
+    private readonly Func<IMessageSerializer?> _getEntitySerializer;
     private readonly ILogger<ReceivedMessageDispatcher<TMessage>> _logger;
     private readonly string _logicalEntityName;
-    private readonly IMessageSerializer _serializer;
 
     public ReceivedMessageDispatcher(
-        ConsumerRegistration consumer,
-        IMessageSerializer serializer,
+        Type consumerType,
+        string logicalEntityName,
+        Func<IMessageSerializer?> getEntitySerializer,
+        IMessageSerializer applicationSerializer,
         ILogger<ReceivedMessageDispatcher<TMessage>> logger
     )
     {
-        _logicalEntityName = consumer.LogicalEntityName;
-        _consumerType = consumer.ConsumerType;
-        _serializer = serializer;
+        _logicalEntityName = logicalEntityName;
+        _consumerType = consumerType;
+        _getEntitySerializer = getEntitySerializer;
+        _applicationSerializer = applicationSerializer;
         _logger = logger;
     }
 
     public async Task DispatchAsync(
         IServiceProvider serviceProvider,
-        ServiceBusReceivedMessage message,
+        ReceivedMessage receivedMessage,
         CancellationToken cancellationToken
     )
     {
+        ServiceBusReceivedMessage message = receivedMessage.Message;
         string correlationId = GetCorrelationId(message);
         using IDisposable? loggingScope = BeginMessageLoggingScope(message, correlationId);
-        TMessage deserializedMessage = Deserialize(message);
-        MessageContext context = CreateContext(message, correlationId);
-        await ConsumeAsync(serviceProvider, deserializedMessage, context, cancellationToken);
+        try
+        {
+            TMessage deserializedMessage = Deserialize(message);
+            MessageContext context = CreateContext(message, correlationId);
+            await ConsumeAsync(serviceProvider, deserializedMessage, context, cancellationToken);
+        }
+        catch (DeadLetterException exception)
+        {
+            await DeadLetterAsync(receivedMessage, exception);
+        }
     }
 
     private static string GetCorrelationId(ServiceBusReceivedMessage message)
@@ -59,7 +73,9 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
     {
         try
         {
-            return _serializer.Deserialize<TMessage>(message);
+            IMessageSerializer serializer = _getEntitySerializer() ?? _applicationSerializer;
+
+            return serializer.Deserialize<TMessage>(message);
         }
         catch (Exception exception)
         {
@@ -106,6 +122,23 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
         }
     }
 
+    private async Task DeadLetterAsync(ReceivedMessage receivedMessage, DeadLetterException exception)
+    {
+        try
+        {
+            await receivedMessage.DeadLetterAsync(
+                exception.Reason.Truncate(MaxDeadLetterTextLength),
+                exception.Description?.Truncate(MaxDeadLetterTextLength),
+                CancellationToken.None
+            );
+        }
+        catch (Exception deadLetteringException)
+        {
+            LogDeadLetteringFailed(deadLetteringException, receivedMessage.Message.MessageId, _logicalEntityName);
+            throw;
+        }
+    }
+
     [LoggerMessage(
         Level = LogLevel.Information,
         Message =
@@ -134,4 +167,10 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
         string messageId,
         string logicalEntityName
     );
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Failed to dead-letter message '{MessageId}' from '{LogicalEntityName}'"
+    )]
+    private partial void LogDeadLetteringFailed(Exception exception, string messageId, string logicalEntityName);
 }

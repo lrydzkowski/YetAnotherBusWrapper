@@ -41,7 +41,7 @@ internal sealed partial class EntityNameResolver
         return Resolve(EntityKind.Subscription, options.SubscriptionName!, options.UseInstanceSuffix);
     }
 
-    public string Resolve(EntityKind kind, string configuredName, bool useInstanceSuffix)
+    private string Resolve(EntityKind kind, string configuredName, bool useInstanceSuffix)
     {
         return _resolvedNames.GetOrAdd(
             (kind, configuredName, useInstanceSuffix),
@@ -128,7 +128,7 @@ internal sealed partial class EntityNameResolver
 
     private static string Cut(string name, int maxLength)
     {
-        return name[..maxLength].TrimEnd('-');
+        return name.Length <= maxLength ? name : name[..maxLength].TrimEnd('-');
     }
 
     private static string HashInstanceSuffix(string instanceSuffix)

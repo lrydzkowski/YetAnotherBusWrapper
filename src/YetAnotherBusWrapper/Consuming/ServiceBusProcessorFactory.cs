@@ -2,18 +2,19 @@ using Azure.Messaging.ServiceBus;
 using YetAnotherBusWrapper.Clients;
 using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Options;
+using YetAnotherBusWrapper.Serialization;
 
 namespace YetAnotherBusWrapper.Consuming;
 
 internal sealed class ServiceBusProcessorFactory
 {
-    private readonly ServiceBusClientProvider _clientProvider;
+    private readonly EntityClientProvider _clientProvider;
     private readonly EntityNameResolver _entityNameResolver;
     private readonly EntityOptionsStore _optionsStore;
 
     public ServiceBusProcessorFactory(
         EntityOptionsStore optionsStore,
-        ServiceBusClientProvider clientProvider,
+        EntityClientProvider clientProvider,
         EntityNameResolver entityNameResolver
     )
     {
@@ -33,11 +34,21 @@ internal sealed class ServiceBusProcessorFactory
             && _optionsStore.GetSubscription(subscriptionLogicalEntityName).Enabled;
     }
 
+    public IMessageSerializer? GetQueueSerializer(string logicalEntityName)
+    {
+        return _optionsStore.GetQueue(logicalEntityName).MessageSerializer;
+    }
+
+    public IMessageSerializer? GetTopicSerializer(string logicalEntityName)
+    {
+        return _optionsStore.GetTopic(logicalEntityName).MessageSerializer;
+    }
+
     public IProcessorAdapter CreateQueueProcessor(string logicalEntityName, ProcessorHandlers handlers)
     {
         QueueOptions options = _optionsStore.GetQueue(logicalEntityName);
         QueueConsumerOptions consumerOptions = _optionsStore.GetQueueConsumer(logicalEntityName);
-        ServiceBusClient client = _clientProvider.GetClient(options.ConnectionString!, options.ClientRetry);
+        ServiceBusClient client = _clientProvider.GetQueueClient(logicalEntityName);
         string queueName = _entityNameResolver.ResolveQueueName(options);
 
         if (consumerOptions.SessionsEnabled)
@@ -62,7 +73,7 @@ internal sealed class ServiceBusProcessorFactory
     {
         TopicOptions topicOptions = _optionsStore.GetTopic(topicLogicalEntityName);
         SubscriptionOptions subscriptionOptions = _optionsStore.GetSubscription(subscriptionLogicalEntityName);
-        ServiceBusClient client = _clientProvider.GetClient(topicOptions.ConnectionString!, topicOptions.ClientRetry);
+        ServiceBusClient client = _clientProvider.GetTopicClient(topicLogicalEntityName);
         string topicName = _entityNameResolver.ResolveTopicName(topicOptions);
         string subscriptionName = _entityNameResolver.ResolveSubscriptionName(subscriptionOptions);
 

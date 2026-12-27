@@ -8,13 +8,18 @@ through.
 
 ### Entities
 
+**Namespace**:
+The Service Bus container that holds entities and is the unit an
+application connects to.
+_Avoid_: server, instance, endpoint
+
 **Entity**:
 A queue, topic, or subscription in a Service Bus namespace.
 _Avoid_: resource, channel, endpoint
 
 **Logical entity name**:
-The name an application uses to refer to an entity in its own options,
-independent of the actual name in the namespace.
+The name an application uses to refer to an entity in its own options. The
+entity name is built from it unless the options set a different name.
 _Avoid_: key, alias
 
 **Entity name**:
@@ -40,13 +45,13 @@ _Avoid_: infrastructure management, entity creation
 ### Messages
 
 **Message type**:
-The .NET type of a message body. Each message type belongs to exactly one
-queue or topic.
+The .NET type of a message body. A message type can belong to several queues
+and topics, and each queue or topic carries one message type.
 _Avoid_: payload type, data type, TData
 
 **Sender**:
 The component that serializes messages of one message type and sends
-them to their queue or topic.
+them to one queue or topic.
 _Avoid_: publisher, producer
 
 **Best-effort sender**:
@@ -68,10 +73,46 @@ _Avoid_: operation ID, trace ID
 
 **Retry**:
 A further delivery of a message after its consumer failed, repeated until the
-entity's max delivery count is reached.
+entity's max delivery count is reached or the message is dead-lettered.
 _Avoid_: abandon, requeue
 
 **Dead-letter queue**:
-The subqueue of a queue or subscription that holds messages whose consumer
-failed on every allowed delivery.
+The subqueue of a queue or subscription that holds messages that were
+dead-lettered or whose consumer failed on every allowed delivery.
 _Avoid_: poison queue, error queue
+
+**Dead-lettering**:
+Giving up on a message at once by moving it to the dead-letter queue, without
+further retries.
+_Avoid_: rejecting, discarding
+
+### Load testing
+
+**Sender API**:
+The load-tested application that accepts HTTP requests and sends messages to
+the queue or the topic.
+_Avoid_: publisher API, producer API
+
+**Queue Consumer API**:
+The load-tested application whose consumer handles messages from the queue.
+_Avoid_: queue receiver API, queue listener
+
+**Topic Consumer API**:
+The load-tested application whose consumer handles messages from the topic's
+subscription.
+_Avoid_: topic receiver API, subscriber API
+
+**Smoke test**:
+A short check that a message sent through the Sender API reaches a consumer,
+for both the queue and the topic.
+_Avoid_: sanity test, health check
+
+**Performance test**:
+A load test that holds a constant request rate for one hour to measure
+throughput and latency and to reveal resource growth.
+_Avoid_: soak test, average load test, stress test
+
+**End-to-end latency**:
+The time from when the Sender API creates a message to when a consumer
+starts handling it.
+_Avoid_: delivery time, lag

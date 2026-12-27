@@ -1,0 +1,24 @@
+﻿{
+  TestCaseId: 8,
+  Started: true,
+  QueuesAfterStart: [],
+  QueuesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'ns-queue-defaults-t008-orders') uses namespace 'own'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'invoices' (entity name 'ns-queue-defaults-t008-invoices') uses namespace 'own'
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to create queue 'invoices' (entity name 'ns-queue-defaults-t008-invoices')
+    }
+  ],
+  ThrownException: null
+}

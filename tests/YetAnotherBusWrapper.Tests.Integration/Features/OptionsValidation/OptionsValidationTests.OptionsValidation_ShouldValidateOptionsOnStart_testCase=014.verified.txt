@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 14,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Default namespace requires Credential when FullyQualifiedNamespace is set.,
+    TypeName: OptionsValidationException
+  }
+}

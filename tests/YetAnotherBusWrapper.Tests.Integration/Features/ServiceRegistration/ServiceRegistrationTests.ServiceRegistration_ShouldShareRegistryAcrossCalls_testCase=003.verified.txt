@@ -1,0 +1,44 @@
+﻿{
+  TestCaseId: 3,
+  HostedServiceRegistrations: 1,
+  EntitiesAfterRun: [
+    service-registration-t003-orders,
+    service-registration-t003-orders-copy
+  ],
+  SendOutcomes: [],
+  OrderDeliveries: [],
+  ReportDeliveries: [],
+  RemainingMessages: [
+    {
+      EntityName: service-registration-t003-orders,
+      Messages: []
+    },
+    {
+      EntityName: service-registration-t003-orders-copy,
+      Messages: []
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'service-registration-t003-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders-copy' (entity name 'service-registration-t003-orders-copy') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'service-registration-t003-orders')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders-copy' (entity name 'service-registration-t003-orders-copy')
+    }
+  ],
+  ThrownException: null
+}

@@ -20,9 +20,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Shutdown;
 public class ShutdownTests
 {
     private const string Feature = "shutdown";
-    private const string TopicLogicalEntityName = "orders";
-    private const string BillingSubscriptionName = "billing";
-    private const string ShippingSubscriptionName = "shipping";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -49,7 +46,7 @@ public class ShutdownTests
     private async Task<ShutdownTestResult> RunAsync(IShutdownTestCase testCase, CancellationToken cancellationToken)
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string topicName = scope.GetTopicName(TopicLogicalEntityName);
+        string topicName = scope.GetTopicName(testCase.TopicLogicalName);
         BusyConsumerSignal billingSignal = new(testCase.ConsumerBusyDuration, testCase.ConsumerObservesCancellation);
         DeliveryRecorder<OrderPlaced> shippingRecorder = new();
 
@@ -58,10 +55,10 @@ public class ShutdownTests
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(scope, topicName, billingSignal, shippingRecorder);
+            using IHost host = BuildHost(testCase, scope, topicName, billingSignal, shippingRecorder);
             await host.StartAsync(cancellationToken);
             subscriptionsAfterStart = await scope.Inspector.GetSubscriptionsAsync(topicName, cancellationToken);
-            await SendAsync(host, cancellationToken);
+            await SendAsync(host, testCase.Message, cancellationToken);
             await billingSignal.WaitUntilStartedAsync(DeliveryTimeout, cancellationToken);
             await shippingRecorder.WaitForDeliveriesAsync(1, DeliveryTimeout, cancellationToken);
             await StopAsync(host, testCase.StopTimeout, cancellationToken);
@@ -83,6 +80,7 @@ public class ShutdownTests
     }
 
     private static IHost BuildHost(
+        IShutdownTestCase testCase,
         TestCaseScope scope,
         string topicName,
         BusyConsumerSignal billingSignal,
@@ -95,40 +93,60 @@ public class ShutdownTests
             {
                 services.AddSingleton(billingSignal);
                 services.AddKeyedSingleton(ShippingConsumer.RecorderKey, shippingRecorder);
-                services.AddYetAnotherBusWrapper(
-                    builder =>
+                services.AddYetAnotherBusWrapper(builder => RegisterEntities(builder, testCase, scope, topicName));
+            }
+        );
+    }
+
+    private static void RegisterEntities(
+        YetAnotherBusWrapperBuilder builder,
+        IShutdownTestCase testCase,
+        TestCaseScope scope,
+        string topicName
+    )
+    {
+        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.AddTopic<OrderPlaced>(
+            testCase.TopicLogicalName,
+            topic =>
+            {
+                topic.Options.Configure(
+                    options =>
                     {
-                        builder.AddTopic<OrderPlaced>(TopicLogicalEntityName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                                    options.TopicName = topicName;
-                                    options.CreateOnStartup = true;
-                                }
-                            );
-                        builder.AddTopicConsumer<BusyConsumer, OrderPlaced>(BillingSubscriptionName)
-                            .Configure(options => ConfigureSubscription(BillingSubscriptionName, options));
-                        builder.AddTopicConsumer<ShippingConsumer, OrderPlaced>(ShippingSubscriptionName)
-                            .Configure(options => ConfigureSubscription(ShippingSubscriptionName, options));
+                        options.TopicName = topicName;
+                        testCase.ConfigureTopic(options);
                     }
+                );
+                topic.AddSubscription<BusyConsumer>(
+                    testCase.BillingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.BillingSubscriptionName, options)
+                    )
+                );
+                topic.AddSubscription<ShippingConsumer>(
+                    testCase.ShippingSubscriptionName,
+                    subscription => subscription.Options.Configure(
+                        options => ConfigureSubscription(testCase, testCase.ShippingSubscriptionName, options)
+                    )
                 );
             }
         );
     }
 
-    private static void ConfigureSubscription(string subscriptionName, SubscriptionOptions options)
+    private static void ConfigureSubscription(
+        IShutdownTestCase testCase,
+        string subscriptionName,
+        SubscriptionOptions options
+    )
     {
         options.SubscriptionName = subscriptionName;
-        options.CreateOnStartup = true;
-        options.DeleteOnShutdown = true;
+        testCase.ConfigureSubscription(subscriptionName, options);
     }
 
-    private static async Task SendAsync(IHost host, CancellationToken cancellationToken)
+    private static async Task SendAsync(IHost host, OrderPlaced message, CancellationToken cancellationToken)
     {
         IMessageSender<OrderPlaced> sender = host.Services.GetRequiredService<IMessageSender<OrderPlaced>>();
-        await sender.SendAsync(new OrderPlaced("order-1", 1, OrderStatus.New), cancellationToken: cancellationToken);
+        await sender.SendAsync(message, cancellationToken: cancellationToken);
     }
 
     private static async Task StopAsync(IHost host, TimeSpan stopTimeout, CancellationToken cancellationToken)

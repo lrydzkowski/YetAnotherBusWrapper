@@ -1,0 +1,22 @@
+﻿{
+  TestCaseId: 8,
+  EntitiesAfterStart: [],
+  DeliveredMessages: [],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'default-names-t008-orders' (entity name 'default-names-t008-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'default-names-t008-order-events' (entity name 'default-names-t008-order-events') uses the default namespace
+    }
+  ],
+  ThrownException: {
+    Message: Subscription name '___' contains no letters or digits.,
+    TypeName: InvalidOperationException
+  }
+}

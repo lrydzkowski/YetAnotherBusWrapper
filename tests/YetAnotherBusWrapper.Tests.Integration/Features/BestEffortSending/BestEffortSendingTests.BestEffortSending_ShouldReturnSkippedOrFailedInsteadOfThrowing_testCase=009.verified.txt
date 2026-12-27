@@ -1,0 +1,38 @@
+﻿{
+  TestCaseId: 9,
+  QueueSend: {
+    Result: {
+      Status: Failed,
+      MessageIds: [],
+      OversizedMessageIndexes: [
+        0
+      ]
+    },
+    ThrownException: null
+  },
+  TopicSend: null,
+  QueuedMessageIds: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'best-effort-sending-t009-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'best-effort-sending-t009-orders') uses namespace 'events'
+    },
+    {
+      Level: Error,
+      Logger: MessageSender,
+      Message: Skipped message 'Guid_1' at index 0 sent to 'reports' because it doesn't fit into an empty batch of 262144 bytes
+    },
+    {
+      Level: Error,
+      Logger: MessageSender,
+      Message: Failed to send messages to queue 'reports'; 0 of 2 messages were sent
+    }
+  ],
+  ThrownException: null
+}

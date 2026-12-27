@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 49,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Topic 'orders' has a blank TopicName, which must be a name or left unset.,
+    TypeName: OptionsValidationException
+  }
+}

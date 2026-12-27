@@ -9,7 +9,10 @@ internal sealed class ServiceBusSessionProcessorAdapter : IProcessorAdapter
     public ServiceBusSessionProcessorAdapter(ServiceBusSessionProcessor processor, ProcessorHandlers handlers)
     {
         _processor = processor;
-        _processor.ProcessMessageAsync += args => handlers.ProcessMessageAsync(args.Message, args.CancellationToken);
+        _processor.ProcessMessageAsync += args => handlers.ProcessMessageAsync(
+            new ReceivedMessage(args.Message, args.DeadLetterMessageAsync),
+            args.CancellationToken
+        );
         _processor.ProcessErrorAsync += handlers.ProcessErrorAsync;
     }
 

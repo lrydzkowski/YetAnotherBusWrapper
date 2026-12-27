@@ -20,9 +20,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.ScheduledEnqueue;
 public class ScheduledEnqueueTests
 {
     private const string Feature = "scheduled-enqueue";
-    private const string LogicalEntityName = "orders";
 
-    private static readonly TimeSpan ScheduleDelay = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan EarlyDeliveryMargin = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
 
@@ -53,7 +51,7 @@ public class ScheduledEnqueueTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = await scope.CreateQueueAsync(LogicalEntityName, cancellationToken);
+        string queueName = await PrepareQueueAsync(testCase, scope, cancellationToken);
         DeliveryRecorder<OrderPlaced> recorder = new();
 
         SendResult? sendResult = null;
@@ -62,9 +60,9 @@ public class ScheduledEnqueueTests
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(scope, queueName, recorder);
+            using IHost host = BuildHost(testCase, scope, queueName, recorder);
             await host.StartAsync(cancellationToken);
-            DateTimeOffset scheduledEnqueueTime = TimeProvider.System.GetUtcNow().Add(ScheduleDelay);
+            DateTimeOffset scheduledEnqueueTime = TimeProvider.System.GetUtcNow().Add(testCase.ScheduleDelay);
             IMessageSender<OrderPlaced> sender = host.Services.GetRequiredService<IMessageSender<OrderPlaced>>();
             sendResult = await sender.SendAsync(
                 testCase.Messages,
@@ -99,7 +97,26 @@ public class ScheduledEnqueueTests
         );
     }
 
-    private static IHost BuildHost(TestCaseScope scope, string queueName, DeliveryRecorder<OrderPlaced> recorder)
+    private static async Task<string> PrepareQueueAsync(
+        IScheduledEnqueueTestCase testCase,
+        TestCaseScope scope,
+        CancellationToken cancellationToken
+    )
+    {
+        if (!testCase.QueueExistsBeforeStart)
+        {
+            return scope.GetQueueName(testCase.QueueLogicalName);
+        }
+
+        return await scope.CreateQueueAsync(testCase.QueueLogicalName, cancellationToken);
+    }
+
+    private static IHost BuildHost(
+        IScheduledEnqueueTestCase testCase,
+        TestCaseScope scope,
+        string queueName,
+        DeliveryRecorder<OrderPlaced> recorder
+    )
     {
         return TestHostBuilder.Build(
             scope.Logs,
@@ -109,15 +126,15 @@ public class ScheduledEnqueueTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.AddQueue<OrderPlaced>(LogicalEntityName)
-                            .Configure(
-                                options =>
-                                {
-                                    options.ConnectionString = scope.ConnectionString;
-                                    options.QueueName = queueName;
-                                }
-                            );
-                        builder.AddQueueConsumer<RecordingConsumer<OrderPlaced>, OrderPlaced>();
+                        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                        builder.AddQueue<OrderPlaced>(
+                            testCase.QueueLogicalName,
+                            queue =>
+                            {
+                                queue.Options.Configure(options => options.QueueName = queueName);
+                                queue.AddConsumer<RecordingConsumer<OrderPlaced>>();
+                            }
+                        );
                     }
                 );
             }

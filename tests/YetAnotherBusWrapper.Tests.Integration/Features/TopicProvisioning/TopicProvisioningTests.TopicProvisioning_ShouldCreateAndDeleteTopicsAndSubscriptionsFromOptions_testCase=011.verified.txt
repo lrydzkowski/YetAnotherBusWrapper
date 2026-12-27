@@ -1,0 +1,35 @@
+﻿{
+  TestCaseId: 11,
+  Started: false,
+  Stopped: false,
+  TopicCreateOptions: null,
+  SubscriptionCreateOptions: [],
+  TopicsAfterStart: [],
+  TopicsAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'topic-provisioning-t011-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/billing' (entity name 'topic-provisioning-t011-orders/billing') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'orders/shipping' (entity name 'topic-provisioning-t011-orders/shipping') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'orders' (entity name 'topic-provisioning-t011-orders')
+    }
+  ],
+  ThrownException: {
+    Message: Create options rejected.,
+    TypeName: InvalidOperationException
+  }
+}

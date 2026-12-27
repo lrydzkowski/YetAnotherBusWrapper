@@ -37,6 +37,11 @@
   Logs: [
     {
       Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'options-reload-t001-reports') uses the default namespace
+    },
+    {
+      Level: Information,
       Logger: QueueProvisioner,
       Message: Created queue 'reports' (entity name 'options-reload-t001-reports')
     },

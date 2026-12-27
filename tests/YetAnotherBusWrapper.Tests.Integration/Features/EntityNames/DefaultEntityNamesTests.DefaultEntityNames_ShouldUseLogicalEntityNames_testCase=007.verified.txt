@@ -1,0 +1,17 @@
+﻿{
+  TestCaseId: 7,
+  EntitiesAfterStart: [],
+  DeliveredMessages: [],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'default-names-t007-orders' (entity name 'default-names-t007-orders') uses the default namespace
+    }
+  ],
+  ThrownException: {
+    Message: Topic name '___' contains no letters or digits.,
+    TypeName: InvalidOperationException
+  }
+}

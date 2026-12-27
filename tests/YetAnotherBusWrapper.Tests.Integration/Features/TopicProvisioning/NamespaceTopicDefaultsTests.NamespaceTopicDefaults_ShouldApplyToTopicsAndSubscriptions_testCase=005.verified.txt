@@ -1,0 +1,19 @@
+﻿{
+  TestCaseId: 5,
+  Started: true,
+  EntitiesAfterStart: [],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'ns-topic-defaults-t005-orders') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'orders' (entity name 'ns-topic-defaults-t005-orders')
+    }
+  ],
+  ThrownException: null
+}

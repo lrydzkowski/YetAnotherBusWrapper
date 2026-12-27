@@ -1,0 +1,58 @@
+﻿{
+  TestCaseId: 16,
+  MaxDeliveryCount: 2,
+  FailurePlan: {
+    FailingDeliveryCount: 0
+  },
+  SentMessages: [],
+  SentRawMessages: [
+    {
+      MessageId: raw-001,
+      Body: {"orderId":"order-001","quantity":3,"status":"Paid"}
+    }
+  ],
+  Deliveries: [],
+  RemainingMessages: [],
+  DeadLetteredMessages: [
+    {
+      MessageId: raw-001,
+      CorrelationId: null,
+      Body: {"orderId":"order-001","quantity":3,"status":"Paid"},
+      DeliveryCount: 0,
+      DeadLetterReason: UnsupportedSchema,
+      DeadLetterDescription: The schema version isn't supported.
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'retries-t016-orders') uses the default namespace,
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'retries-t016-orders'),
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Error,
+      Logger: ReceivedMessageDispatcher,
+      Message: Failed to deserialize message 'raw-001' from 'orders' as 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced',
+      ExceptionType: DeadLetterException,
+      Scopes: [
+        {
+          CorrelationId: Guid_1,
+          DeliveryCount: 1,
+          LogicalEntityName: orders,
+          MessageId: raw-001,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    }
+  ],
+  ThrownException: null
+}

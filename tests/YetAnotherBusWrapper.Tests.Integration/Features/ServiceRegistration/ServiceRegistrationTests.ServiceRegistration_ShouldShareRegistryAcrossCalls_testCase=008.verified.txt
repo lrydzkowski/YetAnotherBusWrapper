@@ -1,0 +1,14 @@
+﻿{
+  TestCaseId: 8,
+  HostedServiceRegistrations: 0,
+  EntitiesAfterRun: [],
+  SendOutcomes: [],
+  OrderDeliveries: [],
+  ReportDeliveries: [],
+  RemainingMessages: [],
+  Logs: [],
+  ThrownException: {
+    Message: Namespace 'billing' is already registered.,
+    TypeName: InvalidOperationException
+  }
+}

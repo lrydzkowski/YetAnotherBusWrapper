@@ -14,7 +14,8 @@ public interface IMessageSender<in TMessage>
     /// </summary>
     /// <remarks>
     ///     A send split into several batches is not atomic. If a later batch fails, or a message doesn't fit into an
-    ///     empty batch, the batches sent before it stay sent.
+    ///     empty batch, the batches sent before it stay sent. With <see cref="SendOptions.SkipOversizedMessages" />,
+    ///     a message that doesn't fit into an empty batch is skipped and the remaining messages are sent.
     /// </remarks>
     Task<SendResult> SendAsync(
         IReadOnlyCollection<TMessage> messages,

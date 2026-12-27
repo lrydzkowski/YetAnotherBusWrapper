@@ -1,0 +1,18 @@
+﻿{
+  TestCaseId: 1,
+  UsedWebSockets: true,
+  Send: {
+    Result: {
+      Status: Sent,
+      MessageIds: [
+        Guid_1
+      ]
+    },
+    ThrownException: null
+  },
+  Deliveries: [],
+  RemainingMessageCount: 1,
+  HealthStatuses: {
+    yetanotherbuswrapper-queue-orders: Healthy
+  }
+}

@@ -17,8 +17,6 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning;
 public class ProvisioningTests
 {
     private const string Feature = "provisioning";
-    private const string LogicalEntityName = "orders";
-    private const int ExistingQueueMaxDeliveryCount = 3;
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();
@@ -46,9 +44,11 @@ public class ProvisioningTests
     )
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
-        string queueName = scope.GetQueueName(LogicalEntityName);
+        string queueName = scope.GetQueueName(testCase.QueueLogicalName);
         await PrepareExistingQueueAsync(testCase, scope, queueName, cancellationToken);
-        CreateOptionsRecorder createOptionsRecorder = new(testCase, scope.Inspector);
+        using CancellationTokenSource startSource =
+            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        CreateOptionsRecorder createOptionsRecorder = new(testCase, scope.Inspector, startSource);
 
         bool started = false;
         bool stopped = false;
@@ -57,7 +57,7 @@ public class ProvisioningTests
         try
         {
             using IHost host = BuildHost(testCase, scope, queueName, createOptionsRecorder);
-            await host.StartAsync(cancellationToken);
+            await host.StartAsync(startSource.Token);
             started = true;
             queueAfterStart = await scope.Inspector.GetQueueAsync(queueName, cancellationToken);
             await host.StopAsync(cancellationToken);
@@ -89,13 +89,13 @@ public class ProvisioningTests
         CancellationToken cancellationToken
     )
     {
-        if (!testCase.QueueExistsBeforeStart)
+        if (testCase.ExistingQueueMaxDeliveryCount is not { } maxDeliveryCount)
         {
             return;
         }
 
         await scope.Inspector.CreateQueueAsync(
-            new CreateQueueOptions(queueName) { MaxDeliveryCount = ExistingQueueMaxDeliveryCount },
+            new CreateQueueOptions(queueName) { MaxDeliveryCount = maxDeliveryCount },
             cancellationToken
         );
     }
@@ -110,16 +110,24 @@ public class ProvisioningTests
         return TestHostBuilder.Build(
             scope.Logs,
             services => services.AddYetAnotherBusWrapper(
-                builder => builder.AddQueue<OrderPlaced>(LogicalEntityName, createOptionsRecorder.Configure)
-                    .Configure(
-                        options =>
+                builder =>
+                {
+                    builder.AddNamespace().Configure(scope.ConfigureNamespace);
+                    builder.AddQueue<OrderPlaced>(
+                        testCase.QueueLogicalName,
+                        queue =>
                         {
-                            options.ConnectionString = scope.ConnectionString;
-                            options.AdministrationConnectionString = scope.AdministrationConnectionString;
-                            options.QueueName = queueName;
-                            testCase.ConfigureQueue(options);
+                            queue.ConfigureCreateOptions(createOptionsRecorder.Configure);
+                            queue.Options.Configure(
+                                options =>
+                                {
+                                    options.QueueName = queueName;
+                                    testCase.ConfigureQueue(options);
+                                }
+                            );
                         }
-                    )
+                    );
+                }
             )
         );
     }
@@ -127,12 +135,18 @@ public class ProvisioningTests
     private sealed class CreateOptionsRecorder
     {
         private readonly EmulatorInspector _inspector;
+        private readonly CancellationTokenSource _startSource;
         private readonly IProvisioningTestCase _testCase;
 
-        public CreateOptionsRecorder(IProvisioningTestCase testCase, EmulatorInspector inspector)
+        public CreateOptionsRecorder(
+            IProvisioningTestCase testCase,
+            EmulatorInspector inspector,
+            CancellationTokenSource startSource
+        )
         {
             _testCase = testCase;
             _inspector = inspector;
+            _startSource = startSource;
         }
 
         public CreateQueueOptionsDto? CreateOptions { get; private set; }
@@ -144,6 +158,11 @@ public class ProvisioningTests
             if (_testCase.QueueCreatedDuringProvisioning)
             {
                 _inspector.CreateQueueAsync(options.Name, CancellationToken.None).GetAwaiter().GetResult();
+            }
+
+            if (_testCase.StartCancelledDuringProvisioning)
+            {
+                _startSource.Cancel();
             }
         }
     }

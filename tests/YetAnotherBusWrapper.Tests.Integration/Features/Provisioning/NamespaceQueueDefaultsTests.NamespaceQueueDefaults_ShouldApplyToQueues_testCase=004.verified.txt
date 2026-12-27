@@ -1,0 +1,19 @@
+﻿{
+  TestCaseId: 4,
+  Started: true,
+  QueuesAfterStart: [],
+  QueuesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'ns-queue-defaults-t004-orders') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to create queue 'orders' (entity name 'ns-queue-defaults-t004-orders')
+    }
+  ],
+  ThrownException: null
+}

@@ -1,10 +1,27 @@
+using Azure.Messaging.ServiceBus;
+using YetAnotherBusWrapper.Sending;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
+using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection.Data.TestCases;
 
+// Sends two orders with the same order ID in two separate SendAsync calls to a queue created with a zero duplicate
+// detection window.
+// Expect: The queue is created without duplicate detection, both sends return Sent with message ID "order001", and both
+// orders stay in the queue.
 internal class T04DuplicateDetectionOff : IDuplicateDetectionTestCase
 {
     public int TestCaseId => 4;
+
+    public ConsumerEntityKind EntityKind => ConsumerEntityKind.Queue;
+
+    public string EntityLogicalName => "orders";
+
+    public string? SubscriptionName => null;
+
+    public bool CreateOnStartup => true;
+
+    public bool FailStartupOnProvisioningError => true;
 
     public TimeSpan DuplicateDetectionWindow => TimeSpan.Zero;
 
@@ -13,4 +30,9 @@ internal class T04DuplicateDetectionOff : IDuplicateDetectionTestCase
         [new OrderPlaced("order-001", 1, OrderStatus.New)],
         [new OrderPlaced("order-001", 2, OrderStatus.Paid)]
     ];
+
+    public void ConfigureMessage(ServiceBusMessage serviceBusMessage, OrderPlaced message)
+    {
+        serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(message.OrderId);
+    }
 }
