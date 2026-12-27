@@ -8,6 +8,7 @@ namespace YetAnotherBusWrapper.Consuming;
 
 internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService, IDisposable, IAsyncDisposable
 {
+    private readonly EntityNameCollisionValidator _entityNameCollisionValidator;
     private readonly SemaphoreSlim _lifecycleLock = new(1, 1);
     private readonly ILogger<YetAnotherBusWrapperHostedService> _logger;
     private readonly IReadOnlyList<IConsumerProcessor> _processors;
@@ -25,6 +26,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         SubscriptionProvisioner subscriptionProvisioner,
         IEnumerable<IConsumerProcessor> processors,
         UsedNamespaceValidator usedNamespaceValidator,
+        EntityNameCollisionValidator entityNameCollisionValidator,
         StartupEntityLogger startupEntityLogger,
         ILogger<YetAnotherBusWrapperHostedService> logger
     )
@@ -34,6 +36,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
         _subscriptionProvisioner = subscriptionProvisioner;
         _processors = processors.ToList();
         _usedNamespaceValidator = usedNamespaceValidator;
+        _entityNameCollisionValidator = entityNameCollisionValidator;
         _startupEntityLogger = startupEntityLogger;
         _logger = logger;
     }
@@ -74,6 +77,7 @@ internal sealed partial class YetAnotherBusWrapperHostedService : IHostedService
 
             _usedNamespaceValidator.EnsureUsedNamespacesAreValid();
             _startupEntityLogger.ResolveAndLogEnabledEntities();
+            _entityNameCollisionValidator.EnsureQueuesAndTopicsHaveDifferentNames();
             try
             {
                 await ProvisionEntitiesAsync(cancellationToken);

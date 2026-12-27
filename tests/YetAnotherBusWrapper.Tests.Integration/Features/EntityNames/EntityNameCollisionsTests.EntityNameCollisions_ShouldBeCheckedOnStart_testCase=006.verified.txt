@@ -1,0 +1,26 @@
+﻿{
+  TestCaseId: 6,
+  Started: true,
+  EntitiesAfterStart: [
+    name-collisions-t006-orders
+  ],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'name-collisions-t006-orders' (entity name 'name-collisions-t006-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'name-collisions-t006-orders' (entity name 'name-collisions-t006-orders')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Deleted topic 'name-collisions-t006-orders' (entity name 'name-collisions-t006-orders')
+    }
+  ],
+  ThrownException: null
+}

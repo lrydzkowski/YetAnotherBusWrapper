@@ -1,0 +1,22 @@
+﻿{
+  TestCaseId: 3,
+  Started: false,
+  EntitiesAfterStart: [],
+  EntitiesAfterStop: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'name-collisions-t003-shared') uses namespace 'billing'
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'order-events' (entity name 'name-collisions-t003-shared') uses namespace 'billing'
+    }
+  ],
+  ThrownException: {
+    Message: Queue 'orders' and topic 'order-events' both use entity name 'name-collisions-t003-shared' in namespace 'billing'. A queue and a topic in one namespace can't have the same entity name, so set a different QueueName or TopicName.,
+    TypeName: InvalidOperationException
+  }
+}

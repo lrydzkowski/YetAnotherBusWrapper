@@ -485,11 +485,17 @@ carries one message type. These registrations throw
   second topic with the logical entity name of a registered topic.
 - A queue and a topic with the same message type and the same logical entity
   name, because the name is the key of the sender. With different message
-  types they can share a name.
+  types they can share a logical entity name if their entity names or
+  namespaces differ.
 - A second `AddConsumer` on one queue.
 - A second `AddSubscription` with the same name on one topic.
 
 The rules also apply across several `AddYetAnotherBusWrapper` calls.
+
+Entity names come from the options, so they are checked when the host starts.
+Startup fails with `InvalidOperationException` when an enabled queue and an
+enabled topic in the same registered namespace have the same entity name. See
+[Entity names and the instance suffix](#entity-names-and-the-instance-suffix).
 
 ### Serialization
 
@@ -1060,6 +1066,15 @@ go through the same steps:
    with the first 16 hex characters of its SHA-256 hash. Hyphens left at the
    end of the cut part are trimmed. Cutting logs a warning with the full and
    the cut name.
+
+A queue and a topic in one Service Bus namespace can't have the same entity
+name. Before provisioning, the library compares the names built by these steps,
+ignoring case. If an enabled queue and an enabled topic in the same registered
+namespace have the same entity name, startup fails with
+`InvalidOperationException`. The message contains both logical entity names, the
+entity name, and the namespace. Set a different `QueueName` or `TopicName` to
+fix it. Disabled entities aren't checked. Entities in different registered
+namespaces aren't compared, even when both namespaces use the same connection.
 
 The instance suffix gives each running instance of an application its own
 entity. By default it is the lowercased, trimmed `WEBSITE_INSTANCE_ID`

@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
         services.TryAdd(ApplicationSerializerDescriptor.Create<JsonMessageSerializer>());
         services.TryAddSingleton<IInstanceNameProvider, EnvironmentInstanceNameProvider>();
         services.TryAddSingleton<EntityNameResolver>();
+        services.TryAddSingleton<EntityNameCollisionValidator>();
         services.TryAddSingleton<StartupEntityLogger>();
         services.TryAddSingleton<ServiceBusSenderFactory>();
         services.TryAddSingleton<ServiceBusProcessorFactory>();
