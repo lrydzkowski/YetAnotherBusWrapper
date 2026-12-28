@@ -26,6 +26,8 @@ internal class T03StopTimeoutElapsedBeforeStop : IShutdownTestCase
 
     public TimeSpan StopTimeout => TimeSpan.Zero;
 
+    public bool HoldDeletions => false;
+
     public void ConfigureShutdown(ShutdownOptions options)
     {
     }

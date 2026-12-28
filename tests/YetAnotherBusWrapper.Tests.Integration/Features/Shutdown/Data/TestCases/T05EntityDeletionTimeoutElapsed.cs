@@ -3,8 +3,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Shutdown.Data.TestCases;
 
-// Stops the host with an EntityDeletionTimeout of one tick, which elapses before any deletion completes. The billing
-// consumer observes cancellation. Both subscriptions use DeleteOnShutdown.
+// Stops the host with an EntityDeletionTimeout of one second while a relay holds every deletion request and never
+// forwards it to the emulator. The billing consumer observes cancellation. Both subscriptions use DeleteOnShutdown.
 // Expect: the host stops without an exception, the failed deletion of each subscription is logged as an error, and both
 // subscriptions remain.
 internal class T05EntityDeletionTimeoutElapsed : IShutdownTestCase
@@ -25,9 +25,11 @@ internal class T05EntityDeletionTimeoutElapsed : IShutdownTestCase
 
     public TimeSpan StopTimeout => TimeSpan.FromSeconds(30);
 
+    public bool HoldDeletions => true;
+
     public void ConfigureShutdown(ShutdownOptions options)
     {
-        options.EntityDeletionTimeout = TimeSpan.FromTicks(1);
+        options.EntityDeletionTimeout = TimeSpan.FromSeconds(1);
     }
 
     public void ConfigureTopic(TopicOptions options)

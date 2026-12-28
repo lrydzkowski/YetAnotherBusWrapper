@@ -1072,8 +1072,10 @@ warning, deletes the entities, and then throws a `TimeoutException` from the
 stop of the hosted service. The consumer keeps running in the background until
 it finishes or the process exits, and its message may be delivered again.
 Entities not deleted within `EntityDeletionTimeout` are logged as deletion
-failures and can stay in the namespace. Keep the sum of both timeouts below the
-time your platform allows before it kills the process.
+failures and can stay in the namespace. An entity logged as a deletion failure
+may still have been deleted, because Service Bus can complete a request that the
+library has already cancelled. Keep the sum of both timeouts below the time your
+platform allows before it kills the process.
 
 If startup fails after provisioning has begun, the library stops the
 consumers it started and deletes the `DeleteOnShutdown` entities before it

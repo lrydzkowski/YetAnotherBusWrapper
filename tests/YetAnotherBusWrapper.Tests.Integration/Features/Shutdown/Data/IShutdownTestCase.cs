@@ -13,6 +13,7 @@ public interface IShutdownTestCase
     TimeSpan ConsumerBusyDuration { get; }
     bool ConsumerObservesCancellation { get; }
     TimeSpan StopTimeout { get; }
+    bool HoldDeletions { get; }
     void ConfigureShutdown(ShutdownOptions options);
     void ConfigureTopic(TopicOptions options);
     void ConfigureSubscription(string subscriptionName, SubscriptionOptions options);

@@ -46,6 +46,11 @@ public class ShutdownTests
     private async Task<ShutdownTestResult> RunAsync(IShutdownTestCase testCase, CancellationToken cancellationToken)
     {
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
+        await using DeletionHoldingRelay? relay = testCase.HoldDeletions
+            ? new DeletionHoldingRelay(scope.AdministrationConnectionString)
+            : null;
+        string administrationConnectionString =
+            relay?.AdministrationConnectionString ?? scope.AdministrationConnectionString;
         string topicName = scope.GetTopicName(testCase.TopicLogicalName);
         BusyConsumerSignal billingSignal = new(testCase.ConsumerBusyDuration, testCase.ConsumerObservesCancellation);
         DeliveryRecorder<OrderPlaced> shippingRecorder = new();
@@ -55,7 +60,14 @@ public class ShutdownTests
         ThrownException? thrownException = null;
         try
         {
-            using IHost host = BuildHost(testCase, scope, topicName, billingSignal, shippingRecorder);
+            using IHost host = BuildHost(
+                testCase,
+                scope,
+                administrationConnectionString,
+                topicName,
+                billingSignal,
+                shippingRecorder
+            );
             await host.StartAsync(cancellationToken);
             subscriptionsAfterStart = await scope.Inspector.GetSubscriptionsAsync(topicName, cancellationToken);
             await SendAsync(host, testCase.Message, cancellationToken);
@@ -85,6 +97,7 @@ public class ShutdownTests
     private static IHost BuildHost(
         IShutdownTestCase testCase,
         TestCaseScope scope,
+        string administrationConnectionString,
         string topicName,
         BusyConsumerSignal billingSignal,
         DeliveryRecorder<OrderPlaced> shippingRecorder
@@ -96,7 +109,15 @@ public class ShutdownTests
             {
                 services.AddSingleton(billingSignal);
                 services.AddKeyedSingleton(ShippingConsumer.RecorderKey, shippingRecorder);
-                services.AddYetAnotherBusWrapper(builder => RegisterEntities(builder, testCase, scope, topicName));
+                services.AddYetAnotherBusWrapper(
+                    builder => RegisterEntities(
+                        builder,
+                        testCase,
+                        scope,
+                        administrationConnectionString,
+                        topicName
+                    )
+                );
             }
         );
     }
@@ -105,10 +126,18 @@ public class ShutdownTests
         YetAnotherBusWrapperBuilder builder,
         IShutdownTestCase testCase,
         TestCaseScope scope,
+        string administrationConnectionString,
         string topicName
     )
     {
-        builder.AddNamespace().Configure(scope.ConfigureNamespace);
+        builder.AddNamespace()
+            .Configure(
+                options =>
+                {
+                    scope.ConfigureNamespace(options);
+                    options.AdministrationConnectionString = administrationConnectionString;
+                }
+            );
         builder.Shutdown.Configure(testCase.ConfigureShutdown);
         builder.AddTopic<OrderPlaced>(
             testCase.TopicLogicalName,

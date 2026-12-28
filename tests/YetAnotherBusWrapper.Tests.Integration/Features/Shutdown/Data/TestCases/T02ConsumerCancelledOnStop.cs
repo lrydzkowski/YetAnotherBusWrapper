@@ -25,6 +25,8 @@ internal class T02ConsumerCancelledOnStop : IShutdownTestCase
 
     public TimeSpan StopTimeout => TimeSpan.FromSeconds(30);
 
+    public bool HoldDeletions => false;
+
     public void ConfigureShutdown(ShutdownOptions options)
     {
     }

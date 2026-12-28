@@ -25,6 +25,8 @@ internal class T04ConsumerStopTimeoutElapsed : IShutdownTestCase
 
     public TimeSpan StopTimeout => TimeSpan.FromSeconds(30);
 
+    public bool HoldDeletions => false;
+
     public void ConfigureShutdown(ShutdownOptions options)
     {
         options.ConsumerStopTimeout = TimeSpan.FromSeconds(1);

@@ -25,6 +25,8 @@ internal class T01StopTimeoutElapsedWhileConsumerIsBusy : IShutdownTestCase
 
     public TimeSpan StopTimeout => TimeSpan.FromSeconds(1);
 
+    public bool HoldDeletions => false;
+
     public void ConfigureShutdown(ShutdownOptions options)
     {
     }
