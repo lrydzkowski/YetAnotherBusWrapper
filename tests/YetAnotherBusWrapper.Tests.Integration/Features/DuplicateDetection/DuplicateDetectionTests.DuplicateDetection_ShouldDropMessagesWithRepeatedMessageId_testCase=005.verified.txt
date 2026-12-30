@@ -21,13 +21,13 @@
     {
       Status: Sent,
       MessageIds: [
-        order001
+        order-001
       ]
     },
     {
       Status: Sent,
       MessageIds: [
-        order001
+        order-001
       ]
     }
   ],
@@ -38,7 +38,7 @@
   },
   SubscriptionMessages: [
     {
-      MessageId: order001,
+      MessageId: order-001,
       CorrelationId: null,
       SessionId: null,
       ContentType: application/json,

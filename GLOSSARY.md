@@ -23,14 +23,25 @@ entity name is built from it unless the options set a different name.
 _Avoid_: key, alias
 
 **Entity name**:
-The actual name of an entity in the namespace, after the instance suffix
-and sanitizing are applied.
+The actual name of an entity in the namespace: the configured name or the
+logical entity name, followed by the instance suffix when one is used.
 _Avoid_: path, address
 
+**Instance**:
+One running copy of an application on one host. It keeps its identity when its
+process restarts.
+_Avoid_: replica, node
+
+**Process**:
+One run of an instance, from start to stop. Two processes of one instance can
+overlap during a restart.
+_Avoid_: session, worker
+
 **Instance suffix**:
-A value appended to an entity name so that each running instance of an
-application gets its own entity.
-_Avoid_: machine name suffix
+A value appended to an entity name so that each process of an application gets
+its own entity. An application can choose a value that stays the same for an
+instance across restarts.
+_Avoid_: machine name suffix, process name
 
 **Disabled entity**:
 An entity whose options turn it off: it is not provisioned, nothing

@@ -837,7 +837,7 @@ bus.AddTopic<PriceChanged>(
     "prices",
     topic => topic.ConfigureMessage((serviceBusMessage, message) =>
     {
-        serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(
+        serviceBusMessage.MessageId = MessageIdBuilder.FromContent(
             $"{message.ProductId}-{message.Price}"
         );
         serviceBusMessage.ApplicationProperties["productId"] =
@@ -849,9 +849,17 @@ bus.AddTopic<PriceChanged>(
 When `ConfigureMessage` leaves the message ID empty, the sender sets a new
 GUID.
 
-`MessageIdSanitizer.Sanitize` lowercases the value, keeps only letters and
-digits, and cuts it to 128 characters. It returns a new GUID when nothing
-is left. Use it to build message IDs from content for duplicate detection.
+Use `MessageIdBuilder.FromContent` to build message IDs from content for
+duplicate detection. It lowercases the content first, so `Order-1` and `order-1`
+give the same ID. Any other difference, including separators, gives a different
+ID:
+
+- Content of up to 128 characters, the Service Bus limit for message IDs, is
+  returned in lowercase.
+- Longer content returns the lowercase hex SHA-256 hash of the UTF-8 bytes of
+  the lowercase content.
+- Null, empty, or whitespace-only content returns a new GUID, so duplicate
+  detection doesn't drop the message.
 
 ## Consuming
 

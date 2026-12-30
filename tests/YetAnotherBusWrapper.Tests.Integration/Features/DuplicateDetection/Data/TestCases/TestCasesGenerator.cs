@@ -10,5 +10,8 @@ internal static class TestCasesGenerator
         yield return new T04DuplicateDetectionOff();
         yield return new T05TopicSameMessageIdInSeparateSends();
         yield return new T06TopicDuplicateDetectionOff();
+        yield return new T07ContentDifferingInSeparatorPosition();
+        yield return new T08LongContentWithCommonPrefix();
+        yield return new T09ContentDifferingInCase();
     }
 }

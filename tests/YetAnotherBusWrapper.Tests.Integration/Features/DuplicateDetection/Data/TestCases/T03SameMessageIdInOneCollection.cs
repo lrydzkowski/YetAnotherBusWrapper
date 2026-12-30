@@ -5,10 +5,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection.Data.TestCases;
 
-// Sends "order-001", "order-002" and "ORDER-001" in one SendAsync call to a queue with a 1 minute duplicate detection
-// window.
-// Expect: One batch of 3 messages is sent with message IDs "order001", "order002", "order001", and the queue keeps only
-// the first two orders because the sanitized ID of "ORDER-001" repeats "order001".
+// Sends "order-001", "order-002" and "order-001" again in one SendAsync call to a queue with a 1 minute duplicate
+// detection window.
+// Expect: One batch of 3 messages is sent with message IDs "order-001", "order-002", "order-001", and the queue keeps
+// only the first two orders because the third message repeats the ID of the first one.
 internal class T03SameMessageIdInOneCollection : IDuplicateDetectionTestCase
 {
     public int TestCaseId => 3;
@@ -30,12 +30,12 @@ internal class T03SameMessageIdInOneCollection : IDuplicateDetectionTestCase
         [
             new OrderPlaced("order-001", 1, OrderStatus.New),
             new OrderPlaced("order-002", 2, OrderStatus.New),
-            new OrderPlaced("ORDER-001", 3, OrderStatus.Paid)
+            new OrderPlaced("order-001", 3, OrderStatus.Paid)
         ]
     ];
 
     public void ConfigureMessage(ServiceBusMessage serviceBusMessage, OrderPlaced message)
     {
-        serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(message.OrderId);
+        serviceBusMessage.MessageId = MessageIdBuilder.FromContent(message.OrderId);
     }
 }

@@ -1,0 +1,37 @@
+﻿{
+  TestCaseId: 15,
+  SentMessage: {
+    OrderId:  	 ,
+    Quantity: 1,
+    Status: New
+  },
+  SendResult: {
+    Status: Sent,
+    MessageIds: [
+      Guid_1
+    ]
+  },
+  QueuedMessages: [
+    {
+      MessageId: Guid_1,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":" \t ","quantity":1,"status":"New"},
+      ApplicationProperties: {}
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'sending-t015-orders') uses the default namespace
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ],
+  ThrownException: null
+}

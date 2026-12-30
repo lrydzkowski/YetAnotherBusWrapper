@@ -290,7 +290,7 @@ internal static class ServiceBusServiceCollectionExtensions
                 topic.ConfigureMessage(
                     (serviceBusMessage, message) =>
                     {
-                        serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(
+                        serviceBusMessage.MessageId = MessageIdBuilder.FromContent(
                             $"{message.ProductId}-{message.Price}"
                         );
                         serviceBusMessage.ApplicationProperties["productId"] = message.ProductId;

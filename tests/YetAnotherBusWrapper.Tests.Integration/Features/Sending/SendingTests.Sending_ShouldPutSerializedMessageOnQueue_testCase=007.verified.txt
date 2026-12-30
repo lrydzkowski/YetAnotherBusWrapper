@@ -8,12 +8,12 @@
   SendResult: {
     Status: Sent,
     MessageIds: [
-      Guid_1
+      --/_ !
     ]
   },
   QueuedMessages: [
     {
-      MessageId: Guid_1,
+      MessageId: --/_ !,
       CorrelationId: null,
       SessionId: null,
       ContentType: application/json,

@@ -20,13 +20,13 @@
     {
       Status: Sent,
       MessageIds: [
-        order001
+        order-001
       ]
     },
     {
       Status: Sent,
       MessageIds: [
-        order002
+        order-002
       ]
     }
   ],
@@ -39,7 +39,7 @@
   },
   QueuedMessages: [
     {
-      MessageId: order001,
+      MessageId: order-001,
       CorrelationId: null,
       SessionId: null,
       ContentType: application/json,
@@ -47,7 +47,7 @@
       ApplicationProperties: {}
     },
     {
-      MessageId: order002,
+      MessageId: order-002,
       CorrelationId: null,
       SessionId: null,
       ContentType: application/json,

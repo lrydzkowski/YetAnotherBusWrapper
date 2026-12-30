@@ -1,0 +1,37 @@
+﻿{
+  TestCaseId: 13,
+  SentMessage: {
+    OrderId: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAŁ,
+    Quantity: 1,
+    Status: New
+  },
+  SendResult: {
+    Status: Sent,
+    MessageIds: [
+      b226d1bf69bf2ce259f9c827bf4f4a7a6c3baa60ec2aad82e95d18556ac97c54
+    ]
+  },
+  QueuedMessages: [
+    {
+      MessageId: b226d1bf69bf2ce259f9c827bf4f4a7a6c3baa60ec2aad82e95d18556ac97c54,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\u0141","quantity":1,"status":"New"},
+      ApplicationProperties: {}
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'sending-t013-orders') uses the default namespace
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ],
+  ThrownException: null
+}

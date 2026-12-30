@@ -13,7 +13,7 @@
         Status: New
       },
       {
-        OrderId: ORDER-001,
+        OrderId: order-001,
         Quantity: 3,
         Status: Paid
       }
@@ -23,9 +23,9 @@
     {
       Status: Sent,
       MessageIds: [
-        order001,
-        order002,
-        order001
+        order-001,
+        order-002,
+        order-001
       ]
     }
   ],
@@ -38,7 +38,7 @@
   },
   QueuedMessages: [
     {
-      MessageId: order001,
+      MessageId: order-001,
       CorrelationId: null,
       SessionId: null,
       ContentType: application/json,
@@ -46,7 +46,7 @@
       ApplicationProperties: {}
     },
     {
-      MessageId: order002,
+      MessageId: order-002,
       CorrelationId: null,
       SessionId: null,
       ContentType: application/json,

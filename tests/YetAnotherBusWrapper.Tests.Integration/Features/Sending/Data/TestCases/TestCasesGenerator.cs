@@ -9,11 +9,15 @@ internal static class TestCasesGenerator
         yield return new T03ReplacedMessageSerializer();
         yield return new T04MessagePropertiesFromContent();
         yield return new T05ActionRunsAfterSerialization();
-        yield return new T06SanitizedMessageIdLongerThanLimit();
-        yield return new T07SanitizedMessageIdWithoutLettersOrDigits();
-        yield return new T08SanitizedMessageIdWithNonAsciiLetters();
-        yield return new T09SanitizedMessageIdFromNull();
+        yield return new T06MessageIdFromLongContent();
+        yield return new T07MessageIdFromContentWithoutLettersOrDigits();
+        yield return new T08MessageIdFromNonAsciiContent();
+        yield return new T09MessageIdFromNull();
         yield return new T10SendWithTokenOnly();
         yield return new T11CancelledSendWithTokenOnly();
+        yield return new T12MessageIdFromContentAtLimit();
+        yield return new T13MessageIdFromContentOverLimit();
+        yield return new T14MessageIdFromEmptyContent();
+        yield return new T15MessageIdFromWhitespace();
     }
 }

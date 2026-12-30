@@ -11,7 +11,7 @@
     {
       Status: Sent,
       MessageIds: [
-        order003
+        order-003
       ]
     }
   ],
@@ -24,7 +24,7 @@
         Status: Paid
       },
       Context: {
-        MessageId: order003,
+        MessageId: order-003,
         CorrelationId: Guid_1,
         DeliveryCount: 1,
         SessionId: null,
@@ -44,7 +44,7 @@
         Status: Paid
       },
       Context: {
-        MessageId: order003,
+        MessageId: order-003,
         CorrelationId: Guid_2,
         DeliveryCount: 1,
         SessionId: null,

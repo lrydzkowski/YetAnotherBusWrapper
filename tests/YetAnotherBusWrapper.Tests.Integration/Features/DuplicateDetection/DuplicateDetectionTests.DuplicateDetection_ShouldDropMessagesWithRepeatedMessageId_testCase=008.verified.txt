@@ -1,0 +1,99 @@
+﻿{
+  TestCaseId: 8,
+  SendCalls: [
+    [
+      {
+        OrderId: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1,
+        Quantity: 1,
+        Status: New
+      }
+    ],
+    [
+      {
+        OrderId: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa2,
+        Quantity: 2,
+        Status: New
+      }
+    ],
+    [
+      {
+        OrderId: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1,
+        Quantity: 3,
+        Status: Paid
+      }
+    ]
+  ],
+  SendResults: [
+    {
+      Status: Sent,
+      MessageIds: [
+        ba6a57f0643c8efe48ad1d98f22279803258be5f2bd09e5489475e3d792b6f84
+      ]
+    },
+    {
+      Status: Sent,
+      MessageIds: [
+        c310bec51e829c72f907227a0df21f885b61558a39488927ceecf684416ac110
+      ]
+    },
+    {
+      Status: Sent,
+      MessageIds: [
+        ba6a57f0643c8efe48ad1d98f22279803258be5f2bd09e5489475e3d792b6f84
+      ]
+    }
+  ],
+  Queue: {
+    Name: duplicate-detection-t008-orders,
+    MaxDeliveryCount: 10,
+    RequiresDuplicateDetection: true,
+    DuplicateDetectionHistoryTimeWindow: 00:01:00,
+    LockDuration: 00:01:00
+  },
+  QueuedMessages: [
+    {
+      MessageId: ba6a57f0643c8efe48ad1d98f22279803258be5f2bd09e5489475e3d792b6f84,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1","quantity":1,"status":"New"},
+      ApplicationProperties: {}
+    },
+    {
+      MessageId: c310bec51e829c72f907227a0df21f885b61558a39488927ceecf684416ac110,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa2","quantity":2,"status":"New"},
+      ApplicationProperties: {}
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'duplicate-detection-t008-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'duplicate-detection-t008-orders')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ],
+  ThrownException: null
+}

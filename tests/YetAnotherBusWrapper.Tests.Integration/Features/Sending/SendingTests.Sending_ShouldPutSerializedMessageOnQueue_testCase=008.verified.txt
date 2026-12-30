@@ -8,12 +8,12 @@
   SendResult: {
     Status: Sent,
     MessageIds: [
-      zamówieniełódź008
+      zamówienie-łódź/008
     ]
   },
   QueuedMessages: [
     {
-      MessageId: zamówieniełódź008,
+      MessageId: zamówienie-łódź/008,
       CorrelationId: null,
       SessionId: null,
       ContentType: application/json,

@@ -369,7 +369,7 @@ reads the price that the `cache` consumer stored.
 - The `cache` and `search` subscriptions each have a consumer, and both
   receive every message.
 - `ConfigureMessage` builds the message ID from the content with
-  `MessageIdSanitizer` and adds a `productId` application property.
+  `MessageIdBuilder` and adds a `productId` application property.
 - The topic has a 10-minute `DuplicateDetectionWindow`, so the same price
   sent twice is delivered once.
 - The `cache` subscription is created with

@@ -7,8 +7,8 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection.Dat
 
 // Sends two orders with the same order ID in two separate SendAsync calls to a topic with a 1 minute duplicate
 // detection window and one subscription.
-// Expect: Both sends return Sent with message ID "order001", the topic requires duplicate detection, and only the first
-// order reaches the subscription.
+// Expect: Both sends return Sent with message ID "order-001", the topic requires duplicate detection, and only the
+// first order reaches the subscription.
 internal class T05TopicSameMessageIdInSeparateSends : IDuplicateDetectionTestCase
 {
     public int TestCaseId => 5;
@@ -33,6 +33,6 @@ internal class T05TopicSameMessageIdInSeparateSends : IDuplicateDetectionTestCas
 
     public void ConfigureMessage(ServiceBusMessage serviceBusMessage, OrderPlaced message)
     {
-        serviceBusMessage.MessageId = MessageIdSanitizer.Sanitize(message.OrderId);
+        serviceBusMessage.MessageId = MessageIdBuilder.FromContent(message.OrderId);
     }
 }

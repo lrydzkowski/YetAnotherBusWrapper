@@ -1,0 +1,81 @@
+﻿{
+  TestCaseId: 7,
+  SendCalls: [
+    [
+      {
+        OrderId: p1-23.5,
+        Quantity: 1,
+        Status: New
+      }
+    ],
+    [
+      {
+        OrderId: p12-3.5,
+        Quantity: 2,
+        Status: New
+      }
+    ]
+  ],
+  SendResults: [
+    {
+      Status: Sent,
+      MessageIds: [
+        p1-23.5
+      ]
+    },
+    {
+      Status: Sent,
+      MessageIds: [
+        p12-3.5
+      ]
+    }
+  ],
+  Queue: {
+    Name: duplicate-detection-t007-orders,
+    MaxDeliveryCount: 10,
+    RequiresDuplicateDetection: true,
+    DuplicateDetectionHistoryTimeWindow: 00:01:00,
+    LockDuration: 00:01:00
+  },
+  QueuedMessages: [
+    {
+      MessageId: p1-23.5,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":"p1-23.5","quantity":1,"status":"New"},
+      ApplicationProperties: {}
+    },
+    {
+      MessageId: p12-3.5,
+      CorrelationId: null,
+      SessionId: null,
+      ContentType: application/json,
+      Body: {"orderId":"p12-3.5","quantity":2,"status":"New"},
+      ApplicationProperties: {}
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'duplicate-detection-t007-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'duplicate-detection-t007-orders')
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    },
+    {
+      Level: Debug,
+      Logger: MessageSender,
+      Message: Sent a batch of 1 messages to 'orders'
+    }
+  ],
+  ThrownException: null
+}
