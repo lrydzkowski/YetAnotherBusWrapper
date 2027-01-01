@@ -6,8 +6,8 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.Defau
 
 // Registers a queue that is created on startup and deleted on shutdown, and a topic with subscription "___", which has
 // no letters or digits.
-// Expect: Host start throws InvalidOperationException saying the subscription name contains no letters or digits, and
-// no entity is created or deleted.
+// Expect: Host start fails with OptionsValidationException saying that the logical name used as SubscriptionName must
+// start and end with a letter or digit, and no entity is created or deleted.
 internal class T08SubscriptionWithoutLettersOrDigits : IDefaultEntityNamesTestCase
 {
     public int TestCaseId => 8;

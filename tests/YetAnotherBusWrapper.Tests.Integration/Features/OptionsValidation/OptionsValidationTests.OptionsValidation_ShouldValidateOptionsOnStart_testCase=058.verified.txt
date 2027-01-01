@@ -1,0 +1,22 @@
+﻿{
+  TestCaseId: 58,
+  Started: true,
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'reports' (entity name 'reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: ConsumerProcessor,
+      Message: Consumer of subscription 'order-events/order archive' was not started because the entity is disabled
+    },
+    {
+      Level: Information,
+      Logger: ConsumerProcessor,
+      Message: Consumer of subscription 'reports/report archive' was not started because the entity is disabled
+    }
+  ],
+  ThrownException: null
+}

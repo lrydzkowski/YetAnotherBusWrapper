@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 57,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: One or more errors occurred. (Queue 'new orders' uses its logical name 'new orders' as the entity name, which must contain only ASCII letters, digits, periods, hyphens, underscores, and slashes. Set QueueName to use a different name.) (Topic 'order events' uses its logical name 'order events' as the entity name, which must contain only ASCII letters, digits, periods, hyphens, underscores, and slashes. Set TopicName to use a different name.) (Subscription 'reports/report archive' uses its logical name 'report archive' as the entity name, which must contain only ASCII letters, digits, periods, hyphens, and underscores. Set SubscriptionName to use a different name.),
+    TypeName: AggregateException
+  }
+}

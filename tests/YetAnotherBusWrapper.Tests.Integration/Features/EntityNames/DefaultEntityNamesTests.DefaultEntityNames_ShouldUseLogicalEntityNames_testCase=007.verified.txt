@@ -3,15 +3,9 @@
   EntitiesAfterStart: [],
   DeliveredMessages: [],
   EntitiesAfterStop: [],
-  Logs: [
-    {
-      Level: Information,
-      Logger: StartupEntityLogger,
-      Message: Queue 'default-names-t007-orders' (entity name 'default-names-t007-orders') uses the default namespace
-    }
-  ],
+  Logs: [],
   ThrownException: {
-    Message: Topic name '___' contains no letters or digits.,
-    TypeName: InvalidOperationException
+    Message: Topic '___' uses its logical name '___' as the entity name, which must start and end with an ASCII letter or digit. Set TopicName to use a different name.,
+    TypeName: OptionsValidationException
   }
 }

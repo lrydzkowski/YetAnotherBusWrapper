@@ -3,20 +3,19 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.TestCases;
 
-// Configures the queue name "orders_v1.new/eu" and instance name "Instance_02.West" with UseInstanceSuffix on, then
-// sends and consumes one order.
-// Expect: Unsupported characters are removed and the name is lowercased, so the queue is created as
-// "entity-names-t003-ordersv1neweu-instance02west" with a warning about the changed queue name, the order is delivered,
-// and the queue is deleted on shutdown.
-internal class T03InvalidCharacters : IEntityNamesTestCase
+// Configures the queue name "orders" and instance name "-_instance-01-" with UseInstanceSuffix on, then sends and
+// consumes one order.
+// Expect: Leading and trailing hyphens and unsupported characters are removed from the instance suffix, so the queue is
+// created as "entity-names-t007-orders-instance-01", the order is delivered, and the queue is deleted on shutdown.
+internal class T07InstanceNameWithLeadingAndTrailingHyphens : IEntityNamesTestCase
 {
-    public int TestCaseId => 3;
+    public int TestCaseId => 7;
 
     public string QueueLogicalName => "orders";
 
-    public string QueueName => "orders_v1.new/eu";
+    public string QueueName => "orders";
 
-    public string InstanceName => "Instance_02.West";
+    public string InstanceName => "-_instance-01-";
 
     public bool UseInstanceSuffix => true;
 

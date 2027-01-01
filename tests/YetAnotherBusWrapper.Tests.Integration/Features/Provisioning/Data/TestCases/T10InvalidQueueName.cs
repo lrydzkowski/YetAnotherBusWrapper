@@ -4,9 +4,9 @@ using YetAnotherBusWrapper.Options;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCases;
 
 // Starts and stops the host with CreateOnStartup and DeleteOnShutdown enabled and the invalid queue name '***'.
-// Expect: Host start throws InvalidOperationException saying the queue name contains no letters or digits, although
+// Expect: Host start fails with OptionsValidationException saying which rules QueueName breaks, although
 // FailStartupOnProvisioningError is off, no queue exists, and no attempt to create or delete a queue is logged.
-internal class T10UnresolvableQueueName : IProvisioningTestCase
+internal class T10InvalidQueueName : IProvisioningTestCase
 {
     public int TestCaseId => 10;
 

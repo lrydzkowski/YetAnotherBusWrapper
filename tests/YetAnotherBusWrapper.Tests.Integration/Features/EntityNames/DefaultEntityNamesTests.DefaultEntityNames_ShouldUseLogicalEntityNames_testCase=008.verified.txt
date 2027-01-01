@@ -3,20 +3,9 @@
   EntitiesAfterStart: [],
   DeliveredMessages: [],
   EntitiesAfterStop: [],
-  Logs: [
-    {
-      Level: Information,
-      Logger: StartupEntityLogger,
-      Message: Queue 'default-names-t008-orders' (entity name 'default-names-t008-orders') uses the default namespace
-    },
-    {
-      Level: Information,
-      Logger: StartupEntityLogger,
-      Message: Topic 'default-names-t008-order-events' (entity name 'default-names-t008-order-events') uses the default namespace
-    }
-  ],
+  Logs: [],
   ThrownException: {
-    Message: Subscription name '___' contains no letters or digits.,
-    TypeName: InvalidOperationException
+    Message: Subscription 'default-names-t008-order-events/___' uses its logical name '___' as the entity name, which must start and end with an ASCII letter or digit. Set SubscriptionName to use a different name.,
+    TypeName: OptionsValidationException
   }
 }

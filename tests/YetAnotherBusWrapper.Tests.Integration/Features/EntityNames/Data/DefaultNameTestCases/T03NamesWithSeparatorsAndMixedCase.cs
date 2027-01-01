@@ -5,11 +5,11 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.DefaultNameTestCases;
 
 // Registers a queue, a topic, and a subscription without entity names in the options. Their logical entity names
-// contain uppercase letters, underscores, a dot, and a slash. Sends and consumes one order through the queue and the
-// topic.
-// Expect: The unsupported characters are removed and the names are lowercased, with one warning per entity, and both
-// orders are delivered.
-internal class T03InvalidCharacters : IDefaultEntityNamesTestCase
+// contain uppercase letters, underscores, periods, and, for the queue and the topic, slashes. Sends and consumes one
+// order through the queue and the topic.
+// Expect: The entities are created and logged under their logical entity names, unchanged and without warnings, and
+// both orders are delivered. The emulator lists queue and topic names in lowercase.
+internal class T03NamesWithSeparatorsAndMixedCase : IDefaultEntityNamesTestCase
 {
     public int TestCaseId => 3;
 
@@ -24,7 +24,7 @@ internal class T03InvalidCharacters : IDefaultEntityNamesTestCase
                 }
             );
         builder.AddQueue<OrderPlaced>(
-            scope.GetQueueName("Orders_v1.new"),
+            scope.GetQueueName("Orders_v1.new/eu"),
             queue =>
             {
                 queue.Options.Configure(
@@ -38,7 +38,7 @@ internal class T03InvalidCharacters : IDefaultEntityNamesTestCase
             }
         );
         builder.AddTopic<OrderPlaced>(
-            scope.GetTopicName("Order_Events"),
+            scope.GetTopicName("Order_Events/eu"),
             topic =>
             {
                 topic.Options.Configure(
@@ -49,7 +49,7 @@ internal class T03InvalidCharacters : IDefaultEntityNamesTestCase
                     }
                 );
                 topic.AddSubscription<RecordingConsumer<OrderPlaced>>(
-                    "Audit/All_Orders",
+                    "Audit_All.Orders",
                     subscription => subscription.Options.Configure(
                         options =>
                         {
@@ -67,11 +67,11 @@ internal class T03InvalidCharacters : IDefaultEntityNamesTestCase
         return
         [
             new DefaultEntityNamesOrder(
-                scope.GetQueueName("Orders_v1.new"),
+                scope.GetQueueName("Orders_v1.new/eu"),
                 new OrderPlaced("order-001", 1, OrderStatus.New)
             ),
             new DefaultEntityNamesOrder(
-                scope.GetTopicName("Order_Events"),
+                scope.GetTopicName("Order_Events/eu"),
                 new OrderPlaced("order-002", 2, OrderStatus.New)
             )
         ];

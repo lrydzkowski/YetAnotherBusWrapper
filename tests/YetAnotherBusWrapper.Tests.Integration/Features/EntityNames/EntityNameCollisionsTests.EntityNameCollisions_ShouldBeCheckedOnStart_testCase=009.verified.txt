@@ -1,27 +1,42 @@
 ﻿{
   TestCaseId: 9,
-  Started: false,
-  EntitiesAfterStart: [],
+  Started: true,
+  EntitiesAfterStart: [
+    name-collisions-t009-orders.new,
+    name-collisions-t009-ordersnew
+  ],
   EntitiesAfterStop: [],
   Logs: [
     {
-      Level: Warning,
-      Logger: EntityNameResolver,
-      Message: Queue name 'name-collisions-t009-orders.new' has unsupported characters and was changed to 'name-collisions-t009-ordersnew'
-    },
-    {
       Level: Information,
       Logger: StartupEntityLogger,
-      Message: Queue 'name-collisions-t009-orders.new' (entity name 'name-collisions-t009-ordersnew') uses the default namespace
+      Message: Queue 'name-collisions-t009-orders.new' (entity name 'name-collisions-t009-orders.new') uses the default namespace
     },
     {
       Level: Information,
       Logger: StartupEntityLogger,
       Message: Queue 'name-collisions-t009-ordersnew' (entity name 'name-collisions-t009-ordersnew') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'name-collisions-t009-orders.new' (entity name 'name-collisions-t009-orders.new')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'name-collisions-t009-ordersnew' (entity name 'name-collisions-t009-ordersnew')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'name-collisions-t009-orders.new' (entity name 'name-collisions-t009-orders.new')
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Deleted queue 'name-collisions-t009-ordersnew' (entity name 'name-collisions-t009-ordersnew')
     }
   ],
-  ThrownException: {
-    Message: Queue 'name-collisions-t009-orders.new' and queue 'name-collisions-t009-ordersnew' both use entity name 'name-collisions-t009-ordersnew' in the default namespace. Two queues in one namespace can't have the same entity name, so set a different QueueName.,
-    TypeName: InvalidOperationException
-  }
+  ThrownException: null
 }

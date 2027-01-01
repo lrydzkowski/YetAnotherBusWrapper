@@ -1,10 +1,10 @@
 ﻿{
   TestCaseId: 3,
-  ConfiguredQueueName: entity-names-t003-orders_v1.new/eu,
+  ConfiguredQueueName: entity-names-t003-Orders_v1.new/eu,
   InstanceName: Instance_02.West,
   UseInstanceSuffix: true,
   QueueNamesAfterStart: [
-    entity-names-t003-ordersv1neweu-instance02west
+    entity-names-t003-orders_v1.new/eu-instance02west
   ],
   DeliveredMessages: [
     {
@@ -16,19 +16,14 @@
   QueueNamesAfterStop: [],
   Logs: [
     {
-      Level: Warning,
-      Logger: EntityNameResolver,
-      Message: Queue name 'entity-names-t003-orders_v1.new/eu' has unsupported characters and was changed to 'entity-names-t003-ordersv1neweu'
-    },
-    {
       Level: Information,
       Logger: StartupEntityLogger,
-      Message: Queue 'orders' (entity name 'entity-names-t003-ordersv1neweu-instance02west') uses the default namespace
+      Message: Queue 'orders' (entity name 'entity-names-t003-Orders_v1.new/eu-instance02west') uses the default namespace
     },
     {
       Level: Information,
       Logger: QueueProvisioner,
-      Message: Created queue 'orders' (entity name 'entity-names-t003-ordersv1neweu-instance02west')
+      Message: Created queue 'orders' (entity name 'entity-names-t003-Orders_v1.new/eu-instance02west')
     },
     {
       Level: Debug,
@@ -38,7 +33,7 @@
     {
       Level: Information,
       Logger: QueueProvisioner,
-      Message: Deleted queue 'orders' (entity name 'entity-names-t003-ordersv1neweu-instance02west')
+      Message: Deleted queue 'orders' (entity name 'entity-names-t003-Orders_v1.new/eu-instance02west')
     }
   ],
   ThrownException: null

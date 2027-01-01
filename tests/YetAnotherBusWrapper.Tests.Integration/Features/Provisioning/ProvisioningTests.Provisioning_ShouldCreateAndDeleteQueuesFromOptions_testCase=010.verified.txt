@@ -7,7 +7,7 @@
   QueueAfterStop: null,
   Logs: [],
   ThrownException: {
-    Message: Queue name '***' contains no letters or digits.,
-    TypeName: InvalidOperationException
+    Message: Queue 'orders' has QueueName '***', which must contain only ASCII letters, digits, periods, hyphens, underscores, and slashes.; Queue 'orders' has QueueName '***', which must start and end with an ASCII letter or digit.,
+    TypeName: OptionsValidationException
   }
 }

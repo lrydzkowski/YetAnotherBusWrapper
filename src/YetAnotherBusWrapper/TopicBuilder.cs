@@ -62,6 +62,7 @@ public sealed class TopicBuilder<TMessage>
         where TConsumer : class, IMessageConsumer<TMessage>
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subscriptionLogicalName);
+        EnsureSubscriptionNameHasNoSlash(subscriptionLogicalName);
 
         SubscriptionBuilder subscription = _registrar.AddSubscription<TConsumer, TMessage>(
             _logicalEntityName,
@@ -86,5 +87,19 @@ public sealed class TopicBuilder<TMessage>
     internal void ApplyCreateOptions(CreateTopicOptions createOptions)
     {
         _configureCreateOptions?.Invoke(createOptions);
+    }
+
+    private void EnsureSubscriptionNameHasNoSlash(string subscriptionLogicalName)
+    {
+        if (!subscriptionLogicalName.Contains('/'))
+        {
+            return;
+        }
+
+        throw new ArgumentException(
+            $"Subscription '{subscriptionLogicalName}' can't be registered for topic '{_logicalEntityName}' because "
+            + "the logical name of a subscription can't contain '/'.",
+            nameof(subscriptionLogicalName)
+        );
     }
 }

@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 55,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: One or more errors occurred. (Topic 'invalid-character' has TopicName 'orders new', which must contain only ASCII letters, digits, periods, hyphens, underscores, and slashes.) (Topic 'too-long' has TopicName 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', which must have at most 260 characters.) (Topic 'first-character' has TopicName '.orders', which must start and end with an ASCII letter or digit.) (Topic 'last-character' has TopicName 'orders/', which must start and end with an ASCII letter or digit.) (Topic 'two-rules' has TopicName '-orders*1', which must contain only ASCII letters, digits, periods, hyphens, underscores, and slashes.; Topic 'two-rules' has TopicName '-orders*1', which must start and end with an ASCII letter or digit.),
+    TypeName: AggregateException
+  }
+}

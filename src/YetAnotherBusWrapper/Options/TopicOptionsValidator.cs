@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using YetAnotherBusWrapper.Naming;
 
 namespace YetAnotherBusWrapper.Options;
 
@@ -14,7 +15,13 @@ internal sealed class TopicOptionsValidator : IValidateOptions<TopicOptions>
         string entity = $"Topic '{name}'";
         List<string> failures =
         [
-            .. OptionValueRules.GetEntityNameFailures(entity, nameof(TopicOptions.TopicName), options.TopicName),
+            .. OptionValueRules.GetEntityNameFailures(
+                EntityKind.Topic,
+                entity,
+                nameof(TopicOptions.TopicName),
+                options.TopicName,
+                name
+            ),
             .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
         ];
 

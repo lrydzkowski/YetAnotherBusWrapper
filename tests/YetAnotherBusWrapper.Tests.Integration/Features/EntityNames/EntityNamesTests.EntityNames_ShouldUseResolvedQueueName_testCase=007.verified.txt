@@ -1,6 +1,6 @@
 ﻿{
   TestCaseId: 7,
-  ConfiguredQueueName: entity-names-t007-orders--,
+  ConfiguredQueueName: entity-names-t007-orders,
   InstanceName: -_instance-01-,
   UseInstanceSuffix: true,
   QueueNamesAfterStart: [
@@ -15,11 +15,6 @@
   ],
   QueueNamesAfterStop: [],
   Logs: [
-    {
-      Level: Warning,
-      Logger: EntityNameResolver,
-      Message: Queue name 'entity-names-t007-orders--' has unsupported characters and was changed to 'entity-names-t007-orders'
-    },
     {
       Level: Information,
       Logger: StartupEntityLogger,

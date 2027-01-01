@@ -2,15 +2,12 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using YetAnotherBusWrapper.Extensions;
 using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Naming;
 
 internal sealed partial class EntityNameResolver
 {
-    private const int MaxQueueOrTopicNameLength = 260;
-    private const int MaxSubscriptionNameLength = 50;
     private const int MaxKeptInstanceSuffixLength = 16;
     private const int HashedInstanceSuffixLength = 16;
 
@@ -51,32 +48,20 @@ internal sealed partial class EntityNameResolver
 
     private string BuildName(EntityKind kind, string configuredName, bool useInstanceSuffix)
     {
-        string baseName = Sanitize(configuredName);
-        if (baseName.Length == 0)
-        {
-            throw new InvalidOperationException($"{kind} name '{configuredName}' contains no letters or digits.");
-        }
-
-        if (!baseName.EqualsOrdinalIgnoreCase(configuredName))
-        {
-            LogEntityNameSanitized(kind, configuredName, baseName);
-        }
-
-        int maxLength = kind == EntityKind.Subscription ? MaxSubscriptionNameLength : MaxQueueOrTopicNameLength;
         if (!useInstanceSuffix)
         {
-            return CutToMaxLength(kind, baseName, maxLength);
+            return configuredName;
         }
 
         string instanceSuffix = BuildInstanceSuffix(kind);
 
-        return AppendInstanceSuffix(kind, baseName, instanceSuffix, maxLength);
+        return AppendInstanceSuffix(kind, configuredName, instanceSuffix);
     }
 
     private string BuildInstanceSuffix(EntityKind kind)
     {
         string instanceName = _instanceNameProvider.GetInstanceName();
-        string instanceSuffix = Sanitize(instanceName);
+        string instanceSuffix = SanitizeInstanceName(instanceName);
         if (instanceSuffix.Length == 0)
         {
             throw new InvalidOperationException(
@@ -87,31 +72,19 @@ internal sealed partial class EntityNameResolver
         return instanceSuffix;
     }
 
-    private static string Sanitize(string name)
+    private static string SanitizeInstanceName(string instanceName)
     {
         string withoutInvalidCharacters = new(
-            name.Where(character => char.IsAsciiLetterOrDigit(character) || character == '-').ToArray()
+            instanceName.Where(character => char.IsAsciiLetterOrDigit(character) || character == '-').ToArray()
         );
 
         return withoutInvalidCharacters.Trim('-').ToLowerInvariant();
     }
 
-    private string CutToMaxLength(EntityKind kind, string name, int maxLength)
+    private string AppendInstanceSuffix(EntityKind kind, string configuredName, string instanceSuffix)
     {
-        if (name.Length <= maxLength)
-        {
-            return name;
-        }
-
-        string cutName = Cut(name, maxLength);
-        LogEntityNameCut(kind, name, maxLength, cutName);
-
-        return cutName;
-    }
-
-    private string AppendInstanceSuffix(EntityKind kind, string baseName, string instanceSuffix, int maxLength)
-    {
-        string name = $"{baseName}-{instanceSuffix}";
+        int maxLength = EntityNameRules.GetMaxLength(kind);
+        string name = $"{configuredName}-{instanceSuffix}";
         if (name.Length <= maxLength)
         {
             return name;
@@ -120,7 +93,7 @@ internal sealed partial class EntityNameResolver
         string suffix = instanceSuffix.Length > MaxKeptInstanceSuffixLength
             ? HashInstanceSuffix(instanceSuffix)
             : instanceSuffix;
-        string cutName = $"{Cut(baseName, maxLength - suffix.Length - 1)}-{suffix}";
+        string cutName = $"{Cut(configuredName, maxLength - suffix.Length - 1)}-{suffix}";
         LogEntityNameCut(kind, name, maxLength, cutName);
 
         return cutName;
@@ -128,7 +101,7 @@ internal sealed partial class EntityNameResolver
 
     private static string Cut(string name, int maxLength)
     {
-        return name.Length <= maxLength ? name : name[..maxLength].TrimEnd('-');
+        return name.Length <= maxLength ? name : EntityNameRules.TrimEndSeparators(name[..maxLength]);
     }
 
     private static string HashInstanceSuffix(string instanceSuffix)
@@ -137,13 +110,6 @@ internal sealed partial class EntityNameResolver
 
         return Convert.ToHexString(hash)[..HashedInstanceSuffixLength].ToLowerInvariant();
     }
-
-    [LoggerMessage(
-        Level = LogLevel.Warning,
-        Message =
-            "{EntityKind} name '{EntityName}' has unsupported characters and was changed to '{SanitizedEntityName}'"
-    )]
-    private partial void LogEntityNameSanitized(EntityKind entityKind, string entityName, string sanitizedEntityName);
 
     [LoggerMessage(
         Level = LogLevel.Warning,

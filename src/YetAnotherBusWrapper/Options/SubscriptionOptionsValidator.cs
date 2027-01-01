@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using YetAnotherBusWrapper.Naming;
 using YetAnotherBusWrapper.Registration;
 
 namespace YetAnotherBusWrapper.Options;
@@ -19,7 +20,8 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
 
     public ValidateOptionsResult Validate(string? name, SubscriptionOptions options)
     {
-        if (!options.Enabled || IsTopicDisabled(name))
+        SubscriptionRegistration? registration = name is null ? null : _registry.FindSubscription(name);
+        if (!options.Enabled || IsTopicDisabled(registration))
         {
             return ValidateOptionsResult.Skip;
         }
@@ -28,9 +30,11 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
         List<string> failures =
         [
             .. OptionValueRules.GetEntityNameFailures(
+                EntityKind.Subscription,
                 entity,
                 nameof(SubscriptionOptions.SubscriptionName),
-                options.SubscriptionName
+                options.SubscriptionName,
+                registration?.SubscriptionLogicalName
             ),
             .. OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount),
             .. OptionValueRules.GetConsumerProcessingFailures(entity, options)
@@ -39,10 +43,8 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
         return OptionValueRules.ToValidationResult(failures);
     }
 
-    private bool IsTopicDisabled(string? name)
+    private bool IsTopicDisabled(SubscriptionRegistration? registration)
     {
-        SubscriptionRegistration? registration = name is null ? null : _registry.FindSubscription(name);
-
         return registration is not null && !_topicOptionsFactory.Create(registration.TopicLogicalEntityName).Enabled;
     }
 }

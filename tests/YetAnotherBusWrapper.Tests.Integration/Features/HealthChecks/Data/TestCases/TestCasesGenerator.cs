@@ -24,5 +24,7 @@ internal static class TestCasesGenerator
         yield return new T18DisabledQueueHealthCheck();
         yield return new T19DisabledSubscriptionHealthCheck();
         yield return new T20InvalidQueueAndSubscriptionOptions();
+        yield return new T21NamesWithSeparatorsAndMixedCase();
+        yield return new T22NamesWithSeparatorsAndMixedCaseWithPeekCheck();
     }
 }

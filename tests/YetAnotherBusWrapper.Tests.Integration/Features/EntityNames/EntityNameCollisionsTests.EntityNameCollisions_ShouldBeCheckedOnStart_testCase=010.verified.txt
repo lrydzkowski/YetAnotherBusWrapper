@@ -12,26 +12,26 @@
     {
       Level: Warning,
       Logger: EntityNameResolver,
-      Message: Subscription name 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-billing' is longer than 50 characters and was cut to 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+      Message: Subscription name 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-billing-fixed-instance-01' is longer than 50 characters and was cut to 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-f2b2480203b53ef0'
     },
     {
       Level: Information,
       Logger: StartupEntityLogger,
-      Message: Subscription 'orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-billing' (entity name 'name-collisions-t010-orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') uses the default namespace
+      Message: Subscription 'orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-billing' (entity name 'name-collisions-t010-orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-f2b2480203b53ef0') uses the default namespace
     },
     {
       Level: Warning,
       Logger: EntityNameResolver,
-      Message: Subscription name 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-shipping' is longer than 50 characters and was cut to 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+      Message: Subscription name 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-shipping-fixed-instance-01' is longer than 50 characters and was cut to 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-f2b2480203b53ef0'
     },
     {
       Level: Information,
       Logger: StartupEntityLogger,
-      Message: Subscription 'orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-shipping' (entity name 'name-collisions-t010-orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') uses the default namespace
+      Message: Subscription 'orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-shipping' (entity name 'name-collisions-t010-orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-f2b2480203b53ef0') uses the default namespace
     }
   ],
   ThrownException: {
-    Message: Subscription 'orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-billing' and subscription 'orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-shipping' both use entity name 'name-collisions-t010-orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' in the default namespace. Two subscriptions of one topic can't have the same entity name, so set a different SubscriptionName.,
+    Message: Subscription 'orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-billing' and subscription 'orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-shipping' both use entity name 'name-collisions-t010-orders/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-f2b2480203b53ef0' in the default namespace. Two subscriptions of one topic can't have the same entity name, so set a different SubscriptionName.,
     TypeName: InvalidOperationException
   }
 }

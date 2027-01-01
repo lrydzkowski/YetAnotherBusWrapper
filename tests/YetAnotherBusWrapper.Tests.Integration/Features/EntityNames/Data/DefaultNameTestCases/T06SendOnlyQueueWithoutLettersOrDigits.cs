@@ -5,8 +5,8 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.Defau
 
 // Registers a queue that is created on startup and deleted on shutdown, and a send-only queue whose logical entity name
 // "___" has no letters or digits.
-// Expect: Host start throws InvalidOperationException saying the queue name contains no letters or digits, and no
-// entity is created or deleted.
+// Expect: Host start fails with OptionsValidationException saying that the logical entity name used as QueueName must
+// start and end with a letter or digit, and no entity is created or deleted.
 internal class T06SendOnlyQueueWithoutLettersOrDigits : IDefaultEntityNamesTestCase
 {
     public int TestCaseId => 6;

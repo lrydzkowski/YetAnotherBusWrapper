@@ -263,7 +263,7 @@ bus.AddTopic<PriceChanged>("prices", topic =>
 The optional callback of `AddSubscription` receives a builder with `Options` and
 `ConfigureCreateOptions`. The name of the subscription in the namespace is the
 name passed to `AddSubscription`, unless `SubscriptionName` sets a different
-one.
+one. The name passed to `AddSubscription` can't contain `/`.
 
 A consumer must implement `IMessageConsumer<TMessage>` for the message type of
 its queue or topic. Otherwise the code doesn't compile. A queue and its consumer
@@ -357,8 +357,10 @@ A scoped service cannot be used as `TDep` directly.
 Options are validated when the host starts. A namespace needs authentication
 settings, as described in [Authentication](#authentication). `QueueName`,
 `TopicName`, and `SubscriptionName` are optional, but a value that is set must
-not be empty or whitespace. An invalid value fails startup with a message that
-names the namespace or the logical entity name, and the option.
+not be empty or whitespace. Entity names must also follow the rules in
+[Entity names and the instance suffix](#entity-names-and-the-instance-suffix).
+An invalid value fails startup with a message that names the namespace or the
+logical entity name, and the option.
 
 Disabled entities skip validation, and so do the consumers of a disabled queue
 and the subscriptions of a disabled topic. Namespace options are validated only
@@ -501,6 +503,10 @@ carries one message type. These registrations throw
 - A second `AddSubscription` with the same name on one topic.
 
 The rules also apply across several `AddYetAnotherBusWrapper` calls.
+
+A name with `/` passed to `AddSubscription` throws `ArgumentException`
+immediately, also when `SubscriptionName` is set. The logical entity name of a
+queue or topic can contain `/`, for example `sales/orders`.
 
 Entity names come from the options, so they are checked when the host starts.
 Startup fails with `InvalidOperationException` when two of these enabled
@@ -1095,37 +1101,49 @@ the library logs the rollback failure and still rethrows the startup error.
 The entity name in the namespace is built from the configured name (`QueueName`,
 `TopicName`, or `SubscriptionName`). When that option isn't set, the logical
 entity name is used instead. For a subscription, this is the name passed to
-`AddSubscription`, without the topic part. A configured name and a default name
-go through the same steps:
+`AddSubscription`, without the topic part. The library uses the name exactly as
+written, including its case, so `orders.v2` and `sales/orders` connect to the
+entities with these names.
 
-1. Every character except ASCII letters, digits, and hyphens is removed
-   from the configured name and from the instance suffix, and leading and
-   trailing hyphens are trimmed, and the rest is lowercased. A configured
-   name or instance suffix with no letters or digits left fails with
-   `InvalidOperationException`. When this step removes characters from the
-   configured name, the library logs a warning with the configured and the
-   changed name. Lowercasing alone logs nothing.
-2. When `UseInstanceSuffix` is set, `-` and the instance suffix are added.
-3. The name is cut to 260 characters for queues and topics and 50 for
-   subscriptions. Only the configured part is cut, so the instance suffix
-   stays whole. An instance suffix longer than 16 characters is replaced
-   with the first 16 hex characters of its SHA-256 hash. Hyphens left at the
-   end of the cut part are trimmed. Cutting logs a warning with the full and
-   the cut name.
+Configured names and default names follow the same rules:
 
-Queues and topics in one Service Bus namespace share one set of names, so each of
-them needs its own entity name. Each subscription needs its own entity name
+- The name of a queue or topic has at most 260 characters. It contains only
+  ASCII letters, digits, periods, hyphens, underscores, and slashes.
+- The name of a subscription has at most 50 characters. It contains the same
+  characters except slashes.
+- The first and last characters are ASCII letters or digits.
+
+A name of an enabled entity that breaks a rule fails startup with
+`OptionsValidationException`. The message contains the logical entity name, the
+option, and the broken rule. When the name comes from the logical entity name,
+the message says so. Set `QueueName`, `TopicName`, or `SubscriptionName` to use
+a different name.
+
+When `UseInstanceSuffix` is set, `-` and the instance suffix are added:
+
+1. Every character except ASCII letters, digits, and hyphens is removed from the
+   instance suffix, leading and trailing hyphens are trimmed, and the rest is
+   lowercased. An instance suffix with no letters or digits left fails startup
+   with `InvalidOperationException`.
+2. When the full name is longer than the limit, an instance suffix longer than
+   16 characters is replaced with the first 16 hex characters of its SHA-256
+   hash. If the name is still too long, the configured part is cut, and hyphens,
+   periods, underscores, and slashes left at its end are trimmed. The library
+   logs a warning with the full and the changed name.
+
+Queues and topics in one Service Bus namespace share one set of names, so each
+of them needs its own entity name. Each subscription needs its own entity name
 within its topic. Different logical entity names can still produce the same
-entity name, for example `orders.new` and `ordersnew` after step 1, or two long
-subscription names after step 3.
+entity name, for example two long subscription names that are cut to make room
+for the instance suffix.
 
-Before provisioning, the library compares the names built by these steps,
-ignoring case. For a subscription, it compares the topic and subscription names
-together, for example `prices-test/cache`. If two enabled entities in the same
-registered namespace have the same entity name, startup fails with
-`InvalidOperationException`. The message contains the kind and the logical entity
-name of both entities, the entity name, and the namespace. Set a different
-`QueueName`, `TopicName`, or `SubscriptionName` to fix it.
+Before provisioning, the library compares the entity names, including instance
+suffixes, and ignores case. For a subscription, it compares the topic and
+subscription names together, for example `prices-test/cache`. If two enabled
+entities in the same registered namespace have the same entity name, startup
+fails with `InvalidOperationException`. The message contains the kind and the
+logical entity name of both entities, the entity name, and the namespace. Set a
+different `QueueName`, `TopicName`, or `SubscriptionName` to fix it.
 
 Disabled entities and subscriptions of a disabled topic aren't checked. Entities
 in different registered namespaces aren't compared, even when both namespaces use
@@ -1167,8 +1185,7 @@ Topic 'prices' (entity name 'prices-test') uses namespace 'eu'
 ```
 
 For a subscription, the entity name also contains the topic, for example
-`prices-test/cache`. An entity name that can't be built, for example because it
-has no letters or digits, fails startup, also for a send-only entity.
+`prices-test/cache`.
 
 ## Disabled entities
 
@@ -1405,9 +1422,9 @@ public sealed class CacheInvalidatedConsumer
 }
 ```
 
-`WEBSITE_INSTANCE_ID` is 64 characters long, and subscription names are
-cut to 50 characters. When the name doesn't fit, the instance ID is replaced
-with a 16-character hash and the subscription name is cut to 33 characters, so
+`WEBSITE_INSTANCE_ID` is 64 characters long, and subscription names have at
+most 50 characters. When the name doesn't fit, the instance ID is replaced
+with a 16-character hash and the configured part is cut to 33 characters, so
 each instance still gets its own subscription. Keep the subscription name short,
 or replace the instance name provider with a shorter value, to keep the
 names readable.

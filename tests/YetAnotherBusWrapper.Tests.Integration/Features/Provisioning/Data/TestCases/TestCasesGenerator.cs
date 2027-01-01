@@ -13,7 +13,7 @@ internal static class TestCasesGenerator
         yield return new T07DeletionFailure();
         yield return new T08ProvisioningFailureContinuesStartup();
         yield return new T09ProvisioningFailureFailsStartup();
-        yield return new T10UnresolvableQueueName();
+        yield return new T10InvalidQueueName();
         yield return new T11QueueCreatedDuringProvisioning();
         yield return new T12StartCancelledDuringProvisioning();
         yield return new T13ExistingQueueDeletedOnShutdown();

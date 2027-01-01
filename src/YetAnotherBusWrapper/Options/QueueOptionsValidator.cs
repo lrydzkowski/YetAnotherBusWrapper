@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using YetAnotherBusWrapper.Naming;
 
 namespace YetAnotherBusWrapper.Options;
 
@@ -14,7 +15,13 @@ internal sealed class QueueOptionsValidator : IValidateOptions<QueueOptions>
         string entity = $"Queue '{name}'";
         List<string> failures =
         [
-            .. OptionValueRules.GetEntityNameFailures(entity, nameof(QueueOptions.QueueName), options.QueueName),
+            .. OptionValueRules.GetEntityNameFailures(
+                EntityKind.Queue,
+                entity,
+                nameof(QueueOptions.QueueName),
+                options.QueueName,
+                name
+            ),
             .. OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount),
             .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
         ];

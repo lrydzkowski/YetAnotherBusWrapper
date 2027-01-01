@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 56,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: One or more errors occurred. (Subscription 'orders/slash' has SubscriptionName 'orders/billing', which must contain only ASCII letters, digits, periods, hyphens, and underscores.) (Subscription 'orders/too-long' has SubscriptionName 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', which must have at most 50 characters.) (Subscription 'orders/first-character' has SubscriptionName '_orders', which must start and end with an ASCII letter or digit.) (Subscription 'orders/last-character' has SubscriptionName 'orders-', which must start and end with an ASCII letter or digit.) (Subscription 'orders/two-rules' has SubscriptionName '.zamówienia', which must contain only ASCII letters, digits, periods, hyphens, and underscores.; Subscription 'orders/two-rules' has SubscriptionName '.zamówienia', which must start and end with an ASCII letter or digit.),
+    TypeName: AggregateException
+  }
+}

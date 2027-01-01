@@ -4,10 +4,9 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.NameCollisionTestCases;
 
 // Registers two queues in the default namespace without entity names in the options. Their logical entity names differ
-// only in a dot, which sanitizing removes. Both are created on startup.
-// Expect: The sanitized name is logged as a warning, host start throws InvalidOperationException with the entity kind,
-// both logical entity names, the shared entity name and the default namespace, and no entity is created.
-internal class T09DefaultQueueNamesEqualAfterSanitizing : IEntityNameCollisionsTestCase
+// only in a period. Both are created on startup.
+// Expect: The host starts without a warning, and both queues are created under their logical entity names.
+internal class T09DefaultQueueNamesDifferingInPeriod : IEntityNameCollisionsTestCase
 {
     public int TestCaseId => 9;
 

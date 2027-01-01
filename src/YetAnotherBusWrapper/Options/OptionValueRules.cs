@@ -1,6 +1,7 @@
 using Azure.Core;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Options;
+using YetAnotherBusWrapper.Naming;
 
 namespace YetAnotherBusWrapper.Options;
 
@@ -81,12 +82,26 @@ internal static class OptionValueRules
         }
     }
 
-    public static IEnumerable<string> GetEntityNameFailures(string entity, string optionName, string? entityName)
+    public static IEnumerable<string> GetEntityNameFailures(
+        EntityKind kind,
+        string entity,
+        string optionName,
+        string? configuredName,
+        string? logicalName
+    )
     {
-        if (entityName is not null && string.IsNullOrWhiteSpace(entityName))
+        if (configuredName is null)
         {
-            yield return $"{entity} has a blank {optionName}, which must be a name or left unset.";
+            return GetDefaultEntityNameFailures(kind, entity, optionName, logicalName);
         }
+
+        if (string.IsNullOrWhiteSpace(configuredName))
+        {
+            return [$"{entity} has a blank {optionName}, which must be a name or left unset."];
+        }
+
+        return EntityNameRules.GetBrokenRules(kind, configuredName)
+            .Select(rule => $"{entity} has {optionName} '{configuredName}', which {rule}.");
     }
 
     public static IEnumerable<string> GetMaxDeliveryCountFailures(string entity, int maxDeliveryCount)
@@ -195,5 +210,24 @@ internal static class OptionValueRules
             yield return $"{entity} has SessionIdleTimeout {options.SessionIdleTimeout}, which must be greater than "
                 + "zero.";
         }
+    }
+
+    private static IEnumerable<string> GetDefaultEntityNameFailures(
+        EntityKind kind,
+        string entity,
+        string optionName,
+        string? logicalName
+    )
+    {
+        if (string.IsNullOrEmpty(logicalName))
+        {
+            return [];
+        }
+
+        return EntityNameRules.GetBrokenRules(kind, logicalName)
+            .Select(
+                rule => $"{entity} uses its logical name '{logicalName}' as the entity name, which {rule}. Set "
+                    + $"{optionName} to use a different name."
+            );
     }
 }

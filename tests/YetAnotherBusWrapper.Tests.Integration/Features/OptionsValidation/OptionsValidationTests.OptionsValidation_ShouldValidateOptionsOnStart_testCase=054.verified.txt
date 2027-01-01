@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 54,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: One or more errors occurred. (Queue 'invalid-character' has QueueName 'orders new', which must contain only ASCII letters, digits, periods, hyphens, underscores, and slashes.) (Queue 'too-long' has QueueName 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', which must have at most 260 characters.) (Queue 'first-character' has QueueName '.orders', which must start and end with an ASCII letter or digit.) (Queue 'last-character' has QueueName 'orders/', which must start and end with an ASCII letter or digit.) (Queue 'two-rules' has QueueName '-orders*1', which must contain only ASCII letters, digits, periods, hyphens, underscores, and slashes.; Queue 'two-rules' has QueueName '-orders*1', which must start and end with an ASCII letter or digit.),
+    TypeName: AggregateException
+  }
+}

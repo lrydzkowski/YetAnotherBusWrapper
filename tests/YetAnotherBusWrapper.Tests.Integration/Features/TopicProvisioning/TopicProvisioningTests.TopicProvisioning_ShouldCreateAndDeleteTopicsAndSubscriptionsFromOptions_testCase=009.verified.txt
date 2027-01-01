@@ -11,14 +11,14 @@
   SubscriptionCreateOptions: [
     {
       TopicName: topic-provisioning-t009-orders,
-      SubscriptionName: billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      SubscriptionName: billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01,
       MaxDeliveryCount: 10,
       LockDuration: 00:01:00,
       AutoDeleteOnIdle: 10675199.02:48:05.4775807
     },
     {
       TopicName: topic-provisioning-t009-orders,
-      SubscriptionName: shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+      SubscriptionName: shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01,
       MaxDeliveryCount: 10,
       LockDuration: 00:01:00,
       AutoDeleteOnIdle: 10675199.02:48:05.4775807
@@ -34,13 +34,13 @@
       Subscriptions: [
         {
           TopicName: topic-provisioning-t009-orders,
-          SubscriptionName: billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+          SubscriptionName: billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01,
           MaxDeliveryCount: 10,
           LockDuration: 00:01:00
         },
         {
           TopicName: topic-provisioning-t009-orders,
-          SubscriptionName: shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+          SubscriptionName: shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01,
           MaxDeliveryCount: 10,
           LockDuration: 00:01:00
         }
@@ -57,13 +57,13 @@
       Subscriptions: [
         {
           TopicName: topic-provisioning-t009-orders,
-          SubscriptionName: billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+          SubscriptionName: billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01,
           MaxDeliveryCount: 10,
           LockDuration: 00:01:00
         },
         {
           TopicName: topic-provisioning-t009-orders,
-          SubscriptionName: shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,
+          SubscriptionName: shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01,
           MaxDeliveryCount: 10,
           LockDuration: 00:01:00
         }
@@ -79,22 +79,22 @@
     {
       Level: Warning,
       Logger: EntityNameResolver,
-      Message: Subscription name 'billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' is longer than 50 characters and was cut to 'billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+      Message: Subscription name 'billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01' is longer than 50 characters and was cut to 'billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01'
     },
     {
       Level: Information,
       Logger: StartupEntityLogger,
-      Message: Subscription 'orders/billing' (entity name 'topic-provisioning-t009-orders/billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') uses the default namespace
+      Message: Subscription 'orders/billing' (entity name 'topic-provisioning-t009-orders/billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01') uses the default namespace
     },
     {
       Level: Warning,
       Logger: EntityNameResolver,
-      Message: Subscription name 'shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' is longer than 50 characters and was cut to 'shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+      Message: Subscription name 'shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01' is longer than 50 characters and was cut to 'shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01'
     },
     {
       Level: Information,
       Logger: StartupEntityLogger,
-      Message: Subscription 'orders/shipping' (entity name 'topic-provisioning-t009-orders/shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') uses the default namespace
+      Message: Subscription 'orders/shipping' (entity name 'topic-provisioning-t009-orders/shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01') uses the default namespace
     },
     {
       Level: Information,
@@ -104,12 +104,12 @@
     {
       Level: Information,
       Logger: SubscriptionProvisioner,
-      Message: Created subscription 'orders/billing' (entity name 'topic-provisioning-t009-orders/billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+      Message: Created subscription 'orders/billing' (entity name 'topic-provisioning-t009-orders/billing-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01')
     },
     {
       Level: Information,
       Logger: SubscriptionProvisioner,
-      Message: Created subscription 'orders/shipping' (entity name 'topic-provisioning-t009-orders/shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')
+      Message: Created subscription 'orders/shipping' (entity name 'topic-provisioning-t009-orders/shipping-aaaaaaaaaaaaaaaaaaaaaaaaaaaaa-instance-01')
     }
   ],
   ThrownException: null

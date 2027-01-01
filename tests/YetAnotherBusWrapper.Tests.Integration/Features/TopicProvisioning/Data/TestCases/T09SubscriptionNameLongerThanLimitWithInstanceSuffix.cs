@@ -3,11 +3,11 @@ using YetAnotherBusWrapper.Options;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning.Data.TestCases;
 
-// Sets each subscription name to its logical name followed by a hyphen and 60 'a' characters, then creates the
-// subscriptions on startup.
-// Expect: a warning is logged for each name longer than 50 characters, and the subscriptions are created with names cut
-// to 50 characters.
-internal class T09SubscriptionNameLongerThanLimit : ITopicProvisioningTestCase
+// Sets each subscription name to its logical name followed by a hyphen and 40 'a' characters, which fits in 50
+// characters, and creates the subscriptions on startup with UseInstanceSuffix and instance name instance-01.
+// Expect: a warning is logged for each name that is longer than 50 characters with the instance suffix, and the
+// subscriptions are created with the configured part cut so that the names have 50 characters.
+internal class T09SubscriptionNameLongerThanLimitWithInstanceSuffix : ITopicProvisioningTestCase
 {
     public int TestCaseId => 9;
 
@@ -30,8 +30,9 @@ internal class T09SubscriptionNameLongerThanLimit : ITopicProvisioningTestCase
 
     public void ConfigureSubscription(string subscriptionLogicalName, SubscriptionOptions options)
     {
-        options.SubscriptionName = $"{subscriptionLogicalName}-{new string('a', 60)}";
+        options.SubscriptionName = $"{subscriptionLogicalName}-{new string('a', 40)}";
         options.CreateOnStartup = true;
+        options.UseInstanceSuffix = true;
     }
 
     public void ConfigureTopicCreateOptions(CreateTopicOptions options)

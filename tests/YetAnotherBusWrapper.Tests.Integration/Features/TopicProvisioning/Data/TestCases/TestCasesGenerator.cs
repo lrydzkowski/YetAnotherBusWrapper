@@ -12,7 +12,7 @@ internal static class TestCasesGenerator
         yield return new T06SubscriptionDeletedOnShutdown();
         yield return new T07ExistingEntitiesLeftUnchanged();
         yield return new T08SubscriptionProvisioningFailureFailsStartup();
-        yield return new T09SubscriptionNameLongerThanLimit();
+        yield return new T09SubscriptionNameLongerThanLimitWithInstanceSuffix();
         yield return new T10ProvisioningFailureRollsBackCreatedEntities();
         yield return new T11TopicProvisioningFailureFailsStartup();
         yield return new T12TopicProvisioningFailureContinuesStartup();

@@ -1,0 +1,32 @@
+﻿{
+  TestCaseId: 21,
+  OverallStatus: Healthy,
+  Entries: [
+    {
+      Name: yetanotherbuswrapper-queue-Sales/Reports.v2,
+      Status: Healthy,
+      Description: The queue 'Sales/Reports.v2' (entity name 'health-checks-t021-Sales/Reports.v2') exists.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-Sales/Orders_v2/Billing.v2,
+      Status: Healthy,
+      Description: The subscription 'Sales/Orders_v2/Billing.v2' (entity name 'health-checks-t021-Sales/Orders_v2/Billing.v2') exists.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-subscription-Sales/Orders_v2/Shipping_EU,
+      Status: Healthy,
+      Description: The subscription 'Sales/Orders_v2/Shipping_EU' (entity name 'health-checks-t021-Sales/Orders_v2/Shipping_EU') exists.,
+      ExceptionType: null
+    },
+    {
+      Name: yetanotherbuswrapper-topic-Sales/Orders_v2,
+      Status: Healthy,
+      Description: The topic 'Sales/Orders_v2' (entity name 'health-checks-t021-Sales/Orders_v2') exists.,
+      ExceptionType: null
+    }
+  ],
+  Logs: [],
+  ThrownException: null
+}

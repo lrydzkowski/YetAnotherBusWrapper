@@ -4,10 +4,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.DefaultNameTestCases;
 
-// Registers a queue, a topic, and a subscription without entity names in the options. Their logical entity names are
-// longer than the limits. Sends and consumes one order through the queue and the topic.
-// Expect: The queue and topic names are cut to 260 characters and the subscription name to 50, with one warning per
-// entity, and both orders are delivered.
+// Registers a queue, a topic, and a subscription of another topic without entity names in the options. Their logical
+// entity names are longer than the limits of 260 characters for queues and topics and 50 for subscriptions.
+// Expect: Host start fails with an OptionsValidationException for each entity that gives the length limit, says that
+// the name comes from the logical entity name, and names the option that overrides it. No entity is created.
 internal class T04NamesLongerThanLimit : IDefaultEntityNamesTestCase
 {
     public int TestCaseId => 4;
@@ -47,6 +47,19 @@ internal class T04NamesLongerThanLimit : IDefaultEntityNamesTestCase
                         options.DeleteOnShutdown = true;
                     }
                 );
+            }
+        );
+        builder.AddTopic<OrderPlaced>(
+            scope.GetTopicName("order-events"),
+            topic =>
+            {
+                topic.Options.Configure(
+                    options =>
+                    {
+                        options.CreateOnStartup = true;
+                        options.DeleteOnShutdown = true;
+                    }
+                );
                 topic.AddSubscription<RecordingConsumer<OrderPlaced>>(
                     new string('c', 60),
                     subscription => subscription.Options.Configure(
@@ -63,16 +76,6 @@ internal class T04NamesLongerThanLimit : IDefaultEntityNamesTestCase
 
     public IReadOnlyList<DefaultEntityNamesOrder> GetConsumedOrders(TestCaseScope scope)
     {
-        return
-        [
-            new DefaultEntityNamesOrder(
-                scope.GetQueueName(new string('a', 260)),
-                new OrderPlaced("order-001", 1, OrderStatus.New)
-            ),
-            new DefaultEntityNamesOrder(
-                scope.GetTopicName(new string('b', 260)),
-                new OrderPlaced("order-002", 2, OrderStatus.New)
-            )
-        ];
+        return [];
     }
 }
