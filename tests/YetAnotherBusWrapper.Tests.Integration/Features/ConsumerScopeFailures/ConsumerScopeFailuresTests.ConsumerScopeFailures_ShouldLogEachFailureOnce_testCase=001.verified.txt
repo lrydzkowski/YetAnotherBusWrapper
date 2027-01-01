@@ -1,0 +1,77 @@
+﻿{
+  TestCaseId: 1,
+  DeliveryCounts: [
+    1,
+    2
+  ],
+  RemainingMessages: [],
+  DeadLetteredMessages: [
+    {
+      MessageId: Guid_1,
+      CorrelationId: null,
+      Body: {"orderId":"order-001","quantity":1,"status":"New"},
+      DeliveryCount: 2,
+      DeadLetterReason: MaxDeliveryCountExceeded
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'scope-failures-t001-orders') uses the default namespace,
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'scope-failures-t001-orders'),
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: FailingConsumer,
+      Message: Consuming order 'order-001' on delivery 1,
+      ExceptionType: null,
+      Scopes: [
+        {
+          CorrelationId: Guid_2,
+          DeliveryCount: 1,
+          LogicalEntityName: orders,
+          MessageId: Guid_1,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    },
+    {
+      Level: Error,
+      Logger: ConsumerProcessor,
+      Message: Failed to dispose the dependency injection scope of message 'Guid_1' from 'orders',
+      ExceptionType: IOException,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: FailingConsumer,
+      Message: Consuming order 'order-001' on delivery 2,
+      ExceptionType: null,
+      Scopes: [
+        {
+          CorrelationId: Guid_3,
+          DeliveryCount: 2,
+          LogicalEntityName: orders,
+          MessageId: Guid_1,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    },
+    {
+      Level: Error,
+      Logger: ConsumerProcessor,
+      Message: Failed to dispose the dependency injection scope of message 'Guid_1' from 'orders',
+      ExceptionType: IOException,
+      Scopes: []
+    }
+  ]
+}

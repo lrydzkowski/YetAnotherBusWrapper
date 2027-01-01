@@ -1,0 +1,69 @@
+﻿{
+  TestCaseId: 3,
+  DeliveryCounts: [
+    1
+  ],
+  RemainingMessages: [],
+  DeadLetteredMessages: [
+    {
+      MessageId: Guid_1,
+      CorrelationId: null,
+      Body: {"orderId":"order-001","quantity":1,"status":"New"},
+      DeliveryCount: 1,
+      DeadLetterReason: MaxDeliveryCountExceeded
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'scope-failures-t003-orders') uses the default namespace,
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'scope-failures-t003-orders'),
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: FailingConsumer,
+      Message: Consuming order 'order-001' on delivery 1,
+      ExceptionType: null,
+      Scopes: [
+        {
+          CorrelationId: Guid_2,
+          DeliveryCount: 1,
+          LogicalEntityName: orders,
+          MessageId: Guid_1,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    },
+    {
+      Level: Error,
+      Logger: ReceivedMessageDispatcher,
+      Message: Consumer 'YetAnotherBusWrapper.Tests.Integration.Features.ConsumerScopeFailures.Data.FailingDependencyConsumer' failed to handle message 'Guid_1' from 'orders',
+      ExceptionType: InvalidOperationException,
+      Scopes: [
+        {
+          CorrelationId: Guid_2,
+          DeliveryCount: 1,
+          LogicalEntityName: orders,
+          MessageId: Guid_1,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    },
+    {
+      Level: Error,
+      Logger: ConsumerProcessor,
+      Message: Failed to dispose the dependency injection scope of message 'Guid_1' from 'orders',
+      ExceptionType: IOException,
+      Scopes: []
+    }
+  ]
+}

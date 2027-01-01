@@ -83,13 +83,15 @@ _Avoid_: operation ID, trace ID
 ### Failure handling
 
 **Retry**:
-A further delivery of a message after its consumer failed, repeated until the
-entity's max delivery count is reached or the message is dead-lettered.
+A further delivery of a message after handling it failed, repeated until the
+entity's max delivery count is reached or the message is dead-lettered. Handling
+fails when the consumer fails, or when the dependency injection scope of the
+message can't be created or disposed.
 _Avoid_: abandon, requeue
 
 **Dead-letter queue**:
 The subqueue of a queue or subscription that holds messages that were
-dead-lettered or whose consumer failed on every allowed delivery.
+dead-lettered or whose handling failed on every allowed delivery.
 _Avoid_: poison queue, error queue
 
 **Dead-lettering**:

@@ -1,0 +1,44 @@
+﻿{
+  TestCaseId: 1,
+  DeliveryCounts: [],
+  RemainingMessages: [],
+  DeadLetteredMessages: [
+    {
+      MessageId: message-001,
+      CorrelationId: null,
+      Body: {"OrderId":"order-001","Quantity":1,"Status":0},
+      DeliveryCount: 2,
+      DeadLetterReason: MaxDeliveryCountExceeded
+    }
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'scope-creation-failures-t001-orders') uses the default namespace,
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'scope-creation-failures-t001-orders'),
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Error,
+      Logger: ConsumerProcessor,
+      Message: Failed to create the dependency injection scope of message 'message-001' from 'orders',
+      ExceptionType: ObjectDisposedException,
+      Scopes: []
+    },
+    {
+      Level: Error,
+      Logger: ConsumerProcessor,
+      Message: Failed to create the dependency injection scope of message 'message-001' from 'orders',
+      ExceptionType: ObjectDisposedException,
+      Scopes: []
+    }
+  ]
+}

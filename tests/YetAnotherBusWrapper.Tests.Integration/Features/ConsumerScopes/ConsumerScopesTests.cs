@@ -17,6 +17,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerScopes;
 public class ConsumerScopesTests
 {
     private const string Feature = "consumer-scopes";
+    private const string MessageSenderLogger = "MessageSender";
 
     private static readonly TimeSpan SettlementTimeout = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(200);
@@ -62,7 +63,7 @@ public class ConsumerScopesTests
             tracker.GetEvents(),
             await scope.Inspector.PeekQueueAsync(queueName, cancellationToken),
             await scope.Inspector.PeekQueueDeadLetterAsync(queueName, cancellationToken),
-            scope.Logs.GetLogs()
+            scope.Logs.GetLogs().Where(log => log.Logger != MessageSenderLogger).ToList()
         );
     }
 

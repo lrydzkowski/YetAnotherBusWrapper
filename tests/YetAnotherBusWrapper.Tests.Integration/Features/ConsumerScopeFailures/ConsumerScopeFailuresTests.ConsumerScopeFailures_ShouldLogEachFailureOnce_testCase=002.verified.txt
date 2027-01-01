@@ -1,0 +1,62 @@
+﻿{
+  TestCaseId: 2,
+  DeliveryCounts: [
+    1,
+    2
+  ],
+  RemainingMessages: [],
+  DeadLetteredMessages: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'scope-failures-t002-orders') uses the default namespace,
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'orders' (entity name 'scope-failures-t002-orders'),
+      ExceptionType: null,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: FailingConsumer,
+      Message: Consuming order 'order-001' on delivery 1,
+      ExceptionType: null,
+      Scopes: [
+        {
+          CorrelationId: Guid_1,
+          DeliveryCount: 1,
+          LogicalEntityName: orders,
+          MessageId: Guid_2,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    },
+    {
+      Level: Error,
+      Logger: ConsumerProcessor,
+      Message: Failed to dispose the dependency injection scope of message 'Guid_2' from 'orders',
+      ExceptionType: IOException,
+      Scopes: []
+    },
+    {
+      Level: Information,
+      Logger: FailingConsumer,
+      Message: Consuming order 'order-001' on delivery 2,
+      ExceptionType: null,
+      Scopes: [
+        {
+          CorrelationId: Guid_3,
+          DeliveryCount: 2,
+          LogicalEntityName: orders,
+          MessageId: Guid_2,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
+    }
+  ]
+}

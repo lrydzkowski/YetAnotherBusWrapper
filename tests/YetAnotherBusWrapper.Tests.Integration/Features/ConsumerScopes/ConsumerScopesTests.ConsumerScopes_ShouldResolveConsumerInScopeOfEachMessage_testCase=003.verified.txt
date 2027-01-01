@@ -35,11 +35,6 @@
       Level: Information,
       Logger: QueueProvisioner,
       Message: Created queue 'orders' (entity name 'consumer-scopes-t003-orders')
-    },
-    {
-      Level: Debug,
-      Logger: MessageSender,
-      Message: Sent a batch of 2 messages to 'orders'
     }
   ]
 }

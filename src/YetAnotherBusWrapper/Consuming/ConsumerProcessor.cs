@@ -109,8 +109,41 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
 
     private async Task DispatchInNewScopeAsync(ReceivedMessage message, CancellationToken cancellationToken)
     {
-        await using AsyncServiceScope scope = _scopeFactory.CreateAsyncScope();
-        await _dispatcher.DispatchAsync(scope.ServiceProvider, message, cancellationToken);
+        AsyncServiceScope scope = CreateScope(message.Message.MessageId);
+        try
+        {
+            await _dispatcher.DispatchAsync(scope.ServiceProvider, message, cancellationToken);
+        }
+        finally
+        {
+            await DisposeScopeAsync(scope, message.Message.MessageId);
+        }
+    }
+
+    private AsyncServiceScope CreateScope(string messageId)
+    {
+        try
+        {
+            return _scopeFactory.CreateAsyncScope();
+        }
+        catch (Exception exception)
+        {
+            LogScopeCreationFailed(exception, messageId, _logicalEntityName);
+            throw;
+        }
+    }
+
+    private async Task DisposeScopeAsync(AsyncServiceScope scope, string messageId)
+    {
+        try
+        {
+            await scope.DisposeAsync();
+        }
+        catch (Exception exception)
+        {
+            LogScopeDisposalFailed(exception, messageId, _logicalEntityName);
+            throw;
+        }
     }
 
     private Task HandleProcessorErrorAsync(ProcessErrorEventArgs args)
@@ -151,6 +184,20 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
             "Consumer of {EntityKind} '{LogicalEntityName}' failed to close after shutdown stopped waiting for it"
     )]
     private partial void LogLateCloseFailed(Exception exception, string entityKind, string logicalEntityName);
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message =
+            "Failed to create the dependency injection scope of message '{MessageId}' from '{LogicalEntityName}'"
+    )]
+    private partial void LogScopeCreationFailed(Exception exception, string messageId, string logicalEntityName);
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message =
+            "Failed to dispose the dependency injection scope of message '{MessageId}' from '{LogicalEntityName}'"
+    )]
+    private partial void LogScopeDisposalFailed(Exception exception, string messageId, string logicalEntityName);
 
     [LoggerMessage(
         Level = LogLevel.Error,

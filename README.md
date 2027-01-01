@@ -935,7 +935,9 @@ opens a logging scope with the correlation ID, message ID, logical entity
 name, and delivery count, so every log written while the message is
 handled can be found together. Consumer exceptions are logged once, in
 that scope. A consumer cancelled while the processor stops is logged at
-`Information` instead of `Error`. Other errors reported by the Service Bus
+`Information` instead of `Error`. A failure to create or dispose the
+dependency injection scope of a message is logged as `Error` with the message
+ID and the logical entity name. Other errors reported by the Service Bus
 processor, such as connection problems, are logged with the logical entity
 name.
 
@@ -991,6 +993,12 @@ The built-in JSON serializer throws `DeadLetterException` with the reason
 `DeserializationFailed` when a body is empty, null, or malformed, so these
 messages are not retried. When a custom `IMessageSerializer` throws, the
 message is retried, unless it throws `DeadLetterException`.
+
+When the dependency injection scope of a message can't be created or
+disposed, for example because a scoped service throws in `Dispose`, the
+library logs the error and the message is retried. This also happens when the
+consumer succeeded, because disposal may save work. A message that was
+already dead-lettered stays in the dead-letter queue.
 
 The max delivery count decides how many times a failing message is
 retried, so choose it for each entity. `MaxDeliveryCount` on queue and
