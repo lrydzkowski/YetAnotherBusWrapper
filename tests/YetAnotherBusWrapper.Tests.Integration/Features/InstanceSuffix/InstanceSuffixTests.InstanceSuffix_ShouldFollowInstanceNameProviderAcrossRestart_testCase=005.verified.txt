@@ -1,0 +1,67 @@
+﻿{
+  TestCaseId: 5,
+  EntitiesAfterFirstRun: [],
+  EntitiesAfterSecondRun: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t005-orders' (entity name 'instance-suffix-t005-orders-{Suffix_1}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t005-order-events' (entity name 'instance-suffix-t005-order-events-{Suffix_1}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t005-order-events/audit' (entity name 'instance-suffix-t005-order-events-{Suffix_1}/audit-{Suffix_1}') uses the default namespace
+    },
+    {
+      Level: Warning,
+      Logger: QueueProvisioner,
+      Message: Queue 'instance-suffix-t005-orders' (entity name 'instance-suffix-t005-orders-{Suffix_1}') isn't created on startup and can't exist in advance, because its instance suffix is unique to this process. Set CreateOnStartup, or use EnvironmentInstanceNameProvider to keep the same name across restarts.
+    },
+    {
+      Level: Warning,
+      Logger: TopicProvisioner,
+      Message: Topic 'instance-suffix-t005-order-events' (entity name 'instance-suffix-t005-order-events-{Suffix_1}') isn't created on startup and can't exist in advance, because its instance suffix is unique to this process. Set CreateOnStartup, or use EnvironmentInstanceNameProvider to keep the same name across restarts.
+    },
+    {
+      Level: Warning,
+      Logger: SubscriptionProvisioner,
+      Message: Subscription 'instance-suffix-t005-order-events/audit' (entity name 'instance-suffix-t005-order-events-{Suffix_1}/audit-{Suffix_1}') isn't created on startup and can't exist in advance, because its instance suffix is unique to this process. Set CreateOnStartup, or use EnvironmentInstanceNameProvider to keep the same name across restarts.
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t005-orders' (entity name 'instance-suffix-t005-orders-{Suffix_2}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t005-order-events' (entity name 'instance-suffix-t005-order-events-{Suffix_2}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t005-order-events/audit' (entity name 'instance-suffix-t005-order-events-{Suffix_2}/audit-{Suffix_2}') uses the default namespace
+    },
+    {
+      Level: Warning,
+      Logger: QueueProvisioner,
+      Message: Queue 'instance-suffix-t005-orders' (entity name 'instance-suffix-t005-orders-{Suffix_2}') isn't created on startup and can't exist in advance, because its instance suffix is unique to this process. Set CreateOnStartup, or use EnvironmentInstanceNameProvider to keep the same name across restarts.
+    },
+    {
+      Level: Warning,
+      Logger: TopicProvisioner,
+      Message: Topic 'instance-suffix-t005-order-events' (entity name 'instance-suffix-t005-order-events-{Suffix_2}') isn't created on startup and can't exist in advance, because its instance suffix is unique to this process. Set CreateOnStartup, or use EnvironmentInstanceNameProvider to keep the same name across restarts.
+    },
+    {
+      Level: Warning,
+      Logger: SubscriptionProvisioner,
+      Message: Subscription 'instance-suffix-t005-order-events/audit' (entity name 'instance-suffix-t005-order-events-{Suffix_2}/audit-{Suffix_2}') isn't created on startup and can't exist in advance, because its instance suffix is unique to this process. Set CreateOnStartup, or use EnvironmentInstanceNameProvider to keep the same name across restarts.
+    }
+  ]
+}

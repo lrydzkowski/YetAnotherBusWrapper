@@ -16,6 +16,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.InstanceSuffix;
 [Collection(EmulatorTestCollection4.CollectionName)]
 public class InstanceSuffixTests
 {
+    private const string ConsumerProcessorLogger = "ConsumerProcessor";
     private const string Feature = "instance-suffix";
     private const string WebsiteInstanceIdVariable = "WEBSITE_INSTANCE_ID";
 
@@ -65,7 +66,9 @@ public class InstanceSuffixTests
         await using TestCaseScope scope = new(_emulator, Feature, testCase.TestCaseId);
         List<string> entitiesAfterFirstRun = await RunHostAsync(testCase, scope, cancellationToken);
         List<string> entitiesAfterSecondRun = await RunHostAsync(testCase, scope, cancellationToken);
-        InstanceSuffixReplacer suffixReplacer = new(scope.Logs.GetLogs());
+        InstanceSuffixReplacer suffixReplacer = new(
+            scope.Logs.GetLogs().Where(log => log.Logger != ConsumerProcessorLogger).ToList()
+        );
 
         return new InstanceSuffixTestResult(
             testCase.TestCaseId,

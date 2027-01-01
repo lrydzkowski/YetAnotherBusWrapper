@@ -1226,6 +1226,8 @@ The default has these effects:
   them. The library logs a warning when it creates an entity with a random suffix
   and without `AutoDeleteOnIdle`.
 - Suffixed entities can't be created in advance, so they need `CreateOnStartup`.
+  The library logs a warning at startup for each enabled entity with a random
+  suffix that it doesn't create because `CreateOnStartup` is off.
 
 To keep the same name across restarts, for example for a per-instance queue that
 must keep its messages, use `EnvironmentInstanceNameProvider`:
@@ -1266,7 +1268,8 @@ builder.Services.AddYetAnotherBusWrapper(bus =>
 
 `UseInstanceNameProvider` also has an overload that takes an instance. The
 provider applies to the whole application, and the library doesn't log the
-`AutoDeleteOnIdle` warning for it, because its names may be stable.
+`AutoDeleteOnIdle` and `CreateOnStartup` warnings for it, because its names may
+be stable.
 
 ### Startup log
 

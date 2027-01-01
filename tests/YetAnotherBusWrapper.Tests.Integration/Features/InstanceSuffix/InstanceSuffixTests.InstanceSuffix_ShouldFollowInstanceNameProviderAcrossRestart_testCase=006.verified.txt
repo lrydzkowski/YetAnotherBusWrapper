@@ -1,0 +1,37 @@
+﻿{
+  TestCaseId: 6,
+  EntitiesAfterFirstRun: [],
+  EntitiesAfterSecondRun: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t006-orders' (entity name 'instance-suffix-t006-orders-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t006-order-events' (entity name 'instance-suffix-t006-order-events-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t006-order-events/audit' (entity name 'instance-suffix-t006-order-events-website-instance-01/audit-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t006-orders' (entity name 'instance-suffix-t006-orders-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t006-order-events' (entity name 'instance-suffix-t006-order-events-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t006-order-events/audit' (entity name 'instance-suffix-t006-order-events-website-instance-01/audit-website-instance-01') uses the default namespace
+    }
+  ]
+}

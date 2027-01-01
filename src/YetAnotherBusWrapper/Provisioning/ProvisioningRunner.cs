@@ -23,15 +23,22 @@ internal sealed partial class ProvisioningRunner
         foreach (ProvisioningCandidate candidate in candidates)
         {
             NamespaceOptions namespaceOptions = _optionsStore.GetNamespace(candidate.NamespaceName);
+            bool nameIsUniquePerProcess =
+                candidate.UseInstanceSuffix && _entityNameResolver.InstanceSuffixIsUniquePerProcess;
             if (!(candidate.CreateOnStartup ?? namespaceOptions.CreateOnStartup))
             {
+                if (nameIsUniquePerProcess)
+                {
+                    LogCannotExistInAdvance(candidate.CreateEntity());
+                }
+
                 continue;
             }
 
             await CreateAsync(
                 candidate.CreateEntity(),
                 candidate.FailStartupOnProvisioningError ?? namespaceOptions.FailStartupOnProvisioningError,
-                candidate.UseInstanceSuffix && _entityNameResolver.InstanceSuffixIsUniquePerProcess,
+                nameIsUniquePerProcess,
                 cancellationToken
             );
         }
@@ -43,6 +50,11 @@ internal sealed partial class ProvisioningRunner
         {
             await DeleteAsync(candidate.CreateEntity(), cancellationToken);
         }
+    }
+
+    private void LogCannotExistInAdvance(IProvisionedEntity entity)
+    {
+        LogCannotExistInAdvance(_logger, entity.Kind, entity.LogicalEntityName, entity.EntityName);
     }
 
     private async Task CreateAsync(
@@ -132,6 +144,20 @@ internal sealed partial class ProvisioningRunner
             + "deleting it. Set AutoDeleteOnIdle with ConfigureCreateOptions."
     )]
     private static partial void LogAutoDeleteOnIdleMissing(
+        ILogger logger,
+        EntityKind entityKind,
+        string logicalEntityName,
+        string entityName
+    );
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message =
+            "{EntityKind} '{LogicalEntityName}' (entity name '{EntityName}') isn't created on startup and can't exist "
+            + "in advance, because its instance suffix is unique to this process. Set CreateOnStartup, or use "
+            + "EnvironmentInstanceNameProvider to keep the same name across restarts."
+    )]
+    private static partial void LogCannotExistInAdvance(
         ILogger logger,
         EntityKind entityKind,
         string logicalEntityName,
