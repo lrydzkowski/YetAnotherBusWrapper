@@ -12,7 +12,7 @@ internal interface IProvisionedEntity
 
     Task<bool> ExistsAsync(CancellationToken cancellationToken);
 
-    Task CreateAsync(CancellationToken cancellationToken);
+    Task<TimeSpan> CreateAndGetAutoDeleteOnIdleAsync(CancellationToken cancellationToken);
 
     Task DeleteAsync(CancellationToken cancellationToken);
 }

@@ -1,0 +1,75 @@
+﻿{
+  TestCaseId: 4,
+  EntitiesAfterFirstRun: [
+    instance-suffix-t004-order-events-website-instance-01,
+    instance-suffix-t004-order-events-website-instance-01/audit-website-instance-01,
+    instance-suffix-t004-orders-website-instance-01
+  ],
+  EntitiesAfterSecondRun: [
+    instance-suffix-t004-order-events-website-instance-01,
+    instance-suffix-t004-order-events-website-instance-01/audit-website-instance-01,
+    instance-suffix-t004-orders-website-instance-01
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t004-orders' (entity name 'instance-suffix-t004-orders-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t004-order-events' (entity name 'instance-suffix-t004-order-events-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t004-order-events/audit' (entity name 'instance-suffix-t004-order-events-website-instance-01/audit-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'instance-suffix-t004-orders' (entity name 'instance-suffix-t004-orders-website-instance-01')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'instance-suffix-t004-order-events' (entity name 'instance-suffix-t004-order-events-website-instance-01')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'instance-suffix-t004-order-events/audit' (entity name 'instance-suffix-t004-order-events-website-instance-01/audit-website-instance-01')
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t004-orders' (entity name 'instance-suffix-t004-orders-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t004-order-events' (entity name 'instance-suffix-t004-order-events-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t004-order-events/audit' (entity name 'instance-suffix-t004-order-events-website-instance-01/audit-website-instance-01') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Queue 'instance-suffix-t004-orders' already exists (entity name 'instance-suffix-t004-orders-website-instance-01')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Topic 'instance-suffix-t004-order-events' already exists (entity name 'instance-suffix-t004-order-events-website-instance-01')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Subscription 'instance-suffix-t004-order-events/audit' already exists (entity name 'instance-suffix-t004-order-events-website-instance-01/audit-website-instance-01')
+    }
+  ]
+}

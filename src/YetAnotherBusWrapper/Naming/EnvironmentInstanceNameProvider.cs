@@ -1,6 +1,6 @@
 namespace YetAnotherBusWrapper.Naming;
 
-internal sealed class EnvironmentInstanceNameProvider : IInstanceNameProvider
+public sealed class EnvironmentInstanceNameProvider : IInstanceNameProvider
 {
     private const string WebsiteInstanceIdVariable = "WEBSITE_INSTANCE_ID";
 

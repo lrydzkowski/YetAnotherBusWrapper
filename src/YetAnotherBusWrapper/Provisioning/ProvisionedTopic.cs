@@ -35,9 +35,12 @@ internal sealed class ProvisionedTopic : IProvisionedEntity
         return await _getAdministrationClient().TopicExistsAsync(EntityName, cancellationToken);
     }
 
-    public async Task CreateAsync(CancellationToken cancellationToken)
+    public async Task<TimeSpan> CreateAndGetAutoDeleteOnIdleAsync(CancellationToken cancellationToken)
     {
-        await _getAdministrationClient().CreateTopicAsync(BuildCreateOptions(), cancellationToken);
+        CreateTopicOptions createOptions = BuildCreateOptions();
+        await _getAdministrationClient().CreateTopicAsync(createOptions, cancellationToken);
+
+        return createOptions.AutoDeleteOnIdle;
     }
 
     public async Task DeleteAsync(CancellationToken cancellationToken)

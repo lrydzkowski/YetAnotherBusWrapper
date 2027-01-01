@@ -1,6 +1,4 @@
-using Microsoft.Extensions.Options;
 using YetAnotherBusWrapper.Naming;
-using YetAnotherBusWrapper.Sample.Api.ServiceBus.Options;
 
 namespace YetAnotherBusWrapper.Sample.Api.ServiceBus;
 
@@ -8,10 +6,9 @@ internal sealed class ConfiguredInstanceNameProvider : IInstanceNameProvider
 {
     private readonly string _instanceName;
 
-    public ConfiguredInstanceNameProvider(IOptions<SampleOptions> options)
+    public ConfiguredInstanceNameProvider(string instanceName)
     {
-        string? instanceName = options.Value.InstanceName;
-        _instanceName = string.IsNullOrWhiteSpace(instanceName) ? Environment.MachineName : instanceName;
+        _instanceName = instanceName;
     }
 
     public string GetInstanceName()

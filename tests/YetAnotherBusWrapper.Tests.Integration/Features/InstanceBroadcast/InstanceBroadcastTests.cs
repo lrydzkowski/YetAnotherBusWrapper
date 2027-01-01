@@ -72,7 +72,7 @@ public class InstanceBroadcastTests
         await runningHost.StopAsync(cancellationToken);
         List<string> entitiesAfterSecondStop = await scope.GetTopicAndSubscriptionNamesAsync(cancellationToken);
 
-        return new InstanceBroadcastTestResult(
+        InstanceBroadcastTestResult result = new(
             testCase.TestCaseId,
             entitiesAfterStart,
             entitiesAfterFirstStop,
@@ -81,18 +81,30 @@ public class InstanceBroadcastTests
             runningRecorder.GetDeliveries(),
             scope.Logs.GetLogs()
         );
+
+        return testCase.StoppedInstanceName is null ? ReplaceInstanceSuffixes(result) : result;
+    }
+
+    private static InstanceBroadcastTestResult ReplaceInstanceSuffixes(InstanceBroadcastTestResult result)
+    {
+        InstanceSuffixReplacer suffixReplacer = new(result.Logs);
+
+        return result with
+        {
+            EntitiesAfterStart = suffixReplacer.ReplaceInEntityNames(result.EntitiesAfterStart),
+            EntitiesAfterFirstStop = suffixReplacer.ReplaceInEntityNames(result.EntitiesAfterFirstStop),
+            EntitiesAfterSecondStop = suffixReplacer.ReplaceInEntityNames(result.EntitiesAfterSecondStop),
+            Logs = suffixReplacer.GetLogs()
+        };
     }
 
     private static IHost BuildHost(
         IInstanceBroadcastTestCase testCase,
         TestCaseScope scope,
-        string instanceName,
+        string? instanceName,
         DeliveryRecorder<OrderPlaced> recorder
     )
     {
-        IInstanceNameProvider instanceNameProvider = Substitute.For<IInstanceNameProvider>();
-        instanceNameProvider.GetInstanceName().Returns(instanceName);
-
         return TestHostBuilder.Build(
             scope.Logs,
             services =>
@@ -101,12 +113,24 @@ public class InstanceBroadcastTests
                 services.AddYetAnotherBusWrapper(
                     builder =>
                     {
-                        builder.UseInstanceNameProvider(instanceNameProvider);
+                        ConfigureInstanceNameProvider(builder, instanceName);
                         RegisterEntities(builder, testCase, scope);
                     }
                 );
             }
         );
+    }
+
+    private static void ConfigureInstanceNameProvider(YetAnotherBusWrapperBuilder builder, string? instanceName)
+    {
+        if (instanceName is null)
+        {
+            return;
+        }
+
+        IInstanceNameProvider instanceNameProvider = Substitute.For<IInstanceNameProvider>();
+        instanceNameProvider.GetInstanceName().Returns(instanceName);
+        builder.UseInstanceNameProvider(instanceNameProvider);
     }
 
     private static void RegisterEntities(
@@ -133,13 +157,17 @@ public class InstanceBroadcastTests
                 );
                 topic.AddSubscription<RecordingConsumer<OrderPlaced>>(
                     testCase.SubscriptionLogicalName,
-                    subscription => subscription.Options.Configure(
-                        options =>
-                        {
-                            options.UseInstanceSuffix = true;
-                            options.DeleteOnShutdown = true;
-                        }
-                    )
+                    subscription =>
+                    {
+                        subscription.Options.Configure(
+                            options =>
+                            {
+                                options.UseInstanceSuffix = true;
+                                options.DeleteOnShutdown = true;
+                            }
+                        );
+                        subscription.ConfigureCreateOptions(testCase.ConfigureSubscriptionCreateOptions);
+                    }
                 );
             }
         );

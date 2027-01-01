@@ -1,0 +1,78 @@
+﻿{
+  TestCaseId: 2,
+  EntitiesAfterFirstRun: [
+    instance-suffix-t002-order-events-{Suffix_1},
+    instance-suffix-t002-order-events-{Suffix_1}/audit-{Suffix_1},
+    instance-suffix-t002-orders-{Suffix_1}
+  ],
+  EntitiesAfterSecondRun: [
+    instance-suffix-t002-order-events-{Suffix_1},
+    instance-suffix-t002-order-events-{Suffix_1}/audit-{Suffix_1},
+    instance-suffix-t002-order-events-{Suffix_2},
+    instance-suffix-t002-order-events-{Suffix_2}/audit-{Suffix_2},
+    instance-suffix-t002-orders-{Suffix_1},
+    instance-suffix-t002-orders-{Suffix_2}
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t002-orders' (entity name 'instance-suffix-t002-orders-{Suffix_1}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t002-order-events' (entity name 'instance-suffix-t002-order-events-{Suffix_1}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t002-order-events/audit' (entity name 'instance-suffix-t002-order-events-{Suffix_1}/audit-{Suffix_1}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'instance-suffix-t002-orders' (entity name 'instance-suffix-t002-orders-{Suffix_1}')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'instance-suffix-t002-order-events' (entity name 'instance-suffix-t002-order-events-{Suffix_1}')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'instance-suffix-t002-order-events/audit' (entity name 'instance-suffix-t002-order-events-{Suffix_1}/audit-{Suffix_1}')
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t002-orders' (entity name 'instance-suffix-t002-orders-{Suffix_2}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t002-order-events' (entity name 'instance-suffix-t002-order-events-{Suffix_2}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t002-order-events/audit' (entity name 'instance-suffix-t002-order-events-{Suffix_2}/audit-{Suffix_2}') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'instance-suffix-t002-orders' (entity name 'instance-suffix-t002-orders-{Suffix_2}')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'instance-suffix-t002-order-events' (entity name 'instance-suffix-t002-order-events-{Suffix_2}')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'instance-suffix-t002-order-events/audit' (entity name 'instance-suffix-t002-order-events-{Suffix_2}/audit-{Suffix_2}')
+    }
+  ]
+}

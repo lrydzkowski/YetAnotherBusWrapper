@@ -40,7 +40,7 @@ public static class ServiceCollectionExtensions
         services.TryAddSingleton<NamespaceClientProvider>();
         services.TryAddSingleton<EntityClientProvider>();
         services.TryAdd(ApplicationSerializerDescriptor.Create<JsonMessageSerializer>());
-        services.TryAddSingleton<IInstanceNameProvider, EnvironmentInstanceNameProvider>();
+        services.TryAddSingleton<IInstanceNameProvider, ProcessInstanceNameProvider>();
         services.TryAddSingleton<EntityNameResolver>();
         services.TryAddSingleton<EntityNameCollisionValidator>();
         services.TryAddSingleton<StartupEntityLogger>();

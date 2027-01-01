@@ -38,9 +38,12 @@ internal sealed class ProvisionedQueue : IProvisionedEntity
         return await _getAdministrationClient().QueueExistsAsync(EntityName, cancellationToken);
     }
 
-    public async Task CreateAsync(CancellationToken cancellationToken)
+    public async Task<TimeSpan> CreateAndGetAutoDeleteOnIdleAsync(CancellationToken cancellationToken)
     {
-        await _getAdministrationClient().CreateQueueAsync(BuildCreateOptions(), cancellationToken);
+        CreateQueueOptions createOptions = BuildCreateOptions();
+        await _getAdministrationClient().CreateQueueAsync(createOptions, cancellationToken);
+
+        return createOptions.AutoDeleteOnIdle;
     }
 
     public async Task DeleteAsync(CancellationToken cancellationToken)

@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus.Administration;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.InstanceBroadcast.Data.TestCases;
@@ -14,11 +15,15 @@ internal class T01TwoInstances : IInstanceBroadcastTestCase
 
     public string SubscriptionLogicalName => "cache";
 
-    public string StoppedInstanceName => "instance-01";
+    public string? StoppedInstanceName => "instance-01";
 
-    public string RunningInstanceName => "instance-02";
+    public string? RunningInstanceName => "instance-02";
 
     public OrderPlaced MessageSentToBothInstances => new("order-001", 1, OrderStatus.New);
 
     public OrderPlaced MessageSentAfterStop => new("order-002", 2, OrderStatus.Paid);
+
+    public void ConfigureSubscriptionCreateOptions(CreateSubscriptionOptions options)
+    {
+    }
 }

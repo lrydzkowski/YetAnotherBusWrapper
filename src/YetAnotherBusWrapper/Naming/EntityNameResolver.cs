@@ -23,6 +23,8 @@ internal sealed partial class EntityNameResolver
         _logger = logger;
     }
 
+    public bool InstanceSuffixIsUniquePerProcess => _instanceNameProvider is ProcessInstanceNameProvider;
+
     public string ResolveQueueName(QueueOptions options)
     {
         return Resolve(EntityKind.Queue, options.QueueName!, options.UseInstanceSuffix);

@@ -34,7 +34,6 @@ internal static class ServiceBusServiceCollectionExtensions
 
     private static IServiceCollection AddOptions(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<SampleOptions>().Bind(configuration.GetSection(SampleOptions.Position));
         services.AddOptions<EntraIdOptions>().Bind(configuration.GetSection(EntraIdOptions.Position));
         services.AddSingleton<IValidateOptions<EntraIdOptions>, EntraIdOptionsValidator>();
 
@@ -82,7 +81,7 @@ internal static class ServiceBusServiceCollectionExtensions
             busBuilder =>
             {
                 busBuilder.ConfigureSerialization(sampleOptions);
-                busBuilder.ConfigureInstanceName();
+                busBuilder.ConfigureInstanceName(sampleOptions);
                 busBuilder.ConfigureHostedServices(sampleOptions);
                 busBuilder.AddNamespaces(serviceBus, serviceBusEntraId);
                 busBuilder.AddOrders(serviceBus);
@@ -110,9 +109,12 @@ internal static class ServiceBusServiceCollectionExtensions
         }
     }
 
-    private static void ConfigureInstanceName(this YetAnotherBusWrapperBuilder busBuilder)
+    private static void ConfigureInstanceName(this YetAnotherBusWrapperBuilder busBuilder, SampleOptions sampleOptions)
     {
-        busBuilder.UseInstanceNameProvider<ConfiguredInstanceNameProvider>();
+        if (!string.IsNullOrWhiteSpace(sampleOptions.InstanceName))
+        {
+            busBuilder.UseInstanceNameProvider(new ConfiguredInstanceNameProvider(sampleOptions.InstanceName));
+        }
     }
 
     private static void ConfigureHostedServices(

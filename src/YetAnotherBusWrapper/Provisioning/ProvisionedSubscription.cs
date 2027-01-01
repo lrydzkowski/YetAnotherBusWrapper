@@ -40,9 +40,12 @@ internal sealed class ProvisionedSubscription : IProvisionedEntity
             .SubscriptionExistsAsync(_topicName, _subscriptionName, cancellationToken);
     }
 
-    public async Task CreateAsync(CancellationToken cancellationToken)
+    public async Task<TimeSpan> CreateAndGetAutoDeleteOnIdleAsync(CancellationToken cancellationToken)
     {
-        await _getAdministrationClient().CreateSubscriptionAsync(BuildCreateOptions(), cancellationToken);
+        CreateSubscriptionOptions createOptions = BuildCreateOptions();
+        await _getAdministrationClient().CreateSubscriptionAsync(createOptions, cancellationToken);
+
+        return createOptions.AutoDeleteOnIdle;
     }
 
     public async Task DeleteAsync(CancellationToken cancellationToken)

@@ -47,7 +47,7 @@ public class EntityNamesTests
     private static VerifySettings BuildVerifySettings(IEntityNamesTestCase testCase)
     {
         VerifySettings settings = VerifySettingsBuilder.Build();
-        if (testCase.InstanceNameProviderSource != InstanceNameProviderSource.Default)
+        if (testCase.InstanceNameProviderSource != InstanceNameProviderSource.Environment)
         {
             return settings;
         }
@@ -72,7 +72,7 @@ public class EntityNamesTests
         CancellationToken cancellationToken
     )
     {
-        if (testCase.InstanceNameProviderSource != InstanceNameProviderSource.Default)
+        if (testCase.InstanceNameProviderSource != InstanceNameProviderSource.Environment)
         {
             return await RunScenarioAsync(testCase, cancellationToken);
         }
@@ -185,7 +185,8 @@ public class EntityNamesTests
             case InstanceNameProviderSource.Generic:
                 builder.UseInstanceNameProvider<FixedInstanceNameProvider>();
                 break;
-            case InstanceNameProviderSource.Default:
+            case InstanceNameProviderSource.Environment:
+                builder.UseInstanceNameProvider<EnvironmentInstanceNameProvider>();
                 break;
             default:
                 throw new ArgumentOutOfRangeException(

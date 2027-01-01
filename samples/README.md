@@ -170,8 +170,9 @@ names passed to `AddSubscription`.
 `Sample` settings:
 
 - `InstanceName`: the instance suffix for entities that set
-  `UseInstanceSuffix`. When empty, the machine name is used. Registered
-  with `UseInstanceNameProvider`.
+  `UseInstanceSuffix`. When empty, each process gets a random suffix, which is
+  the default of the library. When set, it is registered with
+  `UseInstanceNameProvider` and stays the same across restarts.
 - `UseCustomMessageSerializer`: replaces the JSON serializer with
   `MessageTypeJsonSerializer`, which writes the same JSON and adds a
   `messageType` application property to every message. Like the built-in
@@ -380,20 +381,20 @@ reads the price that the `cache` consumer stored.
 `POST /cache-invalidations` sends to the `cache-invalidation` topic, and
 every running instance removes the price from its own cache.
 
-- `UseInstanceSuffix` gives each instance its own `local-cache`
+- `UseInstanceSuffix` gives each process its own `local-cache`
   subscription.
-- `AutoDeleteOnIdle` (1 hour) removes subscriptions of instances that
+- `AutoDeleteOnIdle` (1 hour) removes subscriptions of processes that
   stopped without a clean shutdown.
 - `CreateOnStartup` and `DeleteOnShutdown` create and delete the
-  subscription with the instance.
+  subscription with the process.
 - The consumer ignores messages whose `applicationName` belongs to another
   application.
 
 To see two instances receive the message, start a second one on another
-port with another instance name:
+port. It gets its own instance suffix:
 
 ```shell
-dotnet run -- --urls http://localhost:5181 --Sample:InstanceName=instance-2
+dotnet run -- --urls http://localhost:5181
 ```
 
 ### Best-effort senders

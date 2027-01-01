@@ -6,5 +6,6 @@ internal static class TestCasesGenerator
     {
         yield return new T01TwoInstances();
         yield return new T02LongInstanceNames();
+        yield return new T03OverlappingProcesses();
     }
 }

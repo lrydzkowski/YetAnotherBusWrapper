@@ -3,11 +3,11 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.TestCases;
 
-// Uses the default instance name provider without WEBSITE_INSTANCE_ID and configures the queue name "orders" with
+// Registers EnvironmentInstanceNameProvider without WEBSITE_INSTANCE_ID and configures the queue name "orders" with
 // UseInstanceSuffix on, then sends and consumes one order.
 // Expect: The queue is created as "entity-names-t011-orders-{MachineName}" with the lowercased machine name as the
 // suffix, the order is delivered, and the queue is deleted on shutdown.
-internal class T11DefaultProviderMachineName : IEntityNamesTestCase
+internal class T11EnvironmentProviderMachineName : IEntityNamesTestCase
 {
     public int TestCaseId => 11;
 
@@ -19,7 +19,7 @@ internal class T11DefaultProviderMachineName : IEntityNamesTestCase
 
     public bool UseInstanceSuffix => true;
 
-    public InstanceNameProviderSource InstanceNameProviderSource => InstanceNameProviderSource.Default;
+    public InstanceNameProviderSource InstanceNameProviderSource => InstanceNameProviderSource.Environment;
 
     public OrderPlaced Message => new("order-001", 1, OrderStatus.New);
 

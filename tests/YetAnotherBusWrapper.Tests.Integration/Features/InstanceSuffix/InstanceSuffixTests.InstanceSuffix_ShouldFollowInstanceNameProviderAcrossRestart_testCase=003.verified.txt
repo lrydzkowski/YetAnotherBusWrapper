@@ -1,0 +1,75 @@
+﻿{
+  TestCaseId: 3,
+  EntitiesAfterFirstRun: [
+    instance-suffix-t003-order-events,
+    instance-suffix-t003-order-events/audit,
+    instance-suffix-t003-orders
+  ],
+  EntitiesAfterSecondRun: [
+    instance-suffix-t003-order-events,
+    instance-suffix-t003-order-events/audit,
+    instance-suffix-t003-orders
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t003-orders' (entity name 'instance-suffix-t003-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t003-order-events' (entity name 'instance-suffix-t003-order-events') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t003-order-events/audit' (entity name 'instance-suffix-t003-order-events/audit') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Created queue 'instance-suffix-t003-orders' (entity name 'instance-suffix-t003-orders')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Created topic 'instance-suffix-t003-order-events' (entity name 'instance-suffix-t003-order-events')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Created subscription 'instance-suffix-t003-order-events/audit' (entity name 'instance-suffix-t003-order-events/audit')
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'instance-suffix-t003-orders' (entity name 'instance-suffix-t003-orders') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'instance-suffix-t003-order-events' (entity name 'instance-suffix-t003-order-events') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Subscription 'instance-suffix-t003-order-events/audit' (entity name 'instance-suffix-t003-order-events/audit') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: QueueProvisioner,
+      Message: Queue 'instance-suffix-t003-orders' already exists (entity name 'instance-suffix-t003-orders')
+    },
+    {
+      Level: Information,
+      Logger: TopicProvisioner,
+      Message: Topic 'instance-suffix-t003-order-events' already exists (entity name 'instance-suffix-t003-order-events')
+    },
+    {
+      Level: Information,
+      Logger: SubscriptionProvisioner,
+      Message: Subscription 'instance-suffix-t003-order-events/audit' already exists (entity name 'instance-suffix-t003-order-events/audit')
+    }
+  ]
+}

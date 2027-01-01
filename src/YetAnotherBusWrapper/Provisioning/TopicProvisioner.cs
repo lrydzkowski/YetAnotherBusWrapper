@@ -26,7 +26,7 @@ internal sealed class TopicProvisioner
         _optionsStore = optionsStore;
         _clientProvider = clientProvider;
         _entityNameResolver = entityNameResolver;
-        _runner = new ProvisioningRunner(optionsStore, logger);
+        _runner = new ProvisioningRunner(optionsStore, entityNameResolver, logger);
     }
 
     public Task CreateTopicsAsync(CancellationToken cancellationToken)
@@ -53,6 +53,7 @@ internal sealed class TopicProvisioner
                 options.CreateOnStartup,
                 options.FailStartupOnProvisioningError,
                 options.DeleteOnShutdown,
+                options.UseInstanceSuffix,
                 registration.GetNamespaceName(),
                 () => CreateEntity(registration, options)
             );

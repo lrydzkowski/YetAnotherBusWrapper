@@ -7,12 +7,14 @@ namespace YetAnotherBusWrapper.Provisioning;
 
 internal sealed partial class ProvisioningRunner
 {
+    private readonly EntityNameResolver _entityNameResolver;
     private readonly ILogger _logger;
     private readonly EntityOptionsStore _optionsStore;
 
-    public ProvisioningRunner(EntityOptionsStore optionsStore, ILogger logger)
+    public ProvisioningRunner(EntityOptionsStore optionsStore, EntityNameResolver entityNameResolver, ILogger logger)
     {
         _optionsStore = optionsStore;
+        _entityNameResolver = entityNameResolver;
         _logger = logger;
     }
 
@@ -29,6 +31,7 @@ internal sealed partial class ProvisioningRunner
             await CreateAsync(
                 candidate.CreateEntity(),
                 candidate.FailStartupOnProvisioningError ?? namespaceOptions.FailStartupOnProvisioningError,
+                candidate.UseInstanceSuffix && _entityNameResolver.InstanceSuffixIsUniquePerProcess,
                 cancellationToken
             );
         }
@@ -45,12 +48,13 @@ internal sealed partial class ProvisioningRunner
     private async Task CreateAsync(
         IProvisionedEntity entity,
         bool failStartupOnError,
+        bool nameIsUniquePerProcess,
         CancellationToken cancellationToken
     )
     {
         try
         {
-            await CreateIfMissingAsync(entity, cancellationToken);
+            await CreateIfMissingAsync(entity, nameIsUniquePerProcess, cancellationToken);
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
@@ -76,7 +80,11 @@ internal sealed partial class ProvisioningRunner
         }
     }
 
-    private async Task CreateIfMissingAsync(IProvisionedEntity entity, CancellationToken cancellationToken)
+    private async Task CreateIfMissingAsync(
+        IProvisionedEntity entity,
+        bool nameIsUniquePerProcess,
+        CancellationToken cancellationToken
+    )
     {
         if (await entity.ExistsAsync(cancellationToken))
         {
@@ -85,9 +93,10 @@ internal sealed partial class ProvisioningRunner
             return;
         }
 
+        TimeSpan autoDeleteOnIdle;
         try
         {
-            await entity.CreateAsync(cancellationToken);
+            autoDeleteOnIdle = await entity.CreateAndGetAutoDeleteOnIdleAsync(cancellationToken);
         }
         catch (ServiceBusException exception)
             when (exception.Reason == ServiceBusFailureReason.MessagingEntityAlreadyExists)
@@ -98,6 +107,10 @@ internal sealed partial class ProvisioningRunner
         }
 
         LogCreated(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
+        if (nameIsUniquePerProcess && autoDeleteOnIdle == TimeSpan.MaxValue)
+        {
+            LogAutoDeleteOnIdleMissing(_logger, entity.Kind, entity.LogicalEntityName, entity.EntityName);
+        }
     }
 
     [LoggerMessage(
@@ -107,6 +120,20 @@ internal sealed partial class ProvisioningRunner
     private static partial void LogCreated(
         ILogger logger,
         string entityKind,
+        string logicalEntityName,
+        string entityName
+    );
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message =
+            "{EntityKind} '{LogicalEntityName}' (entity name '{EntityName}') has an instance suffix that is unique to "
+            + "this process but no AutoDeleteOnIdle, so it stays in the namespace if the process stops without "
+            + "deleting it. Set AutoDeleteOnIdle with ConfigureCreateOptions."
+    )]
+    private static partial void LogAutoDeleteOnIdleMissing(
+        ILogger logger,
+        EntityKind entityKind,
         string logicalEntityName,
         string entityName
     );

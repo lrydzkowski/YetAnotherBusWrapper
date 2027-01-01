@@ -1178,10 +1178,44 @@ Disabled entities and subscriptions of a disabled topic aren't checked. Entities
 in different registered namespaces aren't compared, even when both namespaces use
 the same connection.
 
-The instance suffix gives each running instance of an application its own
-entity. By default it is the lowercased, trimmed `WEBSITE_INSTANCE_ID`
-environment variable when App Service sets it, and the lowercased machine
-name otherwise. Replace it with your own `IInstanceNameProvider`:
+### Choosing the instance suffix
+
+By default, the instance suffix is a random value of 16 lowercase hex characters.
+It is generated once per host, and all entities of the host that set
+`UseInstanceSuffix` share it. Two processes that overlap during a restart
+therefore have different entities. They don't compete for messages, and the old
+process doesn't delete an entity that the new one uses.
+
+The default has these effects:
+
+- Each restart gives a suffixed queue a new name. Messages left in the old queue
+  aren't consumed. `DeleteOnShutdown` and `AutoDeleteOnIdle` delete the queue
+  together with its messages.
+- A process that crashes, or that stops without `DeleteOnShutdown`, leaves its
+  entities behind. Set `AutoDeleteOnIdle` with `ConfigureCreateOptions` to remove
+  them. The library logs a warning when it creates an entity with a random suffix
+  and without `AutoDeleteOnIdle`.
+- Suffixed entities can't be created in advance, so they need `CreateOnStartup`.
+
+To keep the same name across restarts, for example for a per-instance queue that
+must keep its messages, use `EnvironmentInstanceNameProvider`:
+
+```csharp
+using YetAnotherBusWrapper.Naming;
+
+builder.Services.AddYetAnotherBusWrapper(bus =>
+{
+    bus.UseInstanceNameProvider<EnvironmentInstanceNameProvider>();
+});
+```
+
+It uses the lowercased, trimmed `WEBSITE_INSTANCE_ID` environment variable when
+App Service sets it, and the lowercased machine name otherwise. In a container,
+the machine name can change when the container is replaced. With this provider,
+processes of one application that run at the same time on one machine share their
+entities.
+
+To take the name from somewhere else, write your own `IInstanceNameProvider`:
 
 ```csharp
 using YetAnotherBusWrapper.Naming;
@@ -1200,7 +1234,9 @@ builder.Services.AddYetAnotherBusWrapper(bus =>
 });
 ```
 
-`UseInstanceNameProvider` also has an overload that takes an instance.
+`UseInstanceNameProvider` also has an overload that takes an instance. The
+provider applies to the whole application, and the library doesn't log the
+`AutoDeleteOnIdle` warning for it, because its names may be stable.
 
 ### Startup log
 
@@ -1380,13 +1416,14 @@ To invalidate an in-memory cache on every running instance, each instance
 needs its own subscription on a shared topic. The library has no dedicated
 API for this. Combine these options on the subscription:
 
-- `UseInstanceSuffix` gives each instance its own subscription name.
+- `UseInstanceSuffix` gives each process its own subscription name, also when two
+  processes of one instance overlap during a restart.
 - `AutoDeleteOnIdle`, set through `ConfigureCreateOptions`, removes
-  subscriptions of instances that stopped without a clean shutdown. Service
+  subscriptions of processes that stopped without a clean shutdown. Service
   Bus requires at least 5 minutes.
 - `CreateOnStartup`, set here or on the namespace, creates the subscription when
-  the instance starts.
-- `DeleteOnShutdown` deletes it when the instance stops cleanly.
+  the process starts.
+- `DeleteOnShutdown` deletes it when the process stops cleanly.
 
 When several applications share the topic, put the application name in the
 message, and let each consumer ignore messages meant for other
@@ -1451,12 +1488,12 @@ public sealed class CacheInvalidatedConsumer
 }
 ```
 
-`WEBSITE_INSTANCE_ID` is 64 characters long, and subscription names have at
-most 50 characters. When the name doesn't fit, the instance ID is replaced
-with a 16-character hash and the configured part is cut to 33 characters, so
-each instance still gets its own subscription. Keep the subscription name short,
-or replace the instance name provider with a shorter value, to keep the
-names readable.
+A new process starts with an empty cache, so it doesn't need the messages sent
+before it started.
+
+Subscription names have at most 50 characters, and the default suffix with its
+hyphen takes 17 of them. A configured name longer than 33 characters is cut. Keep
+the subscription name short to keep the whole name readable.
 
 ## Keeping core code independent of Service Bus
 
