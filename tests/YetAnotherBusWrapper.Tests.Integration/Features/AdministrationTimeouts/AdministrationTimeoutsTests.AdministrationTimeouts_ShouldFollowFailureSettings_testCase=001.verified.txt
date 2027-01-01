@@ -1,0 +1,31 @@
+﻿{
+  TestCaseId: 1,
+  Started: true,
+  Requests: [
+    GET /reports,
+    GET /orders
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'orders') uses the default namespace
+    },
+    {
+      Level: Error,
+      Logger: QueueProvisioner,
+      Message: Failed to create queue 'reports' (entity name 'reports')
+    },
+    {
+      Level: Error,
+      Logger: TopicProvisioner,
+      Message: Failed to create topic 'orders' (entity name 'orders')
+    }
+  ],
+  ThrownException: null
+}

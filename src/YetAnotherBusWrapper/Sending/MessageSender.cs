@@ -76,7 +76,11 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
         {
             await SendMessagesAsync(messages, serializer, options, progress, cancellationToken);
         }
-        catch (Exception exception) when (entityState.BestEffort && exception is not OperationCanceledException)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception) when (entityState.BestEffort)
         {
             LogSendFailed(
                 exception,

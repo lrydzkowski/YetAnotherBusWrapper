@@ -1,0 +1,30 @@
+﻿{
+  TestCaseId: 12,
+  QueueSend: {
+    Result: {
+      Status: Failed,
+      MessageIds: []
+    },
+    ThrownException: null
+  },
+  TopicSend: null,
+  QueuedMessageIds: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'best-effort-sending-t012-reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'best-effort-sending-t012-orders') uses namespace 'events'
+    },
+    {
+      Level: Error,
+      Logger: MessageSender,
+      Message: Failed to send messages to queue 'reports'; 0 of 2 messages were sent
+    }
+  ],
+  ThrownException: null
+}

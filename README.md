@@ -1068,6 +1068,8 @@ By default, a provisioning failure is logged and startup continues, so an
 application with only send and listen rights still runs. Set
 `FailStartupOnProvisioningError` on a namespace to make a provisioning failure
 of any of its entities stop startup. An entity can override this value too.
+A timeout counts as a provisioning failure. If startup is cancelled during
+provisioning, the host never starts, whatever the setting is.
 
 When the host stops, all consumers stop in parallel first and close their
 receivers. Then the library deletes the entities whose options set
@@ -1237,8 +1239,8 @@ the main operation. Best-effort senders implement the same
 
 - Sending to a disabled entity logs it and returns `SendStatus.Skipped`.
 - A send failure is logged and returns `SendStatus.Failed` with the IDs of
-  the messages already sent. Cancellation still throws
-  `OperationCanceledException`.
+  the messages already sent. This includes timeouts. Cancelling the token
+  passed to `SendAsync` still throws `OperationCanceledException`.
 
 ```csharp
 SendResult result = await _sender.SendAsync(

@@ -1,0 +1,23 @@
+﻿{
+  TestCaseId: 4,
+  Started: false,
+  Requests: [
+    GET /reports
+  ],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'reports' (entity name 'reports') uses the default namespace
+    },
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Topic 'orders' (entity name 'orders') uses the default namespace
+    }
+  ],
+  ThrownException: {
+    Message: The operation was canceled.,
+    TypeName: TaskCanceledException
+  }
+}

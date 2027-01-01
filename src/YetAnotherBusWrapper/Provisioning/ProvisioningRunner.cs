@@ -52,7 +52,7 @@ internal sealed partial class ProvisioningRunner
         {
             await CreateIfMissingAsync(entity, cancellationToken);
         }
-        catch (Exception exception) when (exception is not OperationCanceledException)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             LogCreationFailed(_logger, exception, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
             if (failStartupOnError)
