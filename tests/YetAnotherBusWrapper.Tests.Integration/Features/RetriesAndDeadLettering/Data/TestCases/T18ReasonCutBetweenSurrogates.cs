@@ -10,7 +10,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLetterin
 // Sends one OrderPlaced to a queue whose consumer throws DeadLetterException with a reason whose 4,096th and 4,097th
 // characters are the two halves of one emoji.
 // Expect: The message is delivered once and ends in the dead-letter queue with a 4,095-character reason that has no
-// half of the emoji.
+// half of the emoji. The warning has the same cut reason.
 internal class T18ReasonCutBetweenSurrogates : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 18;

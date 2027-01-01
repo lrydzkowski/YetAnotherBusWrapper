@@ -9,9 +9,8 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLetterin
 
 // Sends one OrderPlaced with session 'order' to a topic with a session subscription with MaxDeliveryCount 3 whose
 // consumer throws DeadLetterException.
-// Expect: The message is delivered once with SessionId 'order', the exception is logged once as an error, no settlement
-// error is logged, and the message ends in the subscription's dead-letter queue with the reason and description from
-// the exception.
+// Expect: The message is delivered once with SessionId 'order' and ends in the subscription's dead-letter queue with
+// the reason and description from the exception. One warning has the reason and the description. No error is logged.
 internal class T10SessionSubscriptionConsumerDeadLetters : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 10;

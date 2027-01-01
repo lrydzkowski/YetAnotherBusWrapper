@@ -7,8 +7,8 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLettering.Data.TestCases;
 
 // Sends a raw message with body 'null' to a queue with MaxDeliveryCount 2 and a consumer that never throws.
-// Expect: The consumer is never called, one deserialization error with DeadLetterException is logged, and the message
-// ends in the dead-letter queue after the first delivery with reason DeserializationFailed.
+// Expect: The consumer is never called, and the message ends in the dead-letter queue after the first delivery with
+// reason DeserializationFailed. One deserialization error and one warning with the reason and description are logged.
 internal class T04BodyDeserializesToNull : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 4;

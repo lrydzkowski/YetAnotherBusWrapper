@@ -9,8 +9,8 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLetterin
 
 // Sends one OrderPlaced with session 'order' to a session queue with MaxDeliveryCount 3 whose consumer throws
 // DeadLetterException with a reason and no description.
-// Expect: The message is delivered once with SessionId 'order', the exception is logged once as an error, no settlement
-// error is logged, and the message ends in the dead-letter queue with the reason from the exception and no description.
+// Expect: The message is delivered once with SessionId 'order' and ends in the dead-letter queue with the reason from
+// the exception and no description. One warning has the reason and a null description. No error is logged.
 internal class T08SessionConsumerDeadLetters : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 8;

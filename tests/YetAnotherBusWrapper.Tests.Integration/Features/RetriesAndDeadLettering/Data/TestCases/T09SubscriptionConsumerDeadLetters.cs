@@ -9,8 +9,9 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLetterin
 
 // Sends one OrderPlaced to a topic with a subscription with MaxDeliveryCount 3 whose consumer throws
 // DeadLetterException.
-// Expect: The message is delivered once, the exception is logged once as an error, no settlement error is logged, and
-// the message ends in the subscription's dead-letter queue with the reason and description from the exception.
+// Expect: The message is delivered once and ends in the subscription's dead-letter queue with the reason and
+// description from the exception. One warning has the logical name of the subscription, the reason, and the
+// description. No error is logged.
 internal class T09SubscriptionConsumerDeadLetters : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 9;

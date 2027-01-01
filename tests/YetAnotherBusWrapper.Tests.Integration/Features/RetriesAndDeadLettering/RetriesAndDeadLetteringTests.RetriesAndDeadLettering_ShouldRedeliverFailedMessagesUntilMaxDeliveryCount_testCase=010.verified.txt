@@ -86,9 +86,9 @@
       ]
     },
     {
-      Level: Error,
+      Level: Warning,
       Logger: ReceivedMessageDispatcher,
-      Message: Consumer 'YetAnotherBusWrapper.Tests.Integration.Common.Consumers.FailingConsumer' failed to handle message 'Guid_1' from 'orders/billing',
+      Message: Dead-lettered message 'Guid_1' from 'orders/billing' with reason 'OrderRejected' and description 'The order can't be processed.',
       ExceptionType: DeadLetterException,
       Scopes: [
         {

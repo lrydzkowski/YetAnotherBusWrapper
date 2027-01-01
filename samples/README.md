@@ -210,7 +210,8 @@ Any setting can also come from an environment variable, for example
 `POST /payments` sends to the `payments` queue, which has
 `MaxDeliveryCount` 3. An ordinary exception from the consumer causes a retry.
 A `DeadLetterException` moves the message to the dead-letter queue at once.
-The library logs each failure.
+The library logs each retried failure as `Error`, and the dead-lettering as
+`Warning` with the reason and description.
 
 For a valid amount, the consumer throws `InvalidOperationException` until
 `DeliveryCount` is greater than `failuresToSimulate`:

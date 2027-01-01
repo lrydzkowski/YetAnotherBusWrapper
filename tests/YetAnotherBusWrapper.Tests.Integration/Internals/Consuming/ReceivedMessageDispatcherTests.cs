@@ -75,6 +75,44 @@ public class ReceivedMessageDispatcherTests
         Assert.Equal(["Warning"], levels);
     }
 
+    [Fact]
+    public async Task DispatchAsync_ShouldLogSerializerExceptionOnce_WhenDeadLetteringFails()
+    {
+        LogCollector logs = new();
+        using ILoggerFactory loggerFactory = LoggerFactory.Create(
+            logging => logging.AddProvider(new LogCollectorProvider(logs))
+        );
+        await using ServiceProvider services = new ServiceCollection().BuildServiceProvider();
+        ReceivedMessageDispatcher<OrderPlaced> dispatcher = new(
+            typeof(FailingConsumer),
+            QueueLogicalName,
+            () => null,
+            new JsonMessageSerializer(JsonMessageSerializer.CreateDefaultOptions()),
+            loggerFactory.CreateLogger<ReceivedMessageDispatcher<OrderPlaced>>()
+        );
+        ServiceBusReceivedMessage message = ServiceBusModelFactory.ServiceBusReceivedMessage(
+            BinaryData.FromString("{"),
+            "message-001",
+            deliveryCount: 1
+        );
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => dispatcher.DispatchAsync(
+                services,
+                new ReceivedMessage(message, RejectDeadLetteringAsync, CancellationToken.None),
+                TestContext.Current.CancellationToken
+            )
+        );
+
+        Assert.Equal(
+            [
+                $"Error: Failed to deserialize message 'message-001' from 'orders' as '{typeof(OrderPlaced).FullName}'",
+                "Error: Failed to dead-letter message 'message-001' from 'orders' with reason 'DeserializationFailed'"
+            ],
+            logs.GetLogs().Select(log => $"{log.Level}: {log.Message}")
+        );
+    }
+
     private static async Task<List<string>> DispatchCancelledAsync(
         CancellationTokenSource stoppingSource,
         CancellationTokenSource lockLostSource,

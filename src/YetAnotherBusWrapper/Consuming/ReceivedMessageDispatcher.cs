@@ -41,10 +41,12 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
         ServiceBusReceivedMessage message = receivedMessage.Message;
         string correlationId = GetCorrelationId(message);
         using IDisposable? loggingScope = BeginMessageLoggingScope(message, correlationId);
+        bool isThrownByConsumer = false;
         try
         {
             TMessage deserializedMessage = Deserialize(message);
             MessageContext context = CreateContext(message, correlationId);
+            isThrownByConsumer = true;
             await ConsumeAsync(
                 serviceProvider,
                 deserializedMessage,
@@ -55,7 +57,7 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
         }
         catch (DeadLetterException exception)
         {
-            await DeadLetterAsync(receivedMessage, exception);
+            await DeadLetterAsync(receivedMessage, exception, isThrownByConsumer);
         }
     }
 
@@ -138,28 +140,38 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
 
             throw;
         }
-        catch (Exception exception)
+        catch (Exception exception) when (exception is not DeadLetterException)
         {
             LogConsumerFailed(exception, _consumerType.FullName, context.MessageId, _logicalEntityName);
             throw;
         }
     }
 
-    private async Task DeadLetterAsync(ReceivedMessage receivedMessage, DeadLetterException exception)
+    private async Task DeadLetterAsync(
+        ReceivedMessage receivedMessage,
+        DeadLetterException exception,
+        bool isThrownByConsumer
+    )
     {
+        string messageId = receivedMessage.Message.MessageId;
+        string reason = exception.Reason.Truncate(MaxDeadLetterTextLength);
+        string? description = exception.Description?.Truncate(MaxDeadLetterTextLength);
         try
         {
-            await receivedMessage.DeadLetterAsync(
-                exception.Reason.Truncate(MaxDeadLetterTextLength),
-                exception.Description?.Truncate(MaxDeadLetterTextLength),
-                CancellationToken.None
-            );
+            await receivedMessage.DeadLetterAsync(reason, description, CancellationToken.None);
         }
         catch (Exception deadLetteringException)
         {
-            LogDeadLetteringFailed(deadLetteringException, receivedMessage.Message.MessageId, _logicalEntityName);
+            if (isThrownByConsumer)
+            {
+                LogConsumerFailed(exception, _consumerType.FullName, messageId, _logicalEntityName);
+            }
+
+            LogDeadLetteringFailed(deadLetteringException, messageId, _logicalEntityName, reason);
             throw;
         }
+
+        LogDeadLettered(exception, messageId, _logicalEntityName, reason, description);
     }
 
     [LoggerMessage(
@@ -198,8 +210,26 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
     );
 
     [LoggerMessage(
-        Level = LogLevel.Error,
-        Message = "Failed to dead-letter message '{MessageId}' from '{LogicalEntityName}'"
+        Level = LogLevel.Warning,
+        Message =
+            "Dead-lettered message '{MessageId}' from '{LogicalEntityName}' with reason '{Reason}' and description '{Description}'"
     )]
-    private partial void LogDeadLetteringFailed(Exception exception, string messageId, string logicalEntityName);
+    private partial void LogDeadLettered(
+        Exception exception,
+        string messageId,
+        string logicalEntityName,
+        string reason,
+        string? description
+    );
+
+    [LoggerMessage(
+        Level = LogLevel.Error,
+        Message = "Failed to dead-letter message '{MessageId}' from '{LogicalEntityName}' with reason '{Reason}'"
+    )]
+    private partial void LogDeadLetteringFailed(
+        Exception exception,
+        string messageId,
+        string logicalEntityName,
+        string reason
+    );
 }

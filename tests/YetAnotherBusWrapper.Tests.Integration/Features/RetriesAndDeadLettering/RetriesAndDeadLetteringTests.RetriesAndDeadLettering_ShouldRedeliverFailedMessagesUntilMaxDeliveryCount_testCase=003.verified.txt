@@ -52,6 +52,21 @@
           {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
         }
       ]
+    },
+    {
+      Level: Warning,
+      Logger: ReceivedMessageDispatcher,
+      Message: Dead-lettered message 'raw-001' from 'orders' with reason 'DeserializationFailed' and description 'The message body is not valid JSON for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced'.',
+      ExceptionType: DeadLetterException,
+      Scopes: [
+        {
+          CorrelationId: Guid_1,
+          DeliveryCount: 1,
+          LogicalEntityName: orders,
+          MessageId: raw-001,
+          {OriginalFormat}: CorrelationId: {CorrelationId}, MessageId: {MessageId}, LogicalEntityName: {LogicalEntityName}, DeliveryCount: {DeliveryCount}
+        }
+      ]
     }
   ],
   ThrownException: null

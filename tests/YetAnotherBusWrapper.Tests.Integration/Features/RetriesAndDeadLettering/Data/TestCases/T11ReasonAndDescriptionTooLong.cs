@@ -10,7 +10,7 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLetterin
 // Sends one OrderPlaced to a queue whose consumer throws DeadLetterException with a 4,097-character reason and a
 // 4,097-character description. The 4,096th character is '1' and the 4,097th is '2'.
 // Expect: The message is delivered once and ends in the dead-letter queue with the reason and description cut to 4,096
-// characters, so both end with '1'.
+// characters, so both end with '1'. The warning has the same cut reason and description.
 internal class T11ReasonAndDescriptionTooLong : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 11;

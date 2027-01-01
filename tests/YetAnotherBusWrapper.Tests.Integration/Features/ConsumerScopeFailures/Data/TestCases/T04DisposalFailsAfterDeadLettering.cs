@@ -7,8 +7,8 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerScopeFailures.
 
 // Sends one order to a queue with MaxDeliveryCount 3. The consumer throws DeadLetterException, and a scoped service it
 // uses throws when it is disposed.
-// Expect: the order is delivered once, the disposal failure is logged once, and the order stays in the dead-letter
-// queue with the reason and description from the exception.
+// Expect: the order is delivered once, the dead-lettering is logged once as a warning, the disposal failure is logged
+// once as an error, and the order stays in the dead-letter queue with the reason and description from the exception.
 internal class T04DisposalFailsAfterDeadLettering : IConsumerScopeFailuresTestCase
 {
     public int TestCaseId => 4;

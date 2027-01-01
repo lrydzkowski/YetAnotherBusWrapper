@@ -9,9 +9,10 @@ namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLetterin
 
 // Sends one OrderPlaced to a queue with a 5-second lock and no lock renewal. The consumer throws DeadLetterException on
 // every delivery, but ignores its cancellation token and holds the first delivery for 7 seconds, so its lock is lost.
-// Expect: The message is delivered 2 times. The first delivery logs a warning about the lost lock, the exception, and an
-// error about the failed dead-lettering. The second logs only the exception, and the message ends in the dead-letter
-// queue with the reason and description from the exception.
+// Expect: The message is delivered 2 times. The first delivery logs a warning about the lost lock, an error with the
+// exception of the consumer, and an error about the failed dead-lettering with the reason, but not that the message was
+// dead-lettered. The second logs only the dead-letter warning, and the message ends in the dead-letter queue with the
+// reason and description from the exception.
 internal class T17LockLostBeforeDeadLettering : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 17;

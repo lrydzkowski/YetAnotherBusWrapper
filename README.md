@@ -966,14 +966,16 @@ Every received message gets a correlation ID: the message's own
 opens a logging scope with the correlation ID, message ID, logical entity
 name, and delivery count, so every log written while the message is
 handled can be found together. Consumer exceptions are logged once, in
-that scope. A consumer cancelled while the processor stops is logged at
-`Information` instead of `Error`. A lost message lock or session lock is logged
-once as `Warning` with the message ID and the logical entity name, and a
-consumer cancelled by it isn't logged again. A failure to create or dispose the
-dependency injection scope of a message is logged as `Error` with the message
-ID and the logical entity name. Other errors reported by the Service Bus
-processor, such as connection problems, are logged with the logical entity
-name.
+that scope. They are logged as `Error`, except for a `DeadLetterException`,
+which is covered in
+[Retries and the dead-letter queue](#retries-and-the-dead-letter-queue).
+A consumer cancelled while the processor stops is logged at `Information`
+instead of `Error`. A lost message lock or session lock is logged once as
+`Warning` with the message ID and the logical entity name, and a consumer
+cancelled by it isn't logged again. A failure to create or dispose the
+dependency injection scope of a message is logged as `Error` with the message ID
+and the logical entity name. Other errors reported by the Service Bus processor,
+such as connection problems, are logged with the logical entity name.
 
 ## Retries and the dead-letter queue
 
@@ -1011,22 +1013,28 @@ public async Task ConsumeAsync(
 }
 ```
 
-The library logs the exception and moves the message to the dead-letter
-queue with that reason and description, even when the processor is
-stopping. These rules apply:
+The library moves the message to the dead-letter queue with that reason and
+description, even when the processor is stopping. It then logs one `Warning`
+with the message ID, the logical entity name, the reason, the description, and
+the exception. The consumer isn't logged as failed. These rules apply:
 
 - The reason and description are cut to 4,096 characters each.
 - Only a directly thrown `DeadLetterException` counts. When it is the inner
   exception of another exception, the message is retried.
-- The library doesn't copy other exception text to the message. Don't put
-  sensitive data in the reason or description.
+- The library doesn't copy other exception text to the message. The reason and
+  description appear in the log and on the dead-lettered message, so don't put
+  sensitive data in them.
 - If dead-lettering fails, for example because the message lock was lost, the
-  library logs the error and Service Bus delivers the message again.
+  library logs an `Error` with the reason and the dead-lettering failure instead
+  of the warning, and Service Bus delivers the message again. A
+  `DeadLetterException` from the consumer is then logged as a consumer failure.
 
 The built-in JSON serializer throws `DeadLetterException` with the reason
 `DeserializationFailed` when a body is empty, null, or malformed, so these
 messages are not retried. When a custom `IMessageSerializer` throws, the
-message is retried, unless it throws `DeadLetterException`.
+message is retried, unless it throws `DeadLetterException`. Every
+deserialization failure is logged as `Error`. When the serializer throws
+`DeadLetterException`, the dead-letter warning follows that error.
 
 When the dependency injection scope of a message can't be created or
 disposed, for example because a scoped service throws in `Dispose`, the
