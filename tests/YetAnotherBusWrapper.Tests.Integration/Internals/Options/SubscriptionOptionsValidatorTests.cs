@@ -12,7 +12,7 @@ public class SubscriptionOptionsValidatorTests
     {
         SubscriptionOptionsValidator validator = new(
             new YetAnotherBusWrapperRegistry(),
-            Substitute.For<IOptionsFactory<TopicOptions>>()
+            Substitute.For<IOptionsMonitor<TopicOptions>>()
         );
 
         ValidateOptionsResult result = validator.Validate(null, new SubscriptionOptions { SubscriptionName = " " });

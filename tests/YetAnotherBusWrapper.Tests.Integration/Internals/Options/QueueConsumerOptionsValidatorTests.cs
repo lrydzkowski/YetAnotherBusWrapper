@@ -9,7 +9,7 @@ public class QueueConsumerOptionsValidatorTests
     [Fact]
     public void Validate_ShouldCheckValuesWhenNameIsNull()
     {
-        QueueConsumerOptionsValidator validator = new(Substitute.For<IOptionsFactory<QueueOptions>>());
+        QueueConsumerOptionsValidator validator = new(Substitute.For<IOptionsMonitor<QueueOptions>>());
 
         ValidateOptionsResult result = validator.Validate(null, new QueueConsumerOptions { MaxConcurrentCalls = 0 });
 

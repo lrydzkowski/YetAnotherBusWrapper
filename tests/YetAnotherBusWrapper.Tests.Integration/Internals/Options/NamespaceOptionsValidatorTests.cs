@@ -12,12 +12,12 @@ public class NamespaceOptionsValidatorTests
     {
         YetAnotherBusWrapperRegistry registry = new();
         registry.AddQueue(new QueueRegistration(typeof(string), "orders", () => NamespaceNames.Default, _ => { }));
-        IOptionsFactory<QueueOptions> queueOptionsFactory = Substitute.For<IOptionsFactory<QueueOptions>>();
-        queueOptionsFactory.Create("orders").Returns(new QueueOptions { Enabled = true });
+        IOptionsMonitor<QueueOptions> queueOptions = Substitute.For<IOptionsMonitor<QueueOptions>>();
+        queueOptions.Get("orders").Returns(new QueueOptions { Enabled = true });
         NamespaceOptionsValidator validator = new(
             registry,
-            queueOptionsFactory,
-            Substitute.For<IOptionsFactory<TopicOptions>>()
+            queueOptions,
+            Substitute.For<IOptionsMonitor<TopicOptions>>()
         );
 
         ValidateOptionsResult result = validator.Validate(null, new NamespaceOptions());

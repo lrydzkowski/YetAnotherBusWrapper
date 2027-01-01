@@ -1,0 +1,53 @@
+﻿{
+  TestCaseId: 1,
+  RunsAfterStart: [
+    {
+      Options: Namespace default,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer orders,
+      Runs: 1
+    },
+    {
+      Options: Queue orders,
+      Runs: 1
+    },
+    {
+      Options: Subscription order-events/billing,
+      Runs: 1
+    },
+    {
+      Options: Topic order-events,
+      Runs: 1
+    }
+  ],
+  Sends: [
+    Sent,
+    Sent
+  ],
+  HealthStatus: Healthy,
+  RunsAfterStop: [
+    {
+      Options: Namespace default,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer orders,
+      Runs: 1
+    },
+    {
+      Options: Queue orders,
+      Runs: 1
+    },
+    {
+      Options: Subscription order-events/billing,
+      Runs: 1
+    },
+    {
+      Options: Topic order-events,
+      Runs: 1
+    }
+  ],
+  ThrownException: null
+}

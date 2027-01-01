@@ -7,15 +7,15 @@ namespace YetAnotherBusWrapper.Options;
 internal sealed class SubscriptionOptionsValidator : IValidateOptions<SubscriptionOptions>
 {
     private readonly YetAnotherBusWrapperRegistry _registry;
-    private readonly IOptionsFactory<TopicOptions> _topicOptionsFactory;
+    private readonly IOptionsMonitor<TopicOptions> _topicOptions;
 
     public SubscriptionOptionsValidator(
         YetAnotherBusWrapperRegistry registry,
-        IOptionsFactory<TopicOptions> topicOptionsFactory
+        IOptionsMonitor<TopicOptions> topicOptions
     )
     {
         _registry = registry;
-        _topicOptionsFactory = topicOptionsFactory;
+        _topicOptions = topicOptions;
     }
 
     public ValidateOptionsResult Validate(string? name, SubscriptionOptions options)
@@ -62,7 +62,7 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
 
         try
         {
-            return !_topicOptionsFactory.Create(registration.TopicLogicalEntityName).Enabled;
+            return !_topicOptions.Get(registration.TopicLogicalEntityName).Enabled;
         }
         catch (OptionsValidationException)
         {

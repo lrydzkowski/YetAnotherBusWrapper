@@ -6,19 +6,19 @@ namespace YetAnotherBusWrapper.Options;
 
 internal sealed class NamespaceOptionsValidator : IValidateOptions<NamespaceOptions>
 {
-    private readonly IOptionsFactory<QueueOptions> _queueOptionsFactory;
+    private readonly IOptionsMonitor<QueueOptions> _queueOptions;
     private readonly YetAnotherBusWrapperRegistry _registry;
-    private readonly IOptionsFactory<TopicOptions> _topicOptionsFactory;
+    private readonly IOptionsMonitor<TopicOptions> _topicOptions;
 
     public NamespaceOptionsValidator(
         YetAnotherBusWrapperRegistry registry,
-        IOptionsFactory<QueueOptions> queueOptionsFactory,
-        IOptionsFactory<TopicOptions> topicOptionsFactory
+        IOptionsMonitor<QueueOptions> queueOptions,
+        IOptionsMonitor<TopicOptions> topicOptions
     )
     {
         _registry = registry;
-        _queueOptionsFactory = queueOptionsFactory;
-        _topicOptionsFactory = topicOptionsFactory;
+        _queueOptions = queueOptions;
+        _topicOptions = topicOptions;
     }
 
     public ValidateOptionsResult Validate(string? name, NamespaceOptions options)
@@ -63,14 +63,14 @@ internal sealed class NamespaceOptionsValidator : IValidateOptions<NamespaceOpti
                 queue => IsUsedByEnabledEntity(
                     namespaceName,
                     queue,
-                    () => _queueOptionsFactory.Create(queue.LogicalEntityName).Enabled
+                    () => _queueOptions.Get(queue.LogicalEntityName).Enabled
                 )
             )
             || _registry.Topics.Any(
                 topic => IsUsedByEnabledEntity(
                     namespaceName,
                     topic,
-                    () => _topicOptionsFactory.Create(topic.LogicalEntityName).Enabled
+                    () => _topicOptions.Get(topic.LogicalEntityName).Enabled
                 )
             );
     }

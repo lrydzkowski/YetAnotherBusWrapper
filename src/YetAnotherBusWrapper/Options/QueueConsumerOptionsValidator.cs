@@ -4,11 +4,11 @@ namespace YetAnotherBusWrapper.Options;
 
 internal sealed class QueueConsumerOptionsValidator : IValidateOptions<QueueConsumerOptions>
 {
-    private readonly IOptionsFactory<QueueOptions> _queueOptionsFactory;
+    private readonly IOptionsMonitor<QueueOptions> _queueOptions;
 
-    public QueueConsumerOptionsValidator(IOptionsFactory<QueueOptions> queueOptionsFactory)
+    public QueueConsumerOptionsValidator(IOptionsMonitor<QueueOptions> queueOptions)
     {
-        _queueOptionsFactory = queueOptionsFactory;
+        _queueOptions = queueOptions;
     }
 
     public ValidateOptionsResult Validate(string? name, QueueConsumerOptions options)
@@ -33,7 +33,7 @@ internal sealed class QueueConsumerOptionsValidator : IValidateOptions<QueueCons
 
         try
         {
-            return !_queueOptionsFactory.Create(name).Enabled;
+            return !_queueOptions.Get(name).Enabled;
         }
         catch (OptionsValidationException)
         {

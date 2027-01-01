@@ -23,18 +23,25 @@ public static class ServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configure);
 
-        services.AddCoreServices();
         YetAnotherBusWrapperRegistry registry = services.GetOrAddRegistry();
+        services.AddCoreServices(registry);
         configure(new YetAnotherBusWrapperBuilder(services, registry));
         services.ConfigureHostedService(registry);
 
         return services;
     }
 
-    private static void AddCoreServices(this IServiceCollection services)
+    private static void AddCoreServices(this IServiceCollection services, YetAnotherBusWrapperRegistry registry)
     {
         services.AddOptions();
         services.AddOptions<ShutdownOptions>().ValidateOnStart();
+        services.TryAddSingleInstanceOptions<NamespaceOptions>((_, _) => { });
+        services.TryAddSingleInstanceOptions<QueueOptions>((name, options) => options.QueueName ??= name);
+        services.TryAddSingleInstanceOptions<QueueConsumerOptions>((_, _) => { });
+        services.TryAddSingleInstanceOptions<TopicOptions>((name, options) => options.TopicName ??= name);
+        services.TryAddSingleInstanceOptions<SubscriptionOptions>(
+            (name, options) => options.SubscriptionName ??= registry.FindSubscription(name)?.SubscriptionLogicalName
+        );
         services.TryAddSingleton<EntityOptionsStore>();
         services.TryAddSingleton<UsedNamespaceValidator>();
         services.TryAddSingleton<NamespaceClientProvider>();
@@ -66,6 +73,20 @@ public static class ServiceCollectionExtensions
         );
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<ShutdownOptions>, ShutdownOptionsValidator>()
+        );
+    }
+
+    private static void TryAddSingleInstanceOptions<TOptions>(
+        this IServiceCollection services,
+        Action<string, TOptions> applyDefaults
+    )
+        where TOptions : class
+    {
+        services.TryAddSingleton<IOptionsMonitor<TOptions>>(
+            serviceProvider => new SingleInstanceOptionsMonitor<TOptions>(
+                serviceProvider.GetRequiredService<IOptionsFactory<TOptions>>(),
+                applyDefaults
+            )
         );
     }
 

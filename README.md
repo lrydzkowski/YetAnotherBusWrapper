@@ -317,6 +317,12 @@ The library reads the options of namespaces and entities once, when the host
 starts, and keeps them until the app stops. Configuration reloads, such as an
 edited `appsettings.json`, are not applied. Restart the app to apply new options.
 
+Each callback of these options runs once during a successful startup, or on first
+use when the host isn't started. A credential or serializer created in a callback
+is the instance the library uses.
+`IOptionsMonitor<T>` returns the same instances for the options types of
+namespaces and entities, and its `OnChange` listeners are never called.
+
 To fill the options from environment variables, read them in your own code:
 
 ```csharp

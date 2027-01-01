@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Options;
 using YetAnotherBusWrapper.Tests.Integration.Common.Host;
@@ -15,22 +16,28 @@ public class InvalidNamespaceAfterReloadTests
     private const string EnabledKey = $"{LogicalName}:{nameof(QueueOptions.Enabled)}";
 
     [Fact]
-    public async Task Send_ShouldFailWhenNamespaceWithoutAuthenticationIsNotValidated()
+    public async Task Send_ShouldRejectNamespaceWithoutAuthenticationWhenReloadDisablesQueue()
     {
-        await AssertSendFailsAfterQueueIsDisabledAsync(_ => { }, TestContext.Current.CancellationToken);
+        await AssertSendFailsAfterQueueIsDisabledAsync(
+            _ => { },
+            "Default namespace requires ConnectionString, or FullyQualifiedNamespace with Credential.",
+            TestContext.Current.CancellationToken
+        );
     }
 
     [Fact]
-    public async Task Send_ShouldFailWhenNamespaceWithoutCredentialIsNotValidated()
+    public async Task Send_ShouldRejectNamespaceWithoutCredentialWhenReloadDisablesQueue()
     {
         await AssertSendFailsAfterQueueIsDisabledAsync(
             options => options.FullyQualifiedNamespace = "options-reload.invalid",
+            "Default namespace requires Credential when FullyQualifiedNamespace is set.",
             TestContext.Current.CancellationToken
         );
     }
 
     private static async Task AssertSendFailsAfterQueueIsDisabledAsync(
         Action<NamespaceOptions> configureNamespace,
+        string expectedFailure,
         CancellationToken cancellationToken
     )
     {
@@ -40,18 +47,15 @@ public class InvalidNamespaceAfterReloadTests
         await ReadQueueOptionsAsync(sender, cancellationToken);
         DisableQueue(configuration);
 
-        InvalidOperationException exception = await Assert.ThrowsAsync<InvalidOperationException>(
+        OptionsValidationException exception = await Assert.ThrowsAsync<OptionsValidationException>(
             () => sender.SendAsync(
                 new OrderPlaced("order-001", 2, OrderStatus.New),
                 cancellationToken: cancellationToken
             )
         );
 
-        Assert.Equal(
-            "Namespace options set neither ConnectionString nor FullyQualifiedNamespace with Credential. "
-            + "Options validation should have rejected them.",
-            exception.Message
-        );
+        string failure = Assert.Single(exception.Failures);
+        Assert.Equal(expectedFailure, failure);
     }
 
     private static async Task ReadQueueOptionsAsync(

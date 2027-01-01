@@ -1,0 +1,145 @@
+﻿{
+  TestCaseId: 2,
+  RunsAfterStart: [
+    {
+      Options: Namespace sales,
+      Runs: 1
+    },
+    {
+      Options: Namespace stock,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer sales-orders,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer sales-returns,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer stock-orders,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer stock-returns,
+      Runs: 1
+    },
+    {
+      Options: Queue sales-orders,
+      Runs: 1
+    },
+    {
+      Options: Queue sales-returns,
+      Runs: 1
+    },
+    {
+      Options: Queue stock-orders,
+      Runs: 1
+    },
+    {
+      Options: Queue stock-returns,
+      Runs: 1
+    },
+    {
+      Options: Subscription sales-events/billing,
+      Runs: 1
+    },
+    {
+      Options: Subscription sales-events/shipping,
+      Runs: 1
+    },
+    {
+      Options: Subscription stock-events/billing,
+      Runs: 1
+    },
+    {
+      Options: Subscription stock-events/shipping,
+      Runs: 1
+    },
+    {
+      Options: Topic sales-events,
+      Runs: 1
+    },
+    {
+      Options: Topic stock-events,
+      Runs: 1
+    }
+  ],
+  Sends: [
+    Sent,
+    Sent,
+    Sent,
+    Sent,
+    Sent,
+    Sent
+  ],
+  HealthStatus: Healthy,
+  RunsAfterStop: [
+    {
+      Options: Namespace sales,
+      Runs: 1
+    },
+    {
+      Options: Namespace stock,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer sales-orders,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer sales-returns,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer stock-orders,
+      Runs: 1
+    },
+    {
+      Options: Queue consumer stock-returns,
+      Runs: 1
+    },
+    {
+      Options: Queue sales-orders,
+      Runs: 1
+    },
+    {
+      Options: Queue sales-returns,
+      Runs: 1
+    },
+    {
+      Options: Queue stock-orders,
+      Runs: 1
+    },
+    {
+      Options: Queue stock-returns,
+      Runs: 1
+    },
+    {
+      Options: Subscription sales-events/billing,
+      Runs: 1
+    },
+    {
+      Options: Subscription sales-events/shipping,
+      Runs: 1
+    },
+    {
+      Options: Subscription stock-events/billing,
+      Runs: 1
+    },
+    {
+      Options: Subscription stock-events/shipping,
+      Runs: 1
+    },
+    {
+      Options: Topic sales-events,
+      Runs: 1
+    },
+    {
+      Options: Topic stock-events,
+      Runs: 1
+    }
+  ],
+  ThrownException: null
+}
