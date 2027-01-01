@@ -7,12 +7,20 @@ internal sealed class QueueOptionsValidator : IValidateOptions<QueueOptions>
 {
     public ValidateOptionsResult Validate(string? name, QueueOptions options)
     {
+        string entity = $"Queue '{name}'";
+        List<string> disabledHealthStatusFailures =
+        [
+            .. OptionValueRules.GetUndefinedValueFailures(
+                entity,
+                nameof(QueueOptions.DisabledHealthStatus),
+                options.DisabledHealthStatus
+            )
+        ];
         if (!options.Enabled)
         {
-            return ValidateOptionsResult.Skip;
+            return OptionValueRules.ToValidationResult(disabledHealthStatusFailures);
         }
 
-        string entity = $"Queue '{name}'";
         List<string> failures =
         [
             .. OptionValueRules.GetEntityNameFailures(
@@ -29,11 +37,7 @@ internal sealed class QueueOptionsValidator : IValidateOptions<QueueOptions>
                 nameof(QueueOptions.HealthCheck),
                 options.HealthCheck
             ),
-            .. OptionValueRules.GetUndefinedValueFailures(
-                entity,
-                nameof(QueueOptions.DisabledHealthStatus),
-                options.DisabledHealthStatus
-            )
+            .. disabledHealthStatusFailures
         ];
 
         return OptionValueRules.ToValidationResult(failures);

@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 67,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Subscription 'orders/billing' has DisabledHealthStatus 99, which must be one of: Unhealthy, Degraded, Healthy.,
+    TypeName: OptionsValidationException
+  }
+}

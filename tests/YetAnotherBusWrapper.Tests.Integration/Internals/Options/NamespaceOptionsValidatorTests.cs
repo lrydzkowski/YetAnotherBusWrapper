@@ -14,11 +14,15 @@ public class NamespaceOptionsValidatorTests
         registry.AddQueue(new QueueRegistration(typeof(string), "orders", () => NamespaceNames.Default, _ => { }));
         IOptionsMonitor<QueueOptions> queueOptions = Substitute.For<IOptionsMonitor<QueueOptions>>();
         queueOptions.Get("orders").Returns(new QueueOptions { Enabled = true });
-        NamespaceOptionsValidator validator = new(
-            registry,
+        EntityEnabledReader entityEnabledReader = new(
             queueOptions,
-            Substitute.For<IOptionsMonitor<TopicOptions>>()
+            [],
+            [],
+            Substitute.For<IOptionsMonitor<TopicOptions>>(),
+            [],
+            []
         );
+        NamespaceOptionsValidator validator = new(registry, entityEnabledReader);
 
         ValidateOptionsResult result = validator.Validate(null, new NamespaceOptions());
 

@@ -43,6 +43,7 @@ public static class ServiceCollectionExtensions
             (name, options) => options.SubscriptionName ??= registry.FindSubscription(name)?.SubscriptionLogicalName
         );
         services.TryAddSingleton<EntityOptionsStore>();
+        services.TryAddSingleton<EntityEnabledReader>();
         services.TryAddSingleton<UsedNamespaceValidator>();
         services.TryAddSingleton<NamespaceClientProvider>();
         services.TryAddSingleton<EntityClientProvider>();

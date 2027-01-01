@@ -66,5 +66,9 @@ internal static class TestCasesGenerator
         yield return new T61ZeroTryTimeout();
         yield return new T62UndefinedHealthCheckValues();
         yield return new T63LargeMaxDeliveryCountAndShortTryTimeout();
+        yield return new T64DisabledQueueWithUndefinedDisabledHealthStatus();
+        yield return new T65DisabledTopicWithUndefinedDisabledHealthStatus();
+        yield return new T66DisabledSubscriptionWithUndefinedDisabledHealthStatus();
+        yield return new T67SubscriptionOfDisabledTopicWithUndefinedDisabledHealthStatus();
     }
 }

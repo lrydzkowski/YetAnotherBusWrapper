@@ -6,27 +6,35 @@ namespace YetAnotherBusWrapper.Options;
 
 internal sealed class SubscriptionOptionsValidator : IValidateOptions<SubscriptionOptions>
 {
+    private readonly EntityEnabledReader _entityEnabledReader;
     private readonly YetAnotherBusWrapperRegistry _registry;
-    private readonly IOptionsMonitor<TopicOptions> _topicOptions;
 
     public SubscriptionOptionsValidator(
         YetAnotherBusWrapperRegistry registry,
-        IOptionsMonitor<TopicOptions> topicOptions
+        EntityEnabledReader entityEnabledReader
     )
     {
         _registry = registry;
-        _topicOptions = topicOptions;
+        _entityEnabledReader = entityEnabledReader;
     }
 
     public ValidateOptionsResult Validate(string? name, SubscriptionOptions options)
     {
         SubscriptionRegistration? registration = name is null ? null : _registry.FindSubscription(name);
-        if (!options.Enabled || IsTopicValidAndDisabled(registration))
+        string entity = $"Subscription '{name}'";
+        List<string> disabledHealthStatusFailures =
+        [
+            .. OptionValueRules.GetUndefinedValueFailures(
+                entity,
+                nameof(SubscriptionOptions.DisabledHealthStatus),
+                options.DisabledHealthStatus
+            )
+        ];
+        if (!options.Enabled || IsTopicDisabled(registration))
         {
-            return ValidateOptionsResult.Skip;
+            return OptionValueRules.ToValidationResult(disabledHealthStatusFailures);
         }
 
-        string entity = $"Subscription '{name}'";
         List<string> failures =
         [
             .. OptionValueRules.GetEntityNameFailures(
@@ -43,30 +51,14 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
                 nameof(SubscriptionOptions.HealthCheck),
                 options.HealthCheck
             ),
-            .. OptionValueRules.GetUndefinedValueFailures(
-                entity,
-                nameof(SubscriptionOptions.DisabledHealthStatus),
-                options.DisabledHealthStatus
-            )
+            .. disabledHealthStatusFailures
         ];
 
         return OptionValueRules.ToValidationResult(failures);
     }
 
-    private bool IsTopicValidAndDisabled(SubscriptionRegistration? registration)
+    private bool IsTopicDisabled(SubscriptionRegistration? registration)
     {
-        if (registration is null)
-        {
-            return false;
-        }
-
-        try
-        {
-            return !_topicOptions.Get(registration.TopicLogicalEntityName).Enabled;
-        }
-        catch (OptionsValidationException)
-        {
-            return false;
-        }
+        return registration is not null && !_entityEnabledReader.IsTopicEnabled(registration.TopicLogicalEntityName);
     }
 }

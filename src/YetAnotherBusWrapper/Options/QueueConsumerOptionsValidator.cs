@@ -4,16 +4,16 @@ namespace YetAnotherBusWrapper.Options;
 
 internal sealed class QueueConsumerOptionsValidator : IValidateOptions<QueueConsumerOptions>
 {
-    private readonly IOptionsMonitor<QueueOptions> _queueOptions;
+    private readonly EntityEnabledReader _entityEnabledReader;
 
-    public QueueConsumerOptionsValidator(IOptionsMonitor<QueueOptions> queueOptions)
+    public QueueConsumerOptionsValidator(EntityEnabledReader entityEnabledReader)
     {
-        _queueOptions = queueOptions;
+        _entityEnabledReader = entityEnabledReader;
     }
 
     public ValidateOptionsResult Validate(string? name, QueueConsumerOptions options)
     {
-        if (IsQueueValidAndDisabled(name))
+        if (name is not null && !_entityEnabledReader.IsQueueEnabled(name))
         {
             return ValidateOptionsResult.Skip;
         }
@@ -22,22 +22,5 @@ internal sealed class QueueConsumerOptionsValidator : IValidateOptions<QueueCons
             [.. OptionValueRules.GetConsumerProcessingFailures($"Queue consumer '{name}'", options)];
 
         return OptionValueRules.ToValidationResult(failures);
-    }
-
-    private bool IsQueueValidAndDisabled(string? name)
-    {
-        if (name is null)
-        {
-            return false;
-        }
-
-        try
-        {
-            return !_queueOptions.Get(name).Enabled;
-        }
-        catch (OptionsValidationException)
-        {
-            return false;
-        }
     }
 }

@@ -368,10 +368,11 @@ not be empty or whitespace. Entity names must also follow the rules in
 An invalid value fails startup with a message that names the namespace or the
 logical entity name, and the option.
 
-Disabled entities skip validation, and so do the consumers of a disabled queue
-and the subscriptions of a disabled topic. Namespace options are validated only
-when at least one enabled entity uses the namespace. An invalid namespace is
-reported once, however many entities use it.
+For disabled entities, including the subscriptions of a disabled topic, only
+`DisabledHealthStatus` is validated. The consumer options of a disabled queue
+aren't validated. Namespace options are validated only when at least one enabled
+entity uses the namespace. An invalid namespace is reported once, however many
+entities use it.
 
 Numeric and time options are validated at the same time, including options
 that the current setup does not use. A value outside its range fails startup
@@ -397,8 +398,9 @@ startup with a message that lists the allowed values:
 - `DisabledHealthStatus` of a queue, topic, or subscription: `Unhealthy`,
   `Degraded`, or `Healthy`.
 
-Disabled entities skip this check too, so an undefined `DisabledHealthStatus` is
-found only while the entity is enabled.
+`DisabledHealthStatus` is checked for disabled entities too, including a
+subscription that is disabled through its topic. `HealthCheck` is checked only
+while the entity is enabled.
 
 When more than one registration fails validation, startup throws an
 `AggregateException` that holds one `OptionsValidationException` for each
@@ -1287,7 +1289,7 @@ an entity doesn't exist. A disabled entity:
 
 - is not provisioned or deleted,
 - has no consumer running,
-- skips options validation,
+- skips options validation, except for `DisabledHealthStatus`,
 - reports `DisabledHealthStatus` from its health check, `Degraded` by default.
 
 A subscription counts as disabled when its topic is disabled, so setting

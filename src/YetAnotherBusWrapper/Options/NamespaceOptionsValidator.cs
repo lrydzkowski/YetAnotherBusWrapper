@@ -6,19 +6,16 @@ namespace YetAnotherBusWrapper.Options;
 
 internal sealed class NamespaceOptionsValidator : IValidateOptions<NamespaceOptions>
 {
-    private readonly IOptionsMonitor<QueueOptions> _queueOptions;
+    private readonly EntityEnabledReader _entityEnabledReader;
     private readonly YetAnotherBusWrapperRegistry _registry;
-    private readonly IOptionsMonitor<TopicOptions> _topicOptions;
 
     public NamespaceOptionsValidator(
         YetAnotherBusWrapperRegistry registry,
-        IOptionsMonitor<QueueOptions> queueOptions,
-        IOptionsMonitor<TopicOptions> topicOptions
+        EntityEnabledReader entityEnabledReader
     )
     {
         _registry = registry;
-        _queueOptions = queueOptions;
-        _topicOptions = topicOptions;
+        _entityEnabledReader = entityEnabledReader;
     }
 
     public ValidateOptionsResult Validate(string? name, NamespaceOptions options)
@@ -60,39 +57,12 @@ internal sealed class NamespaceOptionsValidator : IValidateOptions<NamespaceOpti
     private bool IsUsedByEnabledEntity(string namespaceName)
     {
         return _registry.Queues.Any(
-                queue => IsUsedByEnabledEntity(
-                    namespaceName,
-                    queue,
-                    () => _queueOptions.Get(queue.LogicalEntityName).Enabled
-                )
+                queue => queue.GetNamespaceName().EqualsOrdinal(namespaceName)
+                    && _entityEnabledReader.IsQueueEnabled(queue.LogicalEntityName)
             )
             || _registry.Topics.Any(
-                topic => IsUsedByEnabledEntity(
-                    namespaceName,
-                    topic,
-                    () => _topicOptions.Get(topic.LogicalEntityName).Enabled
-                )
+                topic => topic.GetNamespaceName().EqualsOrdinal(namespaceName)
+                    && _entityEnabledReader.IsTopicEnabled(topic.LogicalEntityName)
             );
-    }
-
-    private static bool IsUsedByEnabledEntity(
-        string namespaceName,
-        IEntityRegistration registration,
-        Func<bool> isEnabled
-    )
-    {
-        if (!registration.GetNamespaceName().EqualsOrdinal(namespaceName))
-        {
-            return false;
-        }
-
-        try
-        {
-            return isEnabled();
-        }
-        catch (OptionsValidationException)
-        {
-            return true;
-        }
     }
 }

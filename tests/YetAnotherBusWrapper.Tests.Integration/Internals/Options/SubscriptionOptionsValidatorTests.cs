@@ -10,10 +10,15 @@ public class SubscriptionOptionsValidatorTests
     [Fact]
     public void Validate_ShouldCheckValuesWhenNameIsNull()
     {
-        SubscriptionOptionsValidator validator = new(
-            new YetAnotherBusWrapperRegistry(),
-            Substitute.For<IOptionsMonitor<TopicOptions>>()
+        EntityEnabledReader entityEnabledReader = new(
+            Substitute.For<IOptionsMonitor<QueueOptions>>(),
+            [],
+            [],
+            Substitute.For<IOptionsMonitor<TopicOptions>>(),
+            [],
+            []
         );
+        SubscriptionOptionsValidator validator = new(new YetAnotherBusWrapperRegistry(), entityEnabledReader);
 
         ValidateOptionsResult result = validator.Validate(null, new SubscriptionOptions { SubscriptionName = " " });
 

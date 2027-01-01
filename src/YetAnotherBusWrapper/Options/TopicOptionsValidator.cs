@@ -7,12 +7,20 @@ internal sealed class TopicOptionsValidator : IValidateOptions<TopicOptions>
 {
     public ValidateOptionsResult Validate(string? name, TopicOptions options)
     {
+        string entity = $"Topic '{name}'";
+        List<string> disabledHealthStatusFailures =
+        [
+            .. OptionValueRules.GetUndefinedValueFailures(
+                entity,
+                nameof(TopicOptions.DisabledHealthStatus),
+                options.DisabledHealthStatus
+            )
+        ];
         if (!options.Enabled)
         {
-            return ValidateOptionsResult.Skip;
+            return OptionValueRules.ToValidationResult(disabledHealthStatusFailures);
         }
 
-        string entity = $"Topic '{name}'";
         List<string> failures =
         [
             .. OptionValueRules.GetEntityNameFailures(
@@ -23,11 +31,7 @@ internal sealed class TopicOptionsValidator : IValidateOptions<TopicOptions>
                 name
             ),
             .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow),
-            .. OptionValueRules.GetUndefinedValueFailures(
-                entity,
-                nameof(TopicOptions.DisabledHealthStatus),
-                options.DisabledHealthStatus
-            )
+            .. disabledHealthStatusFailures
         ];
 
         return OptionValueRules.ToValidationResult(failures);
