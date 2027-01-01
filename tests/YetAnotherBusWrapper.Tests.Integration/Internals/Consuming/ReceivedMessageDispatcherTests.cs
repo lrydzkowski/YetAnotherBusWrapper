@@ -1,10 +1,12 @@
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using YetAnotherBusWrapper.Abstractions;
 using YetAnotherBusWrapper.Consuming;
 using YetAnotherBusWrapper.Serialization;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
+using YetAnotherBusWrapper.Tests.Integration.Common.Logging;
 using YetAnotherBusWrapper.Tests.Integration.Common.Messages;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Internals.Consuming;
@@ -41,6 +43,89 @@ public class ReceivedMessageDispatcherTests
         Assert.Equal("eu", property.Value);
     }
 
+    [Fact]
+    public async Task DispatchAsync_ShouldLogStopAndLockLoss_WhenLockIsLostAfterStop()
+    {
+        using CancellationTokenSource stoppingSource = new();
+        using CancellationTokenSource lockLostSource = new();
+
+        List<string> levels = await DispatchCancelledAsync(
+            stoppingSource,
+            lockLostSource,
+            stoppingSource,
+            lockLostSource
+        );
+
+        Assert.Equal(["Warning", "Information"], levels);
+    }
+
+    [Fact]
+    public async Task DispatchAsync_ShouldLogOnlyLockLoss_WhenStopFollowsLockLoss()
+    {
+        using CancellationTokenSource stoppingSource = new();
+        using CancellationTokenSource lockLostSource = new();
+
+        List<string> levels = await DispatchCancelledAsync(
+            stoppingSource,
+            lockLostSource,
+            lockLostSource,
+            stoppingSource
+        );
+
+        Assert.Equal(["Warning"], levels);
+    }
+
+    private static async Task<List<string>> DispatchCancelledAsync(
+        CancellationTokenSource stoppingSource,
+        CancellationTokenSource lockLostSource,
+        CancellationTokenSource firstCancelled,
+        CancellationTokenSource secondCancelled
+    )
+    {
+        ConsumerFailurePlan failurePlan = new(
+            1,
+            FailAsync: async (_, cancellationToken) =>
+            {
+                await firstCancelled.CancelAsync();
+                await secondCancelled.CancelAsync();
+                cancellationToken.ThrowIfCancellationRequested();
+            }
+        );
+        LogCollector logs = new();
+        using ILoggerFactory loggerFactory = LoggerFactory.Create(
+            logging => logging.AddProvider(new LogCollectorProvider(logs))
+        );
+        await using ServiceProvider services = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton(new DeliveryRecorder<OrderPlaced>())
+            .AddSingleton(failurePlan)
+            .AddScoped<FailingConsumer>()
+            .BuildServiceProvider();
+        await using AsyncServiceScope scope = services.CreateAsyncScope();
+        ReceivedMessageDispatcher<OrderPlaced> dispatcher = new(
+            typeof(FailingConsumer),
+            QueueLogicalName,
+            () => null,
+            new JsonMessageSerializer(JsonMessageSerializer.CreateDefaultOptions()),
+            loggerFactory.CreateLogger<ReceivedMessageDispatcher<OrderPlaced>>()
+        );
+        ServiceBusReceivedMessage message = ServiceBusModelFactory.ServiceBusReceivedMessage(
+            BinaryData.FromString("""{"orderId":"order-001","quantity":2,"status":"Paid"}"""),
+            "message-001",
+            deliveryCount: 1
+        );
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => dispatcher.DispatchAsync(
+                scope.ServiceProvider,
+                new ReceivedMessage(message, RejectDeadLetteringAsync, lockLostSource.Token),
+                stoppingSource.Token
+            )
+        );
+
+        return logs.GetLogs().Select(log => log.Level).ToList();
+    }
+
     private static async Task<RecordedDelivery<OrderPlaced>> DispatchAsync(ServiceBusReceivedMessage message)
     {
         DeliveryRecorder<OrderPlaced> recorder = new();
@@ -59,7 +144,7 @@ public class ReceivedMessageDispatcherTests
 
         await dispatcher.DispatchAsync(
             scope.ServiceProvider,
-            new ReceivedMessage(message, RejectDeadLetteringAsync),
+            new ReceivedMessage(message, RejectDeadLetteringAsync, CancellationToken.None),
             TestContext.Current.CancellationToken
         );
 

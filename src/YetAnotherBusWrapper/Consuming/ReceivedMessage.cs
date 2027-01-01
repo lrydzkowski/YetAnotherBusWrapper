@@ -9,7 +9,11 @@ internal delegate Task DeadLetterMessageHandler(
     CancellationToken cancellationToken
 );
 
-internal sealed record ReceivedMessage(ServiceBusReceivedMessage Message, DeadLetterMessageHandler DeadLetterHandler)
+internal sealed record ReceivedMessage(
+    ServiceBusReceivedMessage Message,
+    DeadLetterMessageHandler DeadLetterHandler,
+    CancellationToken LockLostToken
+)
 {
     public Task DeadLetterAsync(string reason, string? description, CancellationToken cancellationToken)
     {

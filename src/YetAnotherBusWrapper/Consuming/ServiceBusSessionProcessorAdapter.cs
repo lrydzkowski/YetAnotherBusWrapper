@@ -4,15 +4,20 @@ namespace YetAnotherBusWrapper.Consuming;
 
 internal sealed class ServiceBusSessionProcessorAdapter : IProcessorAdapter
 {
+    private readonly ProcessorHandlers _handlers;
     private readonly ServiceBusSessionProcessor _processor;
+    private readonly TimeProvider _timeProvider;
 
-    public ServiceBusSessionProcessorAdapter(ServiceBusSessionProcessor processor, ProcessorHandlers handlers)
+    public ServiceBusSessionProcessorAdapter(
+        ServiceBusSessionProcessor processor,
+        ProcessorHandlers handlers,
+        TimeProvider timeProvider
+    )
     {
         _processor = processor;
-        _processor.ProcessMessageAsync += args => handlers.ProcessMessageAsync(
-            new ReceivedMessage(args.Message, args.DeadLetterMessageAsync),
-            args.CancellationToken
-        );
+        _handlers = handlers;
+        _timeProvider = timeProvider;
+        _processor.ProcessMessageAsync += ProcessMessageAsync;
         _processor.ProcessErrorAsync += handlers.ProcessErrorAsync;
     }
 
@@ -34,5 +39,20 @@ internal sealed class ServiceBusSessionProcessorAdapter : IProcessorAdapter
     public ValueTask DisposeAsync()
     {
         return _processor.DisposeAsync();
+    }
+
+    private async Task ProcessMessageAsync(ProcessSessionMessageEventArgs args)
+    {
+        CancellationTokenSource lockLostSource = new();
+        args.SessionLockLostAsync += _ => lockLostSource.CancelAsync();
+        if (args.SessionLockedUntil <= _timeProvider.GetUtcNow())
+        {
+            await lockLostSource.CancelAsync();
+        }
+
+        await _handlers.ProcessMessageAsync(
+            new ReceivedMessage(args.Message, args.DeadLetterMessageAsync, lockLostSource.Token),
+            args.CancellationToken
+        );
     }
 }

@@ -888,6 +888,22 @@ throws, the message is retried, unless the exception is a
 once. See
 [Retries and the dead-letter queue](#retries-and-the-dead-letter-queue).
 
+The cancellation token passed to `ConsumeAsync` is cancelled in two cases:
+
+- The host is stopping. See [Provisioning](#provisioning) for the shutdown
+  timeouts.
+- The message lock, or the session lock for a session consumer, is lost.
+  Service Bus can then deliver the message again, and another process may
+  already be handling it.
+
+Pass the token to the calls the consumer makes, so that it stops working on a
+message it no longer holds. A consumer that ignores the token keeps running,
+but its message can't be completed and is delivered again.
+
+The library renews the lock for up to `MaxAutoLockRenewalDuration`. A consumer
+that runs longer loses the lock when the last renewal expires, and its token is
+cancelled. Set the option to more than the longest time a consumer needs.
+
 ### Processing options
 
 Queue consumer options and subscription options both have these processing
@@ -896,7 +912,8 @@ options:
 - `MaxConcurrentCalls` (default `1`). Not used with sessions.
 - `PrefetchCount` (default `0`).
 - `MaxAutoLockRenewalDuration` (default 5 minutes). `TimeSpan.Zero` turns
-  lock renewal off.
+  lock renewal off. A consumer that runs longer can be cancelled, because its
+  lock is lost.
 - `SessionsEnabled` (default `false`).
 - `MaxConcurrentSessions` (default `8`). Used only with sessions.
 - `SessionIdleTimeout` (default unset, which uses the Azure SDK default).
@@ -935,7 +952,9 @@ opens a logging scope with the correlation ID, message ID, logical entity
 name, and delivery count, so every log written while the message is
 handled can be found together. Consumer exceptions are logged once, in
 that scope. A consumer cancelled while the processor stops is logged at
-`Information` instead of `Error`. A failure to create or dispose the
+`Information` instead of `Error`. A lost message lock or session lock is logged
+once as `Warning` with the message ID and the logical entity name, and a
+consumer cancelled by it isn't logged again. A failure to create or dispose the
 dependency injection scope of a message is logged as `Error` with the message
 ID and the logical entity name. Other errors reported by the Service Bus
 processor, such as connection problems, are logged with the logical entity

@@ -45,7 +45,13 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
         {
             TMessage deserializedMessage = Deserialize(message);
             MessageContext context = CreateContext(message, correlationId);
-            await ConsumeAsync(serviceProvider, deserializedMessage, context, cancellationToken);
+            await ConsumeAsync(
+                serviceProvider,
+                deserializedMessage,
+                context,
+                receivedMessage.LockLostToken,
+                cancellationToken
+            );
         }
         catch (DeadLetterException exception)
         {
@@ -101,18 +107,35 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
         IServiceProvider serviceProvider,
         TMessage message,
         MessageContext context,
-        CancellationToken cancellationToken
+        CancellationToken lockLostToken,
+        CancellationToken stoppingToken
     )
     {
+        using CancellationTokenSource consumerSource = CancellationTokenSource.CreateLinkedTokenSource(
+            stoppingToken,
+            lockLostToken
+        );
+        bool cancelledByLockLoss = false;
+        await using CancellationTokenRegistration lockLossRegistration = lockLostToken.Register(
+            () =>
+            {
+                cancelledByLockLoss = !stoppingToken.IsCancellationRequested;
+                LogLockLost(context.MessageId, _logicalEntityName);
+            }
+        );
         try
         {
             IMessageConsumer<TMessage> consumer =
                 (IMessageConsumer<TMessage>)serviceProvider.GetRequiredService(_consumerType);
-            await consumer.ConsumeAsync(message, context, cancellationToken);
+            await consumer.ConsumeAsync(message, context, consumerSource.Token);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (consumerSource.IsCancellationRequested)
         {
-            LogConsumerCancelled(_consumerType.FullName, context.MessageId, _logicalEntityName);
+            if (!cancelledByLockLoss)
+            {
+                LogConsumerCancelled(_consumerType.FullName, context.MessageId, _logicalEntityName);
+            }
+
             throw;
         }
         catch (Exception exception)
@@ -145,6 +168,12 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
             "Consumer '{ConsumerType}' was cancelled while handling message '{MessageId}' from '{LogicalEntityName}'"
     )]
     private partial void LogConsumerCancelled(string? consumerType, string messageId, string logicalEntityName);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "Lost the lock of message '{MessageId}' from '{LogicalEntityName}' before its consumer finished"
+    )]
+    private partial void LogLockLost(string messageId, string logicalEntityName);
 
     [LoggerMessage(
         Level = LogLevel.Error,

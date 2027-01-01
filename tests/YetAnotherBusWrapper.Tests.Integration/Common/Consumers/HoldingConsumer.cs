@@ -20,7 +20,9 @@ public sealed class HoldingConsumer : IMessageConsumer<OrderPlaced>
 
     public async Task ConsumeAsync(OrderPlaced message, MessageContext context, CancellationToken cancellationToken)
     {
-        await _tracker.HoldAsync(_holdPlan, cancellationToken);
+        CancellationToken holdCancellationToken =
+            _holdPlan.ObservesCancellation ? cancellationToken : CancellationToken.None;
+        await _tracker.HoldAsync(_holdPlan, holdCancellationToken);
         _recorder.Record(new RecordedDelivery<OrderPlaced>(_consumerInstance, message, context));
     }
 }

@@ -8,10 +8,10 @@ using YetAnotherBusWrapper.Tests.Integration.Common.Models;
 namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLettering.Data.TestCases;
 
 // Sends one OrderPlaced to a queue with a 5-second lock and no lock renewal. The consumer throws DeadLetterException on
-// every delivery, but holds the first delivery for 7 seconds, so its lock is lost.
-// Expect: The message is delivered 2 times. The first delivery logs the exception and an error about the failed
-// dead-lettering, the second logs only the exception, and the message ends in the dead-letter queue with the reason and
-// description from the exception.
+// every delivery, but ignores its cancellation token and holds the first delivery for 7 seconds, so its lock is lost.
+// Expect: The message is delivered 2 times. The first delivery logs a warning about the lost lock, the exception, and an
+// error about the failed dead-lettering. The second logs only the exception, and the message ends in the dead-letter
+// queue with the reason and description from the exception.
 internal class T17LockLostBeforeDeadLettering : IRetriesAndDeadLetteringTestCase
 {
     public int TestCaseId => 17;
@@ -64,7 +64,7 @@ internal class T17LockLostBeforeDeadLettering : IRetriesAndDeadLetteringTestCase
     {
         if (context.DeliveryCount == 1)
         {
-            await Task.Delay(TimeSpan.FromSeconds(7), cancellationToken);
+            await Task.Delay(TimeSpan.FromSeconds(7), CancellationToken.None);
         }
 
         throw new DeadLetterException("OrderRejected", "The order can't be processed.");

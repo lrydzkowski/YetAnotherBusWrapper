@@ -24,5 +24,8 @@ internal static class TestCasesGenerator
         yield return new T18ReasonCutBetweenSurrogates();
         yield return new T19ConsumerThrowsCancellationWhileRunning();
         yield return new T20SubscriptionConsumerAlwaysThrows();
+        yield return new T21LockLossCancelsQueueConsumer();
+        yield return new T22LockLossCancelsSubscriptionConsumer();
+        yield return new T23LockLossCancelsSessionConsumer();
     }
 }

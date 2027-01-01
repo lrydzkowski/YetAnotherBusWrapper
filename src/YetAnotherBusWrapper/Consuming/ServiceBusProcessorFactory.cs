@@ -55,13 +55,15 @@ internal sealed class ServiceBusProcessorFactory
         {
             return new ServiceBusSessionProcessorAdapter(
                 client.CreateSessionProcessor(queueName, CreateSessionProcessorOptions(consumerOptions)),
-                handlers
+                handlers,
+                TimeProvider.System
             );
         }
 
         return new ServiceBusProcessorAdapter(
             client.CreateProcessor(queueName, CreateProcessorOptions(consumerOptions)),
-            handlers
+            handlers,
+            TimeProvider.System
         );
     }
 
@@ -85,13 +87,15 @@ internal sealed class ServiceBusProcessorFactory
                     subscriptionName,
                     CreateSessionProcessorOptions(subscriptionOptions)
                 ),
-                handlers
+                handlers,
+                TimeProvider.System
             );
         }
 
         return new ServiceBusProcessorAdapter(
             client.CreateProcessor(topicName, subscriptionName, CreateProcessorOptions(subscriptionOptions)),
-            handlers
+            handlers,
+            TimeProvider.System
         );
     }
 

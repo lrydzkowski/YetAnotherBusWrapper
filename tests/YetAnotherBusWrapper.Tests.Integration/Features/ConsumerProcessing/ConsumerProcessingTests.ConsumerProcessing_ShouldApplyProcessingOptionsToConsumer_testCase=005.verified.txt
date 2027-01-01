@@ -60,9 +60,19 @@
       Message: Sent a batch of 1 messages to 'orders'
     },
     {
+      Level: Warning,
+      Logger: ReceivedMessageDispatcher,
+      Message: Lost the lock of message 'Guid_1' from 'orders' before its consumer finished
+    },
+    {
       Level: Error,
       Logger: ConsumerProcessor,
       Message: Service Bus processor error for queue 'orders' (entity name 'consumer-processing-t005-orders', source Complete)
+    },
+    {
+      Level: Warning,
+      Logger: ReceivedMessageDispatcher,
+      Message: Lost the lock of message 'Guid_1' from 'orders' before its consumer finished
     },
     {
       Level: Error,
