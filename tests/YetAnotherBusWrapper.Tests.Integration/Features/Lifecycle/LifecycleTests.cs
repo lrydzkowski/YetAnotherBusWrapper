@@ -15,12 +15,12 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.TestCases;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection5.CollectionName)]
 public class LifecycleTests
 {
     private const string Feature = "lifecycle";
 
-    private static readonly TimeSpan DeliveryObservationPeriod = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan DeliveryObservationPeriod = TimeSpan.FromSeconds(1);
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();

@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.ServiceRegistration.Data.T
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ServiceRegistration;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection5.CollectionName)]
 public class ServiceRegistrationTests
 {
     private const string Feature = "service-registration";

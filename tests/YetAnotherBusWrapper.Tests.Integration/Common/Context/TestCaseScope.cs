@@ -26,8 +26,7 @@ public sealed class TestCaseScope : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await DeleteQueuesAsync(CancellationToken.None);
-        await DeleteTopicsAsync(CancellationToken.None);
+        await _emulator.ReleaseEntitiesAsync(EntityNamePrefix, CancellationToken.None);
     }
 
     public void ConfigureNamespace(NamespaceOptions options)
@@ -52,14 +51,6 @@ public sealed class TestCaseScope : IAsyncDisposable
     public async Task<List<string>> GetQueueNamesAsync(CancellationToken cancellationToken)
     {
         return await Inspector.GetQueueNamesAsync($"{EntityNamePrefix}-", cancellationToken);
-    }
-
-    public async Task DeleteQueuesAsync(CancellationToken cancellationToken)
-    {
-        foreach (string queueName in await GetQueueNamesAsync(cancellationToken))
-        {
-            await Inspector.DeleteQueueIfExistsAsync(queueName, cancellationToken);
-        }
     }
 
     public string GetTopicName(string name)
@@ -94,13 +85,5 @@ public sealed class TestCaseScope : IAsyncDisposable
         }
 
         return entityNames;
-    }
-
-    public async Task DeleteTopicsAsync(CancellationToken cancellationToken)
-    {
-        foreach (string topicName in await GetTopicNamesAsync(cancellationToken))
-        {
-            await Inspector.DeleteTopicIfExistsAsync(topicName, cancellationToken);
-        }
     }
 }

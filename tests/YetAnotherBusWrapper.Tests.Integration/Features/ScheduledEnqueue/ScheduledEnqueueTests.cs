@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.ScheduledEnqueue.Data.Test
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ScheduledEnqueue;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class ScheduledEnqueueTests
 {
     private const string Feature = "scheduled-enqueue";

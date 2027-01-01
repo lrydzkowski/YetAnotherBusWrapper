@@ -13,7 +13,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Provisioning.Data.TestCase
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Provisioning;
 
-[Collection(EmulatorTestCollection2.CollectionName)]
+[Collection(EmulatorTestCollection3.CollectionName)]
 public class ProvisioningTests
 {
     private const string Feature = "provisioning";

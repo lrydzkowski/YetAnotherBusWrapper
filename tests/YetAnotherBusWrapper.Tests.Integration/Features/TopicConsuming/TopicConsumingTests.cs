@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.TopicConsuming.Data.TestCa
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicConsuming;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection1.CollectionName)]
 public class TopicConsumingTests
 {
     private const string Feature = "topic-consuming";

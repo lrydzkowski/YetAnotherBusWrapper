@@ -14,7 +14,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.NullMessages.Data.TestCase
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.NullMessages;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class NullMessagesTests
 {
     private const string Feature = "null-messages";

@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.OptionsInstances.Data.Test
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsInstances;
 
-[Collection(EmulatorTestCollection1.CollectionName)]
+[Collection(EmulatorTestCollection2.CollectionName)]
 public class OptionsCallbackRunsTests
 {
     private const string Feature = "options-instances";

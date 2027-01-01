@@ -17,7 +17,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLettering.Da
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.RetriesAndDeadLettering;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection2.CollectionName)]
 public class RetriesAndDeadLetteringTests
 {
     private const string Feature = "retries";

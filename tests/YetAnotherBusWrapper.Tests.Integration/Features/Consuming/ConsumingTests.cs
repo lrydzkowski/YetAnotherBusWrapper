@@ -15,13 +15,13 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Consuming.Data.TestCases;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Consuming;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection2.CollectionName)]
 public class ConsumingTests
 {
     private const string Feature = "consuming";
 
     private static readonly TimeSpan DeliveryTimeout = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan AfterStopObservationPeriod = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan AfterStopObservationPeriod = TimeSpan.FromSeconds(1);
 
     private readonly ServiceBusEmulatorFixture _emulator;
     private readonly VerifySettings _verifySettings = VerifySettingsBuilder.Build();

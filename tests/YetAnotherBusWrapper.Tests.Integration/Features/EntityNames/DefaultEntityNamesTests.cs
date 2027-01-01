@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.DefaultNa
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection4.CollectionName)]
 public class DefaultEntityNamesTests
 {
     private const string Feature = "default-names";

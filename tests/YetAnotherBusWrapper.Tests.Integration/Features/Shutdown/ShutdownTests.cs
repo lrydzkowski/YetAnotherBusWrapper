@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Shutdown.Data.TestCases;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Shutdown;
 
-[Collection(EmulatorTestCollection2.CollectionName)]
+[Collection(EmulatorTestCollection5.CollectionName)]
 public class ShutdownTests
 {
     private const string Feature = "shutdown";

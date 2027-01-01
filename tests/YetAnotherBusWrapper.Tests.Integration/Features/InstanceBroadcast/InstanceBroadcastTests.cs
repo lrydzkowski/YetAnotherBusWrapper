@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.InstanceBroadcast.Data.Tes
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.InstanceBroadcast;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class InstanceBroadcastTests
 {
     private const string Feature = "instance-broadcast";

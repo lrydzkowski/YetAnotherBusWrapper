@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle.Data.SlowConnect
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Lifecycle;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class SlowConnectionTests
 {
     private const string Feature = "slow-connection";

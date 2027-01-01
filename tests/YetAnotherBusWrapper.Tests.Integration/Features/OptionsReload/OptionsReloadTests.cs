@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.OptionsReload.Data.TestCas
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.OptionsReload;
 
-[Collection(EmulatorTestCollection2.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class OptionsReloadTests
 {
     private const string Feature = "options-reload";

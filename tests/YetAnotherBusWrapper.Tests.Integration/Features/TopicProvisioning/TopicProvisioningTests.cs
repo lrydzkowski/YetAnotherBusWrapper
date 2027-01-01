@@ -18,7 +18,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning.Data.Tes
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning;
 
-[Collection(EmulatorTestCollection2.CollectionName)]
+[Collection(EmulatorTestCollection3.CollectionName)]
 public class TopicProvisioningTests
 {
     private const string Feature = "topic-provisioning";

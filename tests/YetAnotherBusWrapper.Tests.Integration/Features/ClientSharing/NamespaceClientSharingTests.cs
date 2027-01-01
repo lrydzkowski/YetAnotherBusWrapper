@@ -17,7 +17,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.ClientSharing.Data.Namespa
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ClientSharing;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection5.CollectionName)]
 public class NamespaceClientSharingTests
 {
     private const string Feature = "client-sharing";

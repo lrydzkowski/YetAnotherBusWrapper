@@ -14,7 +14,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Batching.Data.TestCases;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Batching;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class BatchingTests
 {
     private const string Feature = "batching";

@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection.Data.Te
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.DuplicateDetection;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection5.CollectionName)]
 public class DuplicateDetectionTests
 {
     private const string Feature = "duplicate-detection";

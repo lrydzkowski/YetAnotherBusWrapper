@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending.Data.Tes
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.BestEffortSending;
 
-[Collection(EmulatorTestCollection2.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class BestEffortSendingTests
 {
     private const string Feature = "best-effort-sending";

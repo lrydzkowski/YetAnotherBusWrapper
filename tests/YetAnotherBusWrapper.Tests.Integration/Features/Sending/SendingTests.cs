@@ -14,7 +14,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Sending.Data.TestCases;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Sending;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class SendingTests
 {
     private const string Feature = "sending";

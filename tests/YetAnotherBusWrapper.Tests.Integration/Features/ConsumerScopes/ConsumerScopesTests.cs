@@ -13,7 +13,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.ConsumerScopes.Data.TestCa
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.ConsumerScopes;
 
-[Collection(EmulatorTestCollection1.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class ConsumerScopesTests
 {
     private const string Feature = "consumer-scopes";

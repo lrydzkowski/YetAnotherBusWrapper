@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Namespaces.Data.TestCases;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Namespaces;
 
-[Collection(EmulatorTestCollection1.CollectionName)]
+[Collection(EmulatorTestCollection2.CollectionName)]
 public class NamespacesTests
 {
     private const string Feature = "namespaces";

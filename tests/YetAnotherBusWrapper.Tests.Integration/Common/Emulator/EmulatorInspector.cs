@@ -53,15 +53,27 @@ public sealed class EmulatorInspector
         return queueNames.Order(StringComparer.Ordinal).ToList();
     }
 
-    public async Task DeleteQueueIfExistsAsync(string queueName, CancellationToken cancellationToken)
+    public async Task DeleteEntitiesAsync(IReadOnlyList<string> prefixes, CancellationToken cancellationToken)
     {
-        bool exists = await _administrationClient.QueueExistsAsync(queueName, cancellationToken);
-        if (!exists)
+        foreach (string queueName in await GetQueueNamesAsync(string.Empty, cancellationToken))
         {
-            return;
+            if (HasAnyPrefix(queueName, prefixes))
+            {
+                await IgnoreMissingEntityAsync(
+                    () => _administrationClient.DeleteQueueAsync(queueName, cancellationToken)
+                );
+            }
         }
 
-        await _administrationClient.DeleteQueueAsync(queueName, cancellationToken);
+        foreach (string topicName in await GetTopicNamesAsync(string.Empty, cancellationToken))
+        {
+            if (HasAnyPrefix(topicName, prefixes))
+            {
+                await IgnoreMissingEntityAsync(
+                    () => _administrationClient.DeleteTopicAsync(topicName, cancellationToken)
+                );
+            }
+        }
     }
 
     public async Task<List<PeekedMessageDto>> PeekQueueAsync(string queueName, CancellationToken cancellationToken)
@@ -180,17 +192,6 @@ public sealed class EmulatorInspector
         return topicNames.Order(StringComparer.Ordinal).ToList();
     }
 
-    public async Task DeleteTopicIfExistsAsync(string topicName, CancellationToken cancellationToken)
-    {
-        bool exists = await _administrationClient.TopicExistsAsync(topicName, cancellationToken);
-        if (!exists)
-        {
-            return;
-        }
-
-        await _administrationClient.DeleteTopicAsync(topicName, cancellationToken);
-    }
-
     public async Task<List<PeekedMessageDto>> PeekSubscriptionAsync(
         string topicName,
         string subscriptionName,
@@ -215,6 +216,23 @@ public sealed class EmulatorInspector
         );
 
         return await PeekDeadLetterAsync(receiver, cancellationToken);
+    }
+
+    private static bool HasAnyPrefix(string entityName, IReadOnlyList<string> prefixes)
+    {
+        return prefixes.Any(prefix => entityName.StartsWith(prefix, StringComparison.Ordinal));
+    }
+
+    private static async Task IgnoreMissingEntityAsync(Func<Task> deleteAsync)
+    {
+        try
+        {
+            await deleteAsync();
+        }
+        catch (ServiceBusException exception)
+            when (exception.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
+        {
+        }
     }
 
     private static async Task<List<PeekedMessageDto>> PeekAsync(

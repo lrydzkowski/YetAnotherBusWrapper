@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.SeveralEntities.Data.TestC
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.SeveralEntities;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class SeveralEntitiesTests
 {
     private const string Feature = "several-entities";

@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Serialization.Data.TestCas
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Serialization;
 
-[Collection(EmulatorTestCollection1.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class EntitySerializerTests
 {
     private const string Feature = "serialization";

@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Sessions.Data.TestCases;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Sessions;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection5.CollectionName)]
 public class SessionsTests
 {
     private const string Feature = "sessions";

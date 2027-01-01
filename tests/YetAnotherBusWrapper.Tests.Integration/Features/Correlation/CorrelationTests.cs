@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.Correlation.Data.TestCases
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.Correlation;
 
-[Collection(EmulatorTestCollection1.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class CorrelationTests
 {
     private const string Feature = "correlation";

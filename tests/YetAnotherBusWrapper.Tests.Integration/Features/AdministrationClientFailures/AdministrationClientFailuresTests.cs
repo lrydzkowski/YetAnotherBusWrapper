@@ -14,7 +14,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.AdministrationClientFailur
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.AdministrationClientFailures;
 
-[Collection(EmulatorTestCollection2.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class AdministrationClientFailuresTests
 {
     private const string Feature = "admin-client-failures";

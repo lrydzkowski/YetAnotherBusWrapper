@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.DisabledEntities.Data.Test
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.DisabledEntities;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class DisabledEntitiesTests
 {
     private const string Feature = "disabled-entities";

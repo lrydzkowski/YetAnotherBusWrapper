@@ -8,7 +8,7 @@ using YetAnotherBusWrapper.Tests.Integration.Common.TestCollections;
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.AdministrationAuthentication;
 
-[Collection(EmulatorTestCollection1.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class AdministrationConnectionStringTests
 {
     private const string Feature = "administration-connection-string";

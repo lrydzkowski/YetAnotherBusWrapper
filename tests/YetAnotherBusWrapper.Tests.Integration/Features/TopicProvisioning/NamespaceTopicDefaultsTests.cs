@@ -14,7 +14,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning.Data.Nam
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TopicProvisioning;
 
-[Collection(EmulatorTestCollection2.CollectionName)]
+[Collection(EmulatorTestCollection3.CollectionName)]
 public class NamespaceTopicDefaultsTests
 {
     private const string Feature = "ns-topic-defaults";

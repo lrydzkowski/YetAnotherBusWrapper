@@ -15,7 +15,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.EntityBuilders.Data.TestCa
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityBuilders;
 
-[Collection(EmulatorTestCollection4.CollectionName)]
+[Collection(EmulatorTestCollection6.CollectionName)]
 public class EntityBuildersTests
 {
     private const string Feature = "entity-builders";

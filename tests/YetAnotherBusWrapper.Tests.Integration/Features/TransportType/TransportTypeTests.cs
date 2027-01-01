@@ -16,7 +16,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.TransportType.Data.TestCas
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.TransportType;
 
-[Collection(EmulatorTestCollection2.CollectionName)]
+[Collection(EmulatorTestCollection3.CollectionName)]
 public class TransportTypeTests
 {
     private const string Feature = "transport-type";

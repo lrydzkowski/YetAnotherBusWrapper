@@ -11,7 +11,7 @@ using YetAnotherBusWrapper.Tests.Integration.Features.EntityNames.Data.NameColli
 
 namespace YetAnotherBusWrapper.Tests.Integration.Features.EntityNames;
 
-[Collection(EmulatorTestCollection3.CollectionName)]
+[Collection(EmulatorTestCollection4.CollectionName)]
 public class EntityNameCollisionsTests
 {
     private const string Feature = "name-collisions";
