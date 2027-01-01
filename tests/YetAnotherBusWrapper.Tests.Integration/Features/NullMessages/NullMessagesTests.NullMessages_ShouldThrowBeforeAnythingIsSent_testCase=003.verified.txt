@@ -1,0 +1,18 @@
+﻿{
+  TestCaseId: 3,
+  SendOutcome: {
+    Result: null,
+    ThrownException: {
+      Message: Value cannot be null. (Parameter 'message'),
+      TypeName: ArgumentNullException
+    }
+  },
+  QueuedMessages: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'null-messages-t003-orders') uses the default namespace
+    }
+  ]
+}

@@ -54,6 +54,8 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
         CancellationToken cancellationToken = default
     )
     {
+        ArgumentNullException.ThrowIfNull(message);
+
         return SendAsync([message], options, cancellationToken);
     }
 
@@ -64,6 +66,7 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
     )
     {
         ArgumentNullException.ThrowIfNull(messages);
+        EnsureNoMessageIsNull(messages);
         SenderEntityState entityState = _getEntityState();
         if (!entityState.Enabled)
         {
@@ -94,6 +97,20 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
         }
 
         return progress.ToCompletedResult();
+    }
+
+    private static void EnsureNoMessageIsNull(IReadOnlyCollection<TMessage> messages)
+    {
+        int index = 0;
+        foreach (TMessage message in messages)
+        {
+            if (message is null)
+            {
+                throw new ArgumentNullException(nameof(messages), $"The message at index {index} is null.");
+            }
+
+            index++;
+        }
     }
 
     private SendResult HandleDisabledEntity(SenderEntityState entityState, int messageCount)

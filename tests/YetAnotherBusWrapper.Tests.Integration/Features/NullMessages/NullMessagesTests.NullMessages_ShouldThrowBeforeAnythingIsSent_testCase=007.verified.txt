@@ -1,0 +1,12 @@
+﻿{
+  TestCaseId: 7,
+  SendOutcome: {
+    Result: null,
+    ThrownException: {
+      Message: Value cannot be null. (Parameter 'message'),
+      TypeName: ArgumentNullException
+    }
+  },
+  QueuedMessages: [],
+  Logs: []
+}

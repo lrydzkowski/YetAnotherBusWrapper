@@ -153,7 +153,7 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
         bool isThrownByConsumer
     )
     {
-        string messageId = receivedMessage.Message.MessageId;
+        string? messageId = receivedMessage.Message.MessageId;
         string reason = exception.Reason.Truncate(MaxDeadLetterTextLength);
         string? description = exception.Description?.Truncate(MaxDeadLetterTextLength);
         try
@@ -179,13 +179,13 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
         Message =
             "Consumer '{ConsumerType}' was cancelled while handling message '{MessageId}' from '{LogicalEntityName}'"
     )]
-    private partial void LogConsumerCancelled(string? consumerType, string messageId, string logicalEntityName);
+    private partial void LogConsumerCancelled(string? consumerType, string? messageId, string logicalEntityName);
 
     [LoggerMessage(
         Level = LogLevel.Warning,
         Message = "Lost the lock of message '{MessageId}' from '{LogicalEntityName}' before its consumer finished"
     )]
-    private partial void LogLockLost(string messageId, string logicalEntityName);
+    private partial void LogLockLost(string? messageId, string logicalEntityName);
 
     [LoggerMessage(
         Level = LogLevel.Error,
@@ -193,7 +193,7 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
     )]
     private partial void LogDeserializationFailed(
         Exception exception,
-        string messageId,
+        string? messageId,
         string logicalEntityName,
         string? messageType
     );
@@ -205,7 +205,7 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
     private partial void LogConsumerFailed(
         Exception exception,
         string? consumerType,
-        string messageId,
+        string? messageId,
         string logicalEntityName
     );
 
@@ -216,7 +216,7 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
     )]
     private partial void LogDeadLettered(
         Exception exception,
-        string messageId,
+        string? messageId,
         string logicalEntityName,
         string reason,
         string? description
@@ -228,7 +228,7 @@ internal sealed partial class ReceivedMessageDispatcher<TMessage> : IReceivedMes
     )]
     private partial void LogDeadLetteringFailed(
         Exception exception,
-        string messageId,
+        string? messageId,
         string logicalEntityName,
         string reason
     );

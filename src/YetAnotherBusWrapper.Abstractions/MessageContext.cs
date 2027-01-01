@@ -2,7 +2,7 @@ namespace YetAnotherBusWrapper.Abstractions;
 
 public sealed class MessageContext
 {
-    public required string MessageId { get; init; }
+    public required string? MessageId { get; init; }
 
     public required string CorrelationId { get; init; }
 

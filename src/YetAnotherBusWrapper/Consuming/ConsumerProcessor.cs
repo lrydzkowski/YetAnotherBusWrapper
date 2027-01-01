@@ -120,7 +120,7 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
         }
     }
 
-    private AsyncServiceScope CreateScope(string messageId)
+    private AsyncServiceScope CreateScope(string? messageId)
     {
         try
         {
@@ -133,7 +133,7 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
         }
     }
 
-    private async Task DisposeScopeAsync(AsyncServiceScope scope, string messageId)
+    private async Task DisposeScopeAsync(AsyncServiceScope scope, string? messageId)
     {
         try
         {
@@ -190,14 +190,14 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
         Message =
             "Failed to create the dependency injection scope of message '{MessageId}' from '{LogicalEntityName}'"
     )]
-    private partial void LogScopeCreationFailed(Exception exception, string messageId, string logicalEntityName);
+    private partial void LogScopeCreationFailed(Exception exception, string? messageId, string logicalEntityName);
 
     [LoggerMessage(
         Level = LogLevel.Error,
         Message =
             "Failed to dispose the dependency injection scope of message '{MessageId}' from '{LogicalEntityName}'"
     )]
-    private partial void LogScopeDisposalFailed(Exception exception, string messageId, string logicalEntityName);
+    private partial void LogScopeDisposalFailed(Exception exception, string? messageId, string logicalEntityName);
 
     [LoggerMessage(
         Level = LogLevel.Error,

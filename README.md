@@ -737,6 +737,10 @@ default, a normal sender only returns `Sent`. The statuses are:
   sender](#best-effort-senders) is disabled.
 - `Failed`: a best-effort send failed. Some messages may already be sent.
 
+Sending a null message, or a collection with a null element, throws
+`ArgumentNullException` before any message is sent. Best-effort senders and
+senders of disabled entities throw too.
+
 ### Keyed senders
 
 Every sender is also registered as a keyed service. The key is the logical
@@ -887,7 +891,8 @@ ID:
 A consumer implements `IMessageConsumer<TMessage>.ConsumeAsync`. It
 receives the deserialized message and a `MessageContext` with:
 
-- `MessageId`
+- `MessageId`, which is null when the message has no ID. The library's sender
+  always sets one, but another sender may not.
 - `CorrelationId`
 - `DeliveryCount`
 - `SessionId`

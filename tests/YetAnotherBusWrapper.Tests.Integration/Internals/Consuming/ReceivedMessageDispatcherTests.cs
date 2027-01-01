@@ -44,6 +44,20 @@ public class ReceivedMessageDispatcherTests
     }
 
     [Fact]
+    public async Task DispatchAsync_ShouldPassNullMessageIdToConsumer_WhenMessageHasNoId()
+    {
+        ServiceBusReceivedMessage message = ServiceBusModelFactory.ServiceBusReceivedMessage(
+            BinaryData.FromString("""{"orderId":"order-001","quantity":2,"status":"Paid"}"""),
+            deliveryCount: 1
+        );
+
+        RecordedDelivery<OrderPlaced> delivery = await DispatchAsync(message);
+
+        Assert.Equal(new OrderPlaced("order-001", 2, OrderStatus.Paid), delivery.Message);
+        Assert.Null(delivery.Context.MessageId);
+    }
+
+    [Fact]
     public async Task DispatchAsync_ShouldLogStopAndLockLoss_WhenLockIsLostAfterStop()
     {
         using CancellationTokenSource stoppingSource = new();

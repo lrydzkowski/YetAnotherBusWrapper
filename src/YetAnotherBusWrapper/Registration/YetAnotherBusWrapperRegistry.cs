@@ -131,6 +131,14 @@ internal sealed class YetAnotherBusWrapperRegistry
             return;
         }
 
+        if (existingRegistration.MessageType == newRegistration.MessageType)
+        {
+            throw new InvalidOperationException(
+                $"{kind} '{newRegistration.LogicalEntityName}' is already registered for message type "
+                + $"'{newRegistration.MessageType.FullName}'."
+            );
+        }
+
         throw new InvalidOperationException(
             $"{kind} '{newRegistration.LogicalEntityName}' can't be registered for message type "
             + $"'{newRegistration.MessageType.FullName}' because it is already registered for message type "

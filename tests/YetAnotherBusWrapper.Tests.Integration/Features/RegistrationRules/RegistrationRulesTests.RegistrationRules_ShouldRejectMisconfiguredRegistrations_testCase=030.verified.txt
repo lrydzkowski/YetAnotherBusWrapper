@@ -2,7 +2,7 @@
   TestCaseId: 30,
   Registered: false,
   ThrownException: {
-    Message: Topic 'order-events' can't be registered for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' because it is already registered for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced'.,
+    Message: Topic 'order-events' is already registered for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced'.,
     TypeName: InvalidOperationException
   }
 }

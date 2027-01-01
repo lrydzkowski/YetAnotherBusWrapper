@@ -1,0 +1,18 @@
+﻿{
+  TestCaseId: 2,
+  SendOutcome: {
+    Result: null,
+    ThrownException: {
+      Message: The message at index 1 is null. (Parameter 'messages'),
+      TypeName: ArgumentNullException
+    }
+  },
+  QueuedMessages: [],
+  Logs: [
+    {
+      Level: Information,
+      Logger: StartupEntityLogger,
+      Message: Queue 'orders' (entity name 'null-messages-t002-orders') uses the default namespace
+    }
+  ]
+}

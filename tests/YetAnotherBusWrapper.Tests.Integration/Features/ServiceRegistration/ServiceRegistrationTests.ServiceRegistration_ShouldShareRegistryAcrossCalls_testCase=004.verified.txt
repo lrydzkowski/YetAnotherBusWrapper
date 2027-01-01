@@ -8,7 +8,7 @@
   RemainingMessages: [],
   Logs: [],
   ThrownException: {
-    Message: Queue 'orders' can't be registered for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced' because it is already registered for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced'.,
+    Message: Queue 'orders' is already registered for message type 'YetAnotherBusWrapper.Tests.Integration.Common.Messages.OrderPlaced'.,
     TypeName: InvalidOperationException
   }
 }
