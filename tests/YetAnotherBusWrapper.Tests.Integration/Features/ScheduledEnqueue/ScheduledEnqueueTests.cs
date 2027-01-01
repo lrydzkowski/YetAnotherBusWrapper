@@ -1,3 +1,4 @@
+using System.Globalization;
 using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -42,7 +43,8 @@ public class ScheduledEnqueueTests
     {
         ScheduledEnqueueTestResult result = await RunAsync(testCase, TestContext.Current.CancellationToken);
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, _verifySettings)
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private async Task<ScheduledEnqueueTestResult> RunAsync(

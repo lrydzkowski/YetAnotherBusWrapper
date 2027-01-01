@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Hosting;
 using YetAnotherBusWrapper.Tests.Integration.Common.Host;
 using YetAnotherBusWrapper.Tests.Integration.Common.Logging;
@@ -21,7 +22,8 @@ public class RegistrationRulesTests
     {
         RegistrationRulesTestResult result = Register(testCase);
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, _verifySettings)
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private static RegistrationRulesTestResult Register(IRegistrationRulesTestCase testCase)

@@ -122,7 +122,8 @@ internal sealed partial class MessageSender<TMessage> : IMessageSender<TMessage>
             );
         }
 
-        LogSendSkipped(messageCount, _entityKind.ToLogName(), _logicalEntityName);
+        string entityKind = _entityKind.ToLogName();
+        LogSendSkipped(messageCount, entityKind, _logicalEntityName);
 
         return new SendResult(SendStatus.Skipped, []);
     }

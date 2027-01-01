@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NSubstitute;
@@ -43,7 +44,8 @@ public class InstanceBroadcastTests
     {
         InstanceBroadcastTestResult result = await RunAsync(testCase, TestContext.Current.CancellationToken);
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, _verifySettings)
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private async Task<InstanceBroadcastTestResult> RunAsync(

@@ -84,7 +84,8 @@ internal sealed partial class ProvisioningRunner
         {
             cancellationToken.ThrowIfCancellationRequested();
             await entity.DeleteAsync(cancellationToken);
-            LogDeleted(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
+            string entityKind = entity.Kind.ToLogName();
+            LogDeleted(_logger, entityKind, entity.LogicalEntityName, entity.EntityName);
         }
         catch (Exception exception)
         {
@@ -118,7 +119,8 @@ internal sealed partial class ProvisioningRunner
             return;
         }
 
-        LogCreated(_logger, entity.Kind.ToLogName(), entity.LogicalEntityName, entity.EntityName);
+        string entityKind = entity.Kind.ToLogName();
+        LogCreated(_logger, entityKind, entity.LogicalEntityName, entity.EntityName);
         if (nameIsUniquePerProcess && autoDeleteOnIdle == TimeSpan.MaxValue)
         {
             LogAutoDeleteOnIdleMissing(_logger, entity.Kind, entity.LogicalEntityName, entity.EntityName);

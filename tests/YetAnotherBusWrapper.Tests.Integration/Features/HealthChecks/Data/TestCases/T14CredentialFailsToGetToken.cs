@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Azure.Core;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
@@ -35,6 +36,11 @@ internal class T14CredentialFailsToGetToken : IHealthChecksTestCase
     {
     }
 
+    [SuppressMessage(
+        "Reliability",
+        "CA2012:Use ValueTasks correctly",
+        Justification = "NSubstitute configures the returned ValueTask, so the call is not awaited."
+    )]
     public void ConfigureQueueNamespace(NamespaceOptions options)
     {
         TokenCredential credential = Substitute.For<TokenCredential>();

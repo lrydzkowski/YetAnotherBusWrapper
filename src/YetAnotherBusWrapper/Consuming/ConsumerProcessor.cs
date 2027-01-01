@@ -39,7 +39,8 @@ internal sealed partial class ConsumerProcessor : IConsumerProcessor
     {
         if (!_isEntityEnabled())
         {
-            LogConsumerNotStarted(_entityKind.ToLogName(), _logicalEntityName);
+            string entityKind = _entityKind.ToLogName();
+            LogConsumerNotStarted(entityKind, _logicalEntityName);
 
             return;
         }

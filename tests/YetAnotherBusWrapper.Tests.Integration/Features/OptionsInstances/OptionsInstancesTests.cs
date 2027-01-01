@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Azure.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -211,6 +212,11 @@ public class OptionsInstancesTests
         );
     }
 
+    [SuppressMessage(
+        "Reliability",
+        "CA2012:Use ValueTasks correctly",
+        Justification = "NSubstitute configures the returned ValueTask, so the call is not awaited."
+    )]
     private TokenCredential CreateCredential()
     {
         TokenCredential credential = Substitute.For<TokenCredential>();

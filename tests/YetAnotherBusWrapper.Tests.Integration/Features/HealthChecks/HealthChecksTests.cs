@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Azure.Messaging.ServiceBus.Administration;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,7 +57,8 @@ public partial class HealthChecksTests
     {
         HealthChecksTestResult result = await RunAsync(testCase, TestContext.Current.CancellationToken);
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, _verifySettings)
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private async Task<HealthChecksTestResult> RunAsync(

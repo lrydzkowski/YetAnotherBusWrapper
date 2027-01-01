@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Azure.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -153,6 +154,11 @@ public class AdministrationCredentialTests
         options.FailStartupOnProvisioningError = true;
     }
 
+    [SuppressMessage(
+        "Reliability",
+        "CA2012:Use ValueTasks correctly",
+        Justification = "NSubstitute configures the returned ValueTask, so the call is not awaited."
+    )]
     private static TokenCredential CreateFailingCredential(string error)
     {
         TokenCredential credential = Substitute.For<TokenCredential>();

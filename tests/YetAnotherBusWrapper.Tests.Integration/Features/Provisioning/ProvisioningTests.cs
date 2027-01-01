@@ -1,3 +1,4 @@
+using System.Globalization;
 using Azure.Messaging.ServiceBus.Administration;
 using Microsoft.Extensions.Hosting;
 using YetAnotherBusWrapper.Tests.Integration.Common.Context;
@@ -35,7 +36,8 @@ public class ProvisioningTests
     {
         ProvisioningTestResult result = await RunAsync(testCase, TestContext.Current.CancellationToken);
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, _verifySettings)
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private async Task<ProvisioningTestResult> RunAsync(

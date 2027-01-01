@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using YetAnotherBusWrapper.Abstractions;
@@ -40,7 +41,8 @@ public class ConsumingTests
     {
         ConsumingTestResult result = await RunAsync(testCase, TestContext.Current.CancellationToken);
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, _verifySettings)
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private async Task<ConsumingTestResult> RunAsync(IConsumingTestCase testCase, CancellationToken cancellationToken)

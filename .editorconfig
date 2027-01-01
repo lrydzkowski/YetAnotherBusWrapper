@@ -1791,6 +1791,7 @@ dotnet_diagnostic.CA1304.severity = suggestion
 dotnet_diagnostic.CA1308.severity = suggestion
 dotnet_diagnostic.CA1724.severity = suggestion
 dotnet_diagnostic.CA1848.severity = suggestion
+dotnet_diagnostic.CA1859.severity = suggestion
 dotnet_diagnostic.CA1014.severity = suggestion
 
 resharper_convert_to_primary_constructor_highlighting = none
@@ -1798,3 +1799,7 @@ csharp_style_prefer_primary_constructors = false
 dotnet_diagnostic.IDE0290.severity = none
 
 resharper_place_single_method_argument_lambda_on_same_line = false
+
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1852.severity = none

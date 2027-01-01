@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Hosting;
 using YetAnotherBusWrapper.Tests.Integration.Common.Context;
 using YetAnotherBusWrapper.Tests.Integration.Common.Emulator;
@@ -33,7 +34,8 @@ public class EntityNameCollisionsTests
     {
         EntityNameCollisionsTestResult result = await RunAsync(testCase, TestContext.Current.CancellationToken);
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, _verifySettings)
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private async Task<EntityNameCollisionsTestResult> RunAsync(

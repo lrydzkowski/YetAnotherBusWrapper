@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Sockets;
 using System.Net.WebSockets;
@@ -97,6 +98,11 @@ public sealed class WebSocketRelay : IAsyncDisposable
         }
     }
 
+    [SuppressMessage(
+        "Security",
+        "CA5350:Do Not Use Weak Cryptographic Algorithms",
+        Justification = "RFC 6455 requires SHA-1 for the Sec-WebSocket-Accept header."
+    )]
     private async Task<WebSocket> AcceptWebSocketAsync(NetworkStream stream, CancellationToken cancellationToken)
     {
         string header = await ReadHeaderAsync(stream, cancellationToken);

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using YetAnotherBusWrapper.Tests.Integration.Common.Consumers;
@@ -41,7 +42,8 @@ public class AdministrationClientFailuresTests
             TestContext.Current.CancellationToken
         );
 
-        await Verify(result, _verifySettings).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, _verifySettings)
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private async Task<AdministrationClientFailuresTestResult> RunAsync(

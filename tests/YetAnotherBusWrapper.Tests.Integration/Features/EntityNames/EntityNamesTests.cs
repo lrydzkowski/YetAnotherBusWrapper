@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using NSubstitute;
@@ -41,7 +42,8 @@ public class EntityNamesTests
     {
         EntityNamesTestResult result = await RunAsync(testCase, TestContext.Current.CancellationToken);
 
-        await Verify(result, BuildVerifySettings(testCase)).UseParameters(testCase.TestCaseId.ToString("D3"));
+        await Verify(result, BuildVerifySettings(testCase))
+            .UseParameters(testCase.TestCaseId.ToString("D3", CultureInfo.InvariantCulture));
     }
 
     private static VerifySettings BuildVerifySettings(IEntityNamesTestCase testCase)
