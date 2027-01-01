@@ -62,5 +62,9 @@ internal static class TestCasesGenerator
         yield return new T57InvalidDefaultNames();
         yield return new T58DisabledEntitiesWithInvalidNames();
         yield return new T59InvalidLogicalNamesWithExplicitNames();
+        yield return new T60InvalidTopicWithInvalidAndValidSubscription();
+        yield return new T61ZeroTryTimeout();
+        yield return new T62UndefinedHealthCheckValues();
+        yield return new T63LargeMaxDeliveryCountAndShortTryTimeout();
     }
 }

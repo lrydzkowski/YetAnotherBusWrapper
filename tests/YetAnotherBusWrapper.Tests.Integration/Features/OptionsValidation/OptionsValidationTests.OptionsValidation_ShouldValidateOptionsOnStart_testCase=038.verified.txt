@@ -3,7 +3,7 @@
   Started: false,
   Logs: [],
   ThrownException: {
-    Message: Namespace 'billing' has TransportType 99, which must be one of: AmqpTcp, AmqpWebSockets.; Namespace 'billing' has ClientRetry.MaxRetries 101, which must be between 0 and 100.; Namespace 'billing' has ClientRetry.TryTimeout 02:00:00, which must be between 00:00:00 and 01:00:00.; Namespace 'billing' has ClientRetry.MaxDelay -00:00:01, which must not be negative.,
+    Message: Namespace 'billing' has TransportType 99, which must be one of: AmqpTcp, AmqpWebSockets.; Namespace 'billing' has ClientRetry.MaxRetries 101, which must be between 0 and 100.; Namespace 'billing' has ClientRetry.TryTimeout 02:00:00, which must be greater than zero and at most 01:00:00.; Namespace 'billing' has ClientRetry.MaxDelay -00:00:01, which must not be negative.,
     TypeName: OptionsValidationException
   }
 }

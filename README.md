@@ -375,7 +375,7 @@ and the allowed range:
 - `MaxDeliveryCount`: at least `1`.
 - `DuplicateDetectionWindow`: zero, or between 20 seconds and 7 days.
 - `ClientRetry.MaxRetries`: between `0` and `100`.
-- `ClientRetry.TryTimeout`: between zero and 1 hour.
+- `ClientRetry.TryTimeout`: greater than zero and at most 1 hour.
 - `ClientRetry.MaxDelay`: zero or more.
 - `MaxConcurrentCalls` and `MaxConcurrentSessions`: at least `1`.
 - `PrefetchCount`: zero or more.
@@ -383,12 +383,21 @@ and the allowed range:
   `Timeout.InfiniteTimeSpan`.
 - `SessionIdleTimeout`: unset, or greater than zero.
 
-`TransportType` is validated too. A value that `ServiceBusTransportType`
-doesn't define fails startup.
+Enum options are validated too. A value that the enum doesn't define fails
+startup with a message that lists the allowed values:
+
+- `TransportType` of a namespace: `AmqpTcp` or `AmqpWebSockets`.
+- `HealthCheck` of a queue or subscription: `Existence` or `Peek`.
+- `DisabledHealthStatus` of a queue, topic, or subscription: `Unhealthy`,
+  `Degraded`, or `Healthy`.
+
+Disabled entities skip this check too, so an undefined `DisabledHealthStatus` is
+found only while the entity is enabled.
 
 When more than one registration fails validation, startup throws an
 `AggregateException` that holds one `OptionsValidationException` for each
-of them.
+of them. An invalid topic doesn't hide the failures of its subscriptions, and an
+invalid queue doesn't hide the failures of its consumer.
 
 `NamespaceOptions`:
 

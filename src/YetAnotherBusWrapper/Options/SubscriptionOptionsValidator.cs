@@ -21,7 +21,7 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
     public ValidateOptionsResult Validate(string? name, SubscriptionOptions options)
     {
         SubscriptionRegistration? registration = name is null ? null : _registry.FindSubscription(name);
-        if (!options.Enabled || IsTopicDisabled(registration))
+        if (!options.Enabled || IsTopicValidAndDisabled(registration))
         {
             return ValidateOptionsResult.Skip;
         }
@@ -37,14 +37,36 @@ internal sealed class SubscriptionOptionsValidator : IValidateOptions<Subscripti
                 registration?.SubscriptionLogicalName
             ),
             .. OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount),
-            .. OptionValueRules.GetConsumerProcessingFailures(entity, options)
+            .. OptionValueRules.GetConsumerProcessingFailures(entity, options),
+            .. OptionValueRules.GetUndefinedValueFailures(
+                entity,
+                nameof(SubscriptionOptions.HealthCheck),
+                options.HealthCheck
+            ),
+            .. OptionValueRules.GetUndefinedValueFailures(
+                entity,
+                nameof(SubscriptionOptions.DisabledHealthStatus),
+                options.DisabledHealthStatus
+            )
         ];
 
         return OptionValueRules.ToValidationResult(failures);
     }
 
-    private bool IsTopicDisabled(SubscriptionRegistration? registration)
+    private bool IsTopicValidAndDisabled(SubscriptionRegistration? registration)
     {
-        return registration is not null && !_topicOptionsFactory.Create(registration.TopicLogicalEntityName).Enabled;
+        if (registration is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            return !_topicOptionsFactory.Create(registration.TopicLogicalEntityName).Enabled;
+        }
+        catch (OptionsValidationException)
+        {
+            return false;
+        }
     }
 }

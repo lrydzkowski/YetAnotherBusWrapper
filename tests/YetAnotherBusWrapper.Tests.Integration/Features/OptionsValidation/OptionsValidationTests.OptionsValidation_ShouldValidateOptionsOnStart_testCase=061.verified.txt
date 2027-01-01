@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 61,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: Default namespace has ClientRetry.TryTimeout 00:00:00, which must be greater than zero and at most 01:00:00.,
+    TypeName: OptionsValidationException
+  }
+}

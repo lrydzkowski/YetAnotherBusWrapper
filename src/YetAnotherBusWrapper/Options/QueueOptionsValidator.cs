@@ -23,7 +23,17 @@ internal sealed class QueueOptionsValidator : IValidateOptions<QueueOptions>
                 name
             ),
             .. OptionValueRules.GetMaxDeliveryCountFailures(entity, options.MaxDeliveryCount),
-            .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
+            .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow),
+            .. OptionValueRules.GetUndefinedValueFailures(
+                entity,
+                nameof(QueueOptions.HealthCheck),
+                options.HealthCheck
+            ),
+            .. OptionValueRules.GetUndefinedValueFailures(
+                entity,
+                nameof(QueueOptions.DisabledHealthStatus),
+                options.DisabledHealthStatus
+            )
         ];
 
         return OptionValueRules.ToValidationResult(failures);

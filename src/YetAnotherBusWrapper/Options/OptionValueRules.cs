@@ -1,5 +1,4 @@
 using Azure.Core;
-using Azure.Messaging.ServiceBus;
 using Microsoft.Extensions.Options;
 using YetAnotherBusWrapper.Naming;
 
@@ -130,12 +129,13 @@ internal static class OptionValueRules
         }
     }
 
-    public static IEnumerable<string> GetTransportTypeFailures(string source, ServiceBusTransportType transportType)
+    public static IEnumerable<string> GetUndefinedValueFailures<TEnum>(string source, string optionName, TEnum value)
+        where TEnum : struct, Enum
     {
-        if (!Enum.IsDefined(transportType))
+        if (!Enum.IsDefined(value))
         {
-            yield return $"{source} has TransportType {transportType}, which must be one of: "
-                + $"{string.Join(", ", Enum.GetNames<ServiceBusTransportType>())}.";
+            yield return $"{source} has {optionName} {value}, which must be one of: "
+                + $"{string.Join(", ", Enum.GetNames<TEnum>())}.";
         }
     }
 
@@ -154,10 +154,10 @@ internal static class OptionValueRules
                 + $"{MaxClientRetries}.";
         }
 
-        if (clientRetry.TryTimeout < TimeSpan.Zero || clientRetry.TryTimeout > MaxTryTimeout)
+        if (clientRetry.TryTimeout <= TimeSpan.Zero || clientRetry.TryTimeout > MaxTryTimeout)
         {
-            yield return $"{source} has ClientRetry.TryTimeout {clientRetry.TryTimeout}, which must be between "
-                + $"{TimeSpan.Zero} and {MaxTryTimeout}.";
+            yield return $"{source} has ClientRetry.TryTimeout {clientRetry.TryTimeout}, which must be greater "
+                + $"than zero and at most {MaxTryTimeout}.";
         }
 
         if (clientRetry.MaxDelay < TimeSpan.Zero)

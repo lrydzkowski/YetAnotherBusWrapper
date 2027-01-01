@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 60,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: One or more errors occurred. (Topic 'orders' has a blank TopicName, which must be a name or left unset.) (Subscription 'orders/billing' has MaxDeliveryCount 0, which must be at least 1.),
+    TypeName: AggregateException
+  }
+}

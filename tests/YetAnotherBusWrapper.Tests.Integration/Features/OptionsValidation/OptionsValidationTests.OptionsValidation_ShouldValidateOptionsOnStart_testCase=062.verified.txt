@@ -1,0 +1,9 @@
+﻿{
+  TestCaseId: 62,
+  Started: false,
+  Logs: [],
+  ThrownException: {
+    Message: One or more errors occurred. (Queue 'invoices' has HealthCheck 99, which must be one of: Existence, Peek.; Queue 'invoices' has DisabledHealthStatus 99, which must be one of: Unhealthy, Degraded, Healthy.) (Topic 'orders' has DisabledHealthStatus 99, which must be one of: Unhealthy, Degraded, Healthy.) (Subscription 'orders/billing' has HealthCheck 99, which must be one of: Existence, Peek.; Subscription 'orders/billing' has DisabledHealthStatus 99, which must be one of: Unhealthy, Degraded, Healthy.),
+    TypeName: AggregateException
+  }
+}

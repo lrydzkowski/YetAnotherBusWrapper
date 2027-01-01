@@ -46,7 +46,11 @@ internal sealed class NamespaceOptionsValidator : IValidateOptions<NamespaceOpti
                 options.AdministrationConnectionString,
                 options.AdministrationCredential
             ),
-            .. OptionValueRules.GetTransportTypeFailures(description, options.TransportType),
+            .. OptionValueRules.GetUndefinedValueFailures(
+                description,
+                nameof(NamespaceOptions.TransportType),
+                options.TransportType
+            ),
             .. OptionValueRules.GetClientRetryFailures(description, options.ClientRetry)
         ];
 

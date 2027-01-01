@@ -22,7 +22,12 @@ internal sealed class TopicOptionsValidator : IValidateOptions<TopicOptions>
                 options.TopicName,
                 name
             ),
-            .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow)
+            .. OptionValueRules.GetDuplicateDetectionWindowFailures(entity, options.DuplicateDetectionWindow),
+            .. OptionValueRules.GetUndefinedValueFailures(
+                entity,
+                nameof(TopicOptions.DisabledHealthStatus),
+                options.DisabledHealthStatus
+            )
         ];
 
         return OptionValueRules.ToValidationResult(failures);
