@@ -1,0 +1,84 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "entra-client-secret"
+description = "Microsoft Entra ID client secret without a tenant ID and client ID nearby"
+regex = '''(?:^|[\\'"\x60\s>=:(,)])([a-zA-Z0-9_~.]{3}\dQ~[a-zA-Z0-9_~.-]{31,34})(?:$|[\\'"\x60\s<),])'''
+confidence = "high"
+keywords = ["0q~", "1q~", "2q~", "3q~", "4q~", "5q~", "6q~", "7q~", "8q~", "9q~"]
+filter = '''entropy(finding["secret"]) <= 3.0'''
+
+[[rules.tests]]
+name = "C# property initializer"
+input = 'public string ClientSecret { get; init; } = "aB38Q~xT5mK2pR9wL4nV7cJ1hF6dS3gY8zQ0eUbW";' # betterleaks:allow
+expect = [{ secret = "aB38Q~xT5mK2pR9wL4nV7cJ1hF6dS3gY8zQ0eUbW" }] # betterleaks:allow
+
+[[rules.tests]]
+name = "placeholder"
+input = 'ClientSecret = "aaa8Q~aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"'
+expect = []
+
+[[rules]]
+id = "sql-connection-string-password"
+description = "Password in a SQL connection string"
+regex = '''(?i)(?:^|[;"'\s])(?:password|pwd)[ \t]*=[ \t]*([^;"'\s]{6,128})'''
+confidence = "medium"
+keywords = ["password", "pwd"]
+filter = '''
+!matchesAny(finding["line"], [`(?i)(?:^|[;"'\s])(?:server|data source|addr|address|network address)[ \t]*=[^;]+;`])
+|| matchesAny(finding["secret"], [`^[{<$%*]`, `^(?i:x+|\.+|your.*|.*placeholder.*|changeme)$`])
+'''
+
+[[rules.tests]]
+name = "password after server"
+input = '"Db": "Server=tcp:contoso.example;Database=app;User ID=app;Password=g8ykCcdOAzbkZox9!;"' # betterleaks:allow
+expect = [{ secret = "g8ykCcdOAzbkZox9!" }] # betterleaks:allow
+
+[[rules.tests]]
+name = "password before server"
+input = '"Db": "Pwd=g8ykCcdOAzbkZox9!;Data Source=contoso.example;"' # betterleaks:allow
+expect = [{ secret = "g8ykCcdOAzbkZox9!" }] # betterleaks:allow
+
+[[rules.tests]]
+name = "interpolated password"
+input = '$"Server=tcp:contoso.example;User ID=app;Password={password};"'
+expect = []
+
+[[rules.tests]]
+name = "password outside a connection string"
+input = 'password = options.Password;'
+expect = []
+
+[[rules]]
+id = "csharp-property-secret"
+description = "Secret in a C# property initializer"
+regex = '''(?i)\b\w*(?:secret|password|pwd|token|api_?key|access_?key|account_?key|private_?key|credential)\w*\s*\{\s*get;[^{}]{0,40}\}\s*=\s*[@$]{0,2}"([^"\s]{8,256})"'''
+specificity = -100
+confidence = "medium"
+keywords = ["get;"]
+filter = '''
+entropy(finding["secret"]) <= 3.0
+|| !matchesAny(finding["secret"], [`[0-9]`])
+|| matchesAny(finding["secret"], [`^[{<$%*]`, `^(?i:https?)://`])
+'''
+
+[[rules.tests]]
+name = "init property"
+input = 'public string ApiKey { get; init; } = "fgBcKr8Kr0Lvgx5sIt5XDJnqjgNYhTY1FpvIj6VL";' # betterleaks:allow
+expect = [{ secret = "fgBcKr8Kr0Lvgx5sIt5XDJnqjgNYhTY1FpvIj6VL" }] # betterleaks:allow
+
+[[rules.tests]]
+name = "private setter"
+input = 'public string DbPassword { get; private set; } = "g8ykCcdOAzbkZox9!";' # betterleaks:allow
+expect = [{ secret = "g8ykCcdOAzbkZox9!" }] # betterleaks:allow
+
+[[rules.tests]]
+name = "configuration key"
+input = 'public string ApiKeyHeaderName { get; init; } = "X-Contoso-Api-Key";'
+expect = []
+
+[[rules.tests]]
+name = "unrelated property"
+input = 'public string QueueName { get; init; } = "RaoZV8dI8CVfwbYyFmceqDJmW7D8sn";'
+expect = []

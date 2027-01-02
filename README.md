@@ -30,6 +30,7 @@ options in whatever way it wants.
 - [Sample application](#sample-application)
 - [Load tests](#load-tests)
 - [Test coverage](#test-coverage)
+- [Secret scanning](#secret-scanning)
 - [Releasing](#releasing)
 
 ## Packages
@@ -1629,6 +1630,42 @@ The report covers the `YetAnotherBusWrapper` and
 `YetAnotherBusWrapper.Abstractions` assemblies. The `Build` job in GitHub
 Actions shows the same summary on the page of the workflow run and uploads the
 full report as the `coverage` artifact.
+
+## Secret scanning
+
+[Betterleaks](https://github.com/betterleaks/betterleaks) searches the
+repository for committed secrets. [mise](https://mise.jdx.dev/) installs the
+version set in `mise.toml`. Install mise, and then run these commands once from
+the repository root:
+
+```powershell
+mise trust
+mise install
+```
+
+Scan the history of all local branches, remote-tracking branches, and tags:
+
+```powershell
+mise run secrets:history
+```
+
+Scan only the current branch, including its earlier commits:
+
+```powershell
+mise run secrets:branch
+```
+
+Both commands scan commits, including their messages. They don't scan
+uncommitted changes. They hide secret values in the output and fail when they
+find a secret. The `CI` workflow runs `secrets:branch` on every pull request.
+
+The rules are the Betterleaks defaults plus the ones in `.betterleaks.toml`. A
+clean scan doesn't prove that there are no secrets, because Betterleaks reports
+only values that match a rule.
+
+If a secret was pushed, revoke it first. Deleting it in a new commit doesn't
+remove it from the history. To ignore a false positive, add a
+`betterleaks:allow` comment to its line before committing it.
 
 ## Releasing
 

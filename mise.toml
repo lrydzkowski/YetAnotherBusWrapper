@@ -1,2 +1,10 @@
 [tools]
-betterleaks = "latest"
+betterleaks = "2.0.3"
+
+[tasks."secrets:history"]
+description = "Scan the history of all branches and tags for secrets"
+run = "betterleaks git . --config=.betterleaks.toml --include=merges,commit-messages --redact"
+
+[tasks."secrets:branch"]
+description = "Scan the commits of the current branch for secrets"
+run = "betterleaks git . --config=.betterleaks.toml --revision=HEAD --include=merges,commit-messages --redact"
