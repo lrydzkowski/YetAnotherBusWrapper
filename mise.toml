@@ -1,5 +1,6 @@
 [tools]
 betterleaks = "2.0.3"
+zizmor = "1.34.0"
 
 [tasks."secrets:history"]
 description = "Scan the history of all branches and tags for secrets"
@@ -8,3 +9,7 @@ run = "betterleaks git . --config=.betterleaks.toml --include=merges,commit-mess
 [tasks."secrets:branch"]
 description = "Scan the commits of the current branch for secrets"
 run = "betterleaks git . --config=.betterleaks.toml --revision=HEAD --include=merges,commit-messages --redact"
+
+[tasks."workflows:check"]
+description = "Check the GitHub Actions workflows for security problems"
+run = "zizmor ."

@@ -1667,6 +1667,27 @@ If a secret was pushed, revoke it first. Deleting it in a new commit doesn't
 remove it from the history. To ignore a false positive, add a
 `betterleaks:allow` comment to its line before committing it.
 
+## Workflow checks
+
+[zizmor](https://github.com/zizmorcore/zizmor) checks the GitHub Actions
+workflows and the Dependabot configuration for security problems, such as
+actions that aren't pinned to a commit. mise installs it together with
+Betterleaks, as described in [Secret scanning](#secret-scanning). Run it from
+the repository root:
+
+```powershell
+mise run workflows:check
+```
+
+The command fails when it finds a problem. Some checks, such as the one for
+actions with known vulnerabilities, need the GitHub API and run only when the
+`GH_TOKEN` environment variable contains a GitHub token. The `CI` workflow runs
+all of them on every pull request.
+
+Actions are pinned to commit SHAs, with the version in a comment. Dependabot
+opens pull requests that update both. To ignore a false positive, add a
+`# zizmor: ignore[rule-name]` comment to its line, with the reason after it.
+
 ## Releasing
 
 GitHub Actions builds and tests every pull request. The `CI` workflow can
